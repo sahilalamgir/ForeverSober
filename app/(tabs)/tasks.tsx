@@ -492,7 +492,7 @@ export default function TasksScreen() {
   return (
     <LinearGradient colors={["#000000", "#1a1a2e"]} style={styles.container}>
       <StatusBar style="light" />
-      <SafeAreaView style={styles.safeArea}>
+      <SafeAreaView style={styles.safeArea} edges={["top"]}>
         {/* Floating particles */}
         {Array.from({ length: 6 }, (_, i) => (
           <FloatingParticle key={i} delay={i * 3000} />
@@ -500,6 +500,7 @@ export default function TasksScreen() {
 
         <ScrollView
           style={styles.tasksContainer}
+          contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
           {/* Header */}
@@ -729,11 +730,11 @@ const styles = StyleSheet.create({
   },
   tasksContainer: {
     flex: 1,
-    paddingHorizontal: 24,
   },
   tasksHeader: {
     paddingTop: 20,
     paddingBottom: 24,
+    paddingHorizontal: 24,
     alignItems: "center",
   },
   tasksTitle: {
@@ -767,6 +768,7 @@ const styles = StyleSheet.create({
   },
   tasksList: {
     gap: 16,
+    paddingHorizontal: 24,
     paddingBottom: 24,
   },
   taskItem: {
@@ -841,6 +843,7 @@ const styles = StyleSheet.create({
   },
   regenerateSection: {
     paddingVertical: 24,
+    paddingHorizontal: 24,
     alignItems: "center",
   },
   regenerateButton: {
@@ -869,5 +872,8 @@ const styles = StyleSheet.create({
   particleGradient: {
     flex: 1,
     borderRadius: 2,
+  },
+  scrollContent: {
+    paddingBottom: 120, // Extra padding for tab bar
   },
 });
