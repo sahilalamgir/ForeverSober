@@ -1,4 +1,4 @@
-package com.rjoshi2017.studynowai
+package com.rjoshi2017.sobr
 
 import android.app.Application
 import android.content.res.Configuration

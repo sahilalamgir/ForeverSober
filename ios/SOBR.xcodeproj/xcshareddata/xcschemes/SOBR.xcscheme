@@ -15,9 +15,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-               BuildableName = "StudyNowAI.app"
-               BlueprintName = "StudyNowAI"
-               ReferencedContainer = "container:StudyNowAI.xcodeproj">
+               BuildableName = "SOBR.app"
+               BlueprintName = "SOBR"
+               ReferencedContainer = "container:SOBR.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -33,9 +33,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "00E356ED1AD99517003FC87E"
-               BuildableName = "StudyNowAITests.xctest"
-               BlueprintName = "StudyNowAITests"
-               ReferencedContainer = "container:StudyNowAI.xcodeproj">
+               BuildableName = "SOBRTests.xctest"
+               BlueprintName = "SOBRTests"
+               ReferencedContainer = "container:SOBR.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -55,9 +55,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-            BuildableName = "StudyNowAI.app"
-            BlueprintName = "StudyNowAI"
-            ReferencedContainer = "container:StudyNowAI.xcodeproj">
+            BuildableName = "SOBR.app"
+            BlueprintName = "SOBR"
+            ReferencedContainer = "container:SOBR.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -72,9 +72,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-            BuildableName = "StudyNowAI.app"
-            BlueprintName = "StudyNowAI"
-            ReferencedContainer = "container:StudyNowAI.xcodeproj">
+            BuildableName = "SOBR.app"
+            BlueprintName = "SOBR"
+            ReferencedContainer = "container:SOBR.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

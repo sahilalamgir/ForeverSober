@@ -86,9 +86,9 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace 'com.rjoshi2017.studynowai'
+    namespace 'com.rjoshi2017.sobr'
     defaultConfig {
-        applicationId 'com.rjoshi2017.studynowai'
+        applicationId 'com.rjoshi2017.sobr'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

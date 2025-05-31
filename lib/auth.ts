@@ -3,17 +3,25 @@ import * as AppleAuthentication from 'expo-apple-authentication'
 import { GoogleSignin } from '@react-native-google-signin/google-signin'
 import { supabase } from './supabase'
 
-// Configure Google Sign-In
+// Configure Google Sign-In for SOBR
 GoogleSignin.configure({
-  // IMPORTANT: Replace these with REAL Client IDs from Google Cloud Console
+  // ✅ SAFE TO HARDCODE: OAuth 2.0 Client IDs are public identifiers
+  // These are restricted by bundle ID and authorized domains in Google Console
+  // 
+  // ⚠️  IMPORTANT: The webClientId MUST match the Client ID configured in your Supabase Dashboard
+  // Go to: Supabase Dashboard → Authentication → Providers → Google
+  // 
+  // TODO: Update these for SOBR production:
   // 1. Go to https://console.cloud.google.com/
-  // 2. APIs & Services → Credentials
-  // 3. Create OAuth 2.0 Client ID for iOS (bundle: com.rjoshi2017.studynowai)
-  // 4. Create OAuth 2.0 Client ID for Web (for Supabase)
-  iosClientId: '4385680904-2c2ug3l7sjpe6bard8i1c0c0601vmec8.apps.googleusercontent.com',
+  // 2. APIs & Services → Credentials  
+  // 3. Create OAuth 2.0 Client ID for iOS (bundle: com.rjoshi2017.sobr)
+  // 4. Create OAuth 2.0 Client ID for Web (for Supabase integration)
+  iosClientId: '948765596283-pf6a9jvs5q9c0jjnk42va9jlk9mc6vio.apps.googleusercontent.com',
+  webClientId: '948765596283-dnir680c5s6np49qgcthmarrm0ucta0u.apps.googleusercontent.com', // MUST match Supabase Dashboard
+  
   // For Android (when you add Android support)
   // androidClientId: 'YOUR_GOOGLE_ANDROID_CLIENT_ID.apps.googleusercontent.com',
-  webClientId: '4385680904-mjuh8tg7io2te32fo32b581heedefduu.apps.googleusercontent.com', // Required for Supabase
+  
   scopes: ['openid', 'profile', 'email'],
   offlineAccess: false,
 })
@@ -79,13 +87,36 @@ export class AuthService {
         throw new Error('No ID token received from Google')
       }
 
+      // 🔍 DEBUG: Log the token details
+      console.log('🔍 Google Sign-In Debug Info:')
+      console.log('- ID Token received:', userInfo.data.idToken ? 'YES' : 'NO')
+      console.log('- User email:', userInfo.data.user?.email)
+      console.log('- User name:', userInfo.data.user?.name)
+      
+      // Decode the token to see the audience (for debugging)
+      try {
+        const tokenParts = userInfo.data.idToken.split('.')
+        const payload = JSON.parse(atob(tokenParts[1]))
+        console.log('- Token audience (aud):', payload.aud)
+        console.log('- Token issuer (iss):', payload.iss)
+        console.log('- Token expires:', new Date(payload.exp * 1000))
+      } catch (decodeError) {
+        console.log('- Could not decode token for debugging')
+      }
+
       // Sign in with Supabase using Google ID token
+      console.log('🔍 Attempting Supabase authentication...')
       const { data, error } = await supabase.auth.signInWithIdToken({
         provider: 'google',
         token: userInfo.data.idToken,
       })
 
-      if (error) throw error
+      if (error) {
+        console.error('🚨 Supabase authentication error:', error)
+        throw error
+      }
+
+      console.log('✅ Supabase authentication successful!')
 
       // Return user data
       return {
@@ -133,6 +164,28 @@ export class AuthService {
     } catch (error) {
       console.error('Get current user error:', error)
       return null
+    }
+  }
+
+  // 🧪 TEMPORARY: Test Supabase Google configuration
+  static async testSupabaseGoogleConfig(): Promise<void> {
+    try {
+      console.log('🧪 Testing Supabase Google configuration...')
+      
+      // Try to get the current session
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession()
+      console.log('- Current session:', session ? 'EXISTS' : 'NONE')
+      
+      // Try to get the user
+      const { data: { user }, error: userError } = await supabase.auth.getUser()
+      console.log('- Current user:', user ? user.email : 'NONE')
+      
+      // Check if Google provider is configured
+      console.log('- Supabase URL:', process.env.EXPO_PUBLIC_SUPABASE_URL)
+      console.log('- Auth URL:', `${process.env.EXPO_PUBLIC_SUPABASE_URL}/auth/v1`)
+      
+    } catch (error) {
+      console.error('🚨 Supabase test error:', error)
     }
   }
 

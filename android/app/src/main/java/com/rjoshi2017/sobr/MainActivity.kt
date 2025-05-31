@@ -1,4 +1,4 @@
-package com.rjoshi2017.studynowai
+package com.rjoshi2017.sobr
 import expo.modules.splashscreen.SplashScreenManager
 
 import android.os.Build
