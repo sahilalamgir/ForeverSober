@@ -357,7 +357,7 @@ export default function TasksScreen() {
   };
 
   const toggleTask = async (taskId: string) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
 
     const updatedTasks = todayTasks.map((task) =>
       task.id === taskId ? { ...task, completed: !task.completed } : task
@@ -595,7 +595,10 @@ export default function TasksScreen() {
           <View style={styles.regenerateSection}>
             <TouchableOpacity
               style={styles.regenerateButton}
-              onPress={generateTasks}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                generateTasks();
+              }}
               activeOpacity={0.8}
             >
               <MaterialCommunityIcons
@@ -732,7 +735,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   tasksHeader: {
-    paddingTop: 20,
+    paddingTop: 32,
     paddingBottom: 24,
     paddingHorizontal: 24,
     alignItems: "center",

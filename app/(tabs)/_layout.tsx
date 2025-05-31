@@ -4,12 +4,25 @@ import { Platform } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
+import * as Haptics from "expo-haptics";
 
 import { HapticTab } from "@/components/HapticTab";
 import { IconSymbol } from "@/components/ui/IconSymbol";
 import TabBarBackground from "@/components/ui/TabBarBackground";
 import { Colors } from "@/constants/Colors";
 import { useColorScheme } from "@/hooks/useColorScheme";
+
+const CustomHapticTab = (props: any) => {
+  return (
+    <HapticTab
+      {...props}
+      onPress={(e: any) => {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        props.onPress?.(e);
+      }}
+    />
+  );
+};
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
@@ -20,7 +33,7 @@ export default function TabLayout() {
         tabBarActiveTintColor: "#3B82F6",
         tabBarInactiveTintColor: "#9CA3AF",
         headerShown: false,
-        tabBarButton: HapticTab,
+        tabBarButton: CustomHapticTab,
         tabBarBackground: () => (
           <LinearGradient
             colors={["rgba(0, 0, 0, 0.9)", "rgba(26, 26, 46, 0.9)"]}

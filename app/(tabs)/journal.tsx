@@ -41,11 +41,11 @@ interface JournalEntry {
 }
 
 const MOODS = [
-  { emoji: "😢", label: "Struggling", value: 1, color: "#EF4444" },
-  { emoji: "😕", label: "Low", value: 2, color: "#F97316" },
-  { emoji: "😐", label: "Okay", value: 3, color: "#EAB308" },
-  { emoji: "🙂", label: "Good", value: 4, color: "#22C55E" },
   { emoji: "😊", label: "Great", value: 5, color: "#10B981" },
+  { emoji: "🙂", label: "Good", value: 4, color: "#22C55E" },
+  { emoji: "😐", label: "Okay", value: 3, color: "#EAB308" },
+  { emoji: "😕", label: "Low", value: 2, color: "#F97316" },
+  { emoji: "😢", label: "Struggling", value: 1, color: "#EF4444" },
 ];
 
 const COMMON_TRIGGERS = [
@@ -149,6 +149,307 @@ const FloatingParticle = ({ delay = 0 }: { delay?: number }) => {
   );
 };
 
+interface CalendarEntry {
+  date: string;
+  mood: number;
+  hasEntry: boolean;
+}
+
+const CalendarView = ({
+  visible,
+  onClose,
+  pastEntries,
+  onDateSelect,
+}: {
+  visible: boolean;
+  onClose: () => void;
+  pastEntries: JournalEntry[];
+  onDateSelect: (date: string) => void;
+}) => {
+  const [currentDate, setCurrentDate] = useState(new Date());
+  const [selectedEntry, setSelectedEntry] = useState<JournalEntry | null>(null);
+  const [showEntryModal, setShowEntryModal] = useState(false);
+
+  const today = new Date();
+  const currentMonth = currentDate.getMonth();
+  const currentYear = currentDate.getFullYear();
+
+  const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+  const firstDayOfMonth = new Date(currentYear, currentMonth, 1).getDay();
+
+  const monthNames = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+  ];
+
+  const entryMap = new Map(pastEntries.map((entry) => [entry.date, entry]));
+
+  const navigateMonth = (direction: number) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    const newDate = new Date(currentDate);
+    newDate.setMonth(currentDate.getMonth() + direction);
+    setCurrentDate(newDate);
+  };
+
+  const handleDatePress = (day: number) => {
+    const selectedDate = new Date(currentYear, currentMonth, day);
+    const dateString = selectedDate.toDateString();
+
+    // Don't allow future dates
+    if (selectedDate > today) return;
+
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+
+    const entry = entryMap.get(dateString);
+    if (entry) {
+      setSelectedEntry(entry);
+      setShowEntryModal(true);
+    } else {
+      // If no entry for that day, navigate to create one
+      onDateSelect(dateString);
+      onClose();
+    }
+  };
+
+  const renderCalendarDays = () => {
+    const days = [];
+
+    // Empty cells for days before the first day of the month
+    for (let i = 0; i < firstDayOfMonth; i++) {
+      days.push(<View key={`empty-${i}`} style={styles.calendarDay} />);
+    }
+
+    // Days of the month
+    for (let day = 1; day <= daysInMonth; day++) {
+      const date = new Date(currentYear, currentMonth, day);
+      const dateString = date.toDateString();
+      const entry = entryMap.get(dateString);
+      const isToday = date.toDateString() === today.toDateString();
+      const isFuture = date > today;
+      const hasEntry = !!entry;
+
+      days.push(
+        <TouchableOpacity
+          key={day}
+          style={[
+            styles.calendarDay,
+            styles.calendarDayButton,
+            isToday && styles.calendarDayToday,
+            hasEntry && styles.calendarDayWithEntry,
+            isFuture && styles.calendarDayFuture,
+          ]}
+          onPress={() => handleDatePress(day)}
+          disabled={isFuture}
+          activeOpacity={isFuture ? 1 : 0.7}
+        >
+          <ThemedText
+            style={[
+              styles.calendarDayText,
+              isToday && styles.calendarDayTodayText,
+              hasEntry && styles.calendarDayWithEntryText,
+              isFuture && styles.calendarDayFutureText,
+            ]}
+          >
+            {day}
+          </ThemedText>
+          {hasEntry && (
+            <View
+              style={[
+                styles.calendarEntryIndicator,
+                {
+                  backgroundColor:
+                    MOODS.find((m) => m.value === entry.mood)?.color ||
+                    "#3B82F6",
+                },
+              ]}
+            />
+          )}
+        </TouchableOpacity>
+      );
+    }
+
+    return days;
+  };
+
+  return (
+    <Modal visible={visible} transparent animationType="slide">
+      <View style={styles.modalOverlay}>
+        <View style={styles.calendarModal}>
+          <View style={styles.calendarHeader}>
+            <TouchableOpacity
+              style={styles.calendarNavButton}
+              onPress={() => navigateMonth(-1)}
+            >
+              <MaterialCommunityIcons
+                name="chevron-left"
+                size={24}
+                color="#3B82F6"
+              />
+            </TouchableOpacity>
+
+            <ThemedText style={styles.calendarTitle}>
+              {monthNames[currentMonth]} {currentYear}
+            </ThemedText>
+
+            <TouchableOpacity
+              style={styles.calendarNavButton}
+              onPress={() => navigateMonth(1)}
+            >
+              <MaterialCommunityIcons
+                name="chevron-right"
+                size={24}
+                color="#3B82F6"
+              />
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.closeButton}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                onClose();
+              }}
+            >
+              <MaterialCommunityIcons name="close" size={24} color="#FFFFFF" />
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.calendarWeekdays}>
+            {["S", "M", "T", "W", "T", "F", "S"].map((day, index) => (
+              <View key={index} style={styles.calendarWeekday}>
+                <ThemedText style={styles.calendarWeekdayText}>
+                  {day}
+                </ThemedText>
+              </View>
+            ))}
+          </View>
+
+          <View style={styles.calendarGrid}>{renderCalendarDays()}</View>
+
+          <View style={styles.calendarLegend}>
+            <View style={styles.legendItem}>
+              <View
+                style={[styles.legendDot, { backgroundColor: "#3B82F6" }]}
+              />
+              <ThemedText style={styles.legendText}>Has Entry</ThemedText>
+            </View>
+            <View style={styles.legendItem}>
+              <View
+                style={[styles.legendDot, { backgroundColor: "#10B981" }]}
+              />
+              <ThemedText style={styles.legendText}>Good Mood</ThemedText>
+            </View>
+            <View style={styles.legendItem}>
+              <View
+                style={[styles.legendDot, { backgroundColor: "#EF4444" }]}
+              />
+              <ThemedText style={styles.legendText}>Difficult Day</ThemedText>
+            </View>
+          </View>
+        </View>
+      </View>
+
+      {/* Entry Details Modal */}
+      <Modal visible={showEntryModal} transparent animationType="fade">
+        <View style={styles.modalOverlay}>
+          <View style={styles.entryModal}>
+            {selectedEntry && (
+              <>
+                <View style={styles.entryModalHeader}>
+                  <ThemedText style={styles.entryModalTitle}>
+                    {new Date(selectedEntry.date).toLocaleDateString("en-US", {
+                      weekday: "long",
+                      month: "long",
+                      day: "numeric",
+                      year: "numeric",
+                    })}
+                  </ThemedText>
+                  <TouchableOpacity
+                    style={styles.closeButton}
+                    onPress={() => {
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                      setShowEntryModal(false);
+                    }}
+                  >
+                    <MaterialCommunityIcons
+                      name="close"
+                      size={24}
+                      color="#FFFFFF"
+                    />
+                  </TouchableOpacity>
+                </View>
+
+                <ScrollView style={styles.entryModalContent}>
+                  <View style={styles.entryModalSection}>
+                    <ThemedText style={styles.entryModalSectionTitle}>
+                      Mood & Cravings
+                    </ThemedText>
+                    <View style={styles.entryModalRow}>
+                      <ThemedText style={styles.entryModalLabel}>
+                        Mood:{" "}
+                        {
+                          MOODS.find((m) => m.value === selectedEntry.mood)
+                            ?.emoji
+                        }
+                        {
+                          MOODS.find((m) => m.value === selectedEntry.mood)
+                            ?.label
+                        }
+                      </ThemedText>
+                      <ThemedText style={styles.entryModalLabel}>
+                        Craving Level: {selectedEntry.cravingLevel}/5
+                      </ThemedText>
+                    </View>
+                  </View>
+
+                  {selectedEntry.mainEntry && (
+                    <View style={styles.entryModalSection}>
+                      <ThemedText style={styles.entryModalSectionTitle}>
+                        Reflection
+                      </ThemedText>
+                      <ThemedText style={styles.entryModalText}>
+                        {selectedEntry.mainEntry}
+                      </ThemedText>
+                    </View>
+                  )}
+
+                  {selectedEntry.gratitude &&
+                    selectedEntry.gratitude.some((g) => g.trim()) && (
+                      <View style={styles.entryModalSection}>
+                        <ThemedText style={styles.entryModalSectionTitle}>
+                          Gratitude
+                        </ThemedText>
+                        {selectedEntry.gratitude
+                          .filter((g) => g.trim())
+                          .map((gratitude, index) => (
+                            <ThemedText
+                              key={index}
+                              style={styles.entryModalText}
+                            >
+                              • {gratitude}
+                            </ThemedText>
+                          ))}
+                      </View>
+                    )}
+                </ScrollView>
+              </>
+            )}
+          </View>
+        </View>
+      </Modal>
+    </Modal>
+  );
+};
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -171,7 +472,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     paddingHorizontal: 24,
-    paddingTop: 20,
+    paddingTop: 32,
     paddingBottom: 16,
   },
   headerLeft: {
@@ -253,23 +554,18 @@ const styles = StyleSheet.create({
   moodButton: {
     flex: 1,
     alignItems: "center",
-    padding: 12,
+    justifyContent: "center",
+    height: 56,
     borderRadius: 16,
     backgroundColor: "rgba(255, 255, 255, 0.05)",
     borderWidth: 2,
     borderColor: "transparent",
   },
   moodButtonSelected: {
-    backgroundColor: "rgba(255, 255, 255, 0.1)",
+    backgroundColor: "rgba(255, 255, 255, 0.15)",
   },
   moodEmoji: {
-    fontSize: 24,
-    marginBottom: 4,
-  },
-  moodLabel: {
-    fontSize: 12,
-    fontFamily: "RethinkSans",
-    fontWeight: "600",
+    fontSize: 28,
   },
   cravingSection: {
     marginTop: 8,
@@ -471,6 +767,175 @@ const styles = StyleSheet.create({
     flex: 1,
     borderRadius: 2,
   },
+  calendarModal: {
+    backgroundColor: "#1F2937",
+    borderRadius: 20,
+    width: "100%",
+    maxHeight: "80%",
+    overflow: "hidden",
+  },
+  calendarHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: "rgba(255, 255, 255, 0.1)",
+  },
+  calendarNavButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: "rgba(59, 130, 246, 0.2)",
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "rgba(59, 130, 246, 0.3)",
+  },
+  calendarTitle: {
+    flex: 1,
+    fontSize: 20,
+    fontFamily: "Geologica",
+    color: "#FFFFFF",
+    fontWeight: "bold",
+    marginHorizontal: 12,
+  },
+  calendarWeekdays: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    padding: 20,
+  },
+  calendarWeekday: {
+    flex: 1,
+    alignItems: "center",
+  },
+  calendarWeekdayText: {
+    fontSize: 16,
+    fontFamily: "Geologica",
+    color: "#9CA3AF",
+    fontWeight: "bold",
+  },
+  calendarGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    padding: 20,
+  },
+  calendarDay: {
+    width: "14.28%",
+    aspectRatio: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  calendarDayButton: {
+    borderRadius: 8,
+    margin: 2,
+  },
+  calendarDayText: {
+    fontSize: 16,
+    fontFamily: "RethinkSans",
+    color: "#E5E7EB",
+  },
+  calendarDayToday: {
+    backgroundColor: "rgba(59, 130, 246, 0.3)",
+    borderRadius: 8,
+  },
+  calendarDayTodayText: {
+    fontSize: 16,
+    fontFamily: "Geologica",
+    color: "#FFFFFF",
+    fontWeight: "bold",
+  },
+  calendarDayWithEntry: {
+    backgroundColor: "rgba(16, 185, 129, 0.1)",
+  },
+  calendarDayWithEntryText: {
+    fontSize: 16,
+    fontFamily: "Geologica",
+    color: "#FFFFFF",
+    fontWeight: "bold",
+  },
+  calendarDayFuture: {
+    backgroundColor: "rgba(255, 255, 255, 0.05)",
+  },
+  calendarDayFutureText: {
+    fontSize: 16,
+    fontFamily: "Geologica",
+    color: "#9CA3AF",
+  },
+  calendarEntryIndicator: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    position: "absolute",
+    bottom: 4,
+    right: 4,
+  },
+  calendarLegend: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    padding: 20,
+  },
+  legendItem: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  legendDot: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    marginRight: 8,
+  },
+  legendText: {
+    fontSize: 12,
+    fontFamily: "RethinkSans",
+    color: "#9CA3AF",
+  },
+  entryModal: {
+    backgroundColor: "rgba(0, 0, 0, 0.8)",
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  entryModalHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: "rgba(255, 255, 255, 0.1)",
+  },
+  entryModalTitle: {
+    flex: 1,
+    fontSize: 20,
+    fontFamily: "Geologica",
+    color: "#FFFFFF",
+    fontWeight: "bold",
+  },
+  entryModalContent: {
+    padding: 20,
+  },
+  entryModalSection: {
+    marginBottom: 20,
+  },
+  entryModalSectionTitle: {
+    fontSize: 16,
+    fontFamily: "Geologica",
+    color: "#FFFFFF",
+    fontWeight: "bold",
+    marginBottom: 8,
+  },
+  entryModalRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+  },
+  entryModalLabel: {
+    fontSize: 16,
+    fontFamily: "RethinkSans",
+    color: "#FFFFFF",
+  },
+  entryModalText: {
+    fontSize: 16,
+    fontFamily: "RethinkSans",
+    color: "#FFFFFF",
+  },
 });
 
 export default function JournalScreen() {
@@ -609,7 +1074,10 @@ export default function JournalScreen() {
           <View style={styles.headerActions}>
             <TouchableOpacity
               style={styles.emergencyButton}
-              onPress={() => setShowEmergencyMode(true)}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                setShowEmergencyMode(true);
+              }}
             >
               <MaterialCommunityIcons
                 name="help-circle"
@@ -619,7 +1087,10 @@ export default function JournalScreen() {
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.calendarButton}
-              onPress={() => setShowCalendar(true)}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                setShowCalendar(true);
+              }}
             >
               <MaterialCommunityIcons
                 name="calendar"
@@ -660,11 +1131,6 @@ export default function JournalScreen() {
                   >
                     <ThemedText style={styles.moodEmoji}>
                       {mood.emoji}
-                    </ThemedText>
-                    <ThemedText
-                      style={[styles.moodLabel, { color: mood.color }]}
-                    >
-                      {mood.label}
                     </ThemedText>
                   </TouchableOpacity>
                 ))}
@@ -743,10 +1209,18 @@ export default function JournalScreen() {
           </View>
 
           {/* Save Button */}
-          <TouchableOpacity style={styles.saveButton} onPress={saveEntry}>
+          <TouchableOpacity
+            style={styles.saveButton}
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+              saveEntry();
+            }}
+          >
             <LinearGradient
-              colors={["#3B82F6", "#1E40AF"]}
+              colors={["#3B82F6", "#2563EB", "#1D4ED8"]}
               style={styles.saveButtonGradient}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
             >
               <MaterialCommunityIcons
                 name="content-save"
@@ -860,6 +1334,16 @@ export default function JournalScreen() {
             </View>
           </View>
         </Modal>
+
+        {/* Calendar Modal */}
+        <CalendarView
+          visible={showCalendar}
+          onClose={() => setShowCalendar(false)}
+          pastEntries={pastEntries}
+          onDateSelect={(date) => {
+            // Handle date selection
+          }}
+        />
       </SafeAreaView>
     </LinearGradient>
   );
