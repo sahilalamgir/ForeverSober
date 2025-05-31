@@ -1,0 +1,68 @@
+User downloads app -> Get Started -> Onboarding
+Onboarding:
+
+10-15 questions, maybe show results, graphs, etc.
+Progress bar on top
+A little loading when user finishes onboarding
+Home:
+
+Shows greeting
+Shows daily streak
+Shows history*
+[8:47 PM]
+Shows panels to: tasks, journal, resources
+[8:47 PM]
+Bottom Navbar: Home, Tracker, Community, Profile
+[8:47 PM]
+Tasks:
+
+Tasks to do for the day to keep your mind off of alcohol
+Find self-fulfillment (ask user what their interests are)
+[8:48 PM]
+Phrase it in a way so that they are taking back control of their life
+[8:48 PM]
+Sell the vacation
+[8:50 PM]
+Can check off tasks that they did
+[8:50 PM]
+Maybe they can get XP or level up by doing tasks (gamification for engagement)
+[8:51 PM]
+Can see previous days' tasks
+[8:52 PM]
+Journal:
+
+Self-reflection
+Can note down how they feel, how their day went, how close they got to drinking, etc.
+Can look back on previous days' journal entries
+[8:52 PM]
+Resources:
+
+Links to help videos and articles
+Maybe motivational videos and quotes?
+[8:53 PM]
+Panic button:
+
+Quickly motivate them to not drink
+Remind them why they got this app
+
+GumBasil — Yesterday at 8:54 PM
+Tracker:
+
+Can see calendar and how close they got to drinking each day
+What were their triggers (drinks, people, environment)?
+[8:56 PM]
+Community:
+
+People around the world posting about their journey
+Posts, views, likes, and comments
+User can talk to other users in DM possibly
+User can talk to self-help chatbot possibly
+Leaderboard to compare streaks and levels
+
+GumBasil — Yesterday at 9:02 PM
+Profile:
+
+Date joined
+Maybe onboarding values (commitment, etc.)
+Times you clicked panic button
+Log out

@@ -34,11 +34,11 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
     const inOnboardingGroup = segments[0] === 'onboarding';
     const inAuthGroup = segments[0] === '(auth)';
     const inHomeGroup = segments[0] === '(tabs)';
-    const inNotesGroup = segments[0] === 'notes';
-    const inLegalGroup = segments[0] === '(legal)';
+   // const inNotesGroup = segments[0] === 'notes';
+    //const inLegalGroup = segments[0] === '(legal)';
     
     // Special routes that should be accessible regardless of state
-    const isSpecialRoute = inNotesGroup || inLegalGroup;
+    //const isSpecialRoute = inNotesGroup || inLegalGroup;
 
     console.log('Navigation check:', { 
       isOnboarded, 
@@ -48,16 +48,16 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
       inOnboardingGroup, 
       inAuthGroup, 
       inHomeGroup,
-      inNotesGroup,
-      inLegalGroup,
-      isSpecialRoute,
+      //inNotesGroup,
+      //inLegalGroup,
+      //isSpecialRoute,
       segments 
     });
 
     // Allow special routes to proceed without redirection
-    if (isSpecialRoute) {
-      return;
-    }
+    //if (isSpecialRoute) {
+    //  return;
+    //}
 
     // Not onboarded users should always be in onboarding
     if (!isOnboarded && !inOnboardingGroup) {

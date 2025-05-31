@@ -73,18 +73,18 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="checklist"
+        name="journal"
         options={{
-          title: 'Checklist',
+          title: 'Journal',
           tabBarIcon: ({ color }) => (
             <Ionicons name="checkmark-circle-outline" size={26} color={color} />
           ),
         }}
       />
       <Tabs.Screen
-        name="recommendations"
+        name="tasks"
         options={{
-          title: 'Panic Button',
+          title: 'Tasks',
           tabBarIcon: ({ color }) => (
             <Ionicons name="document-text-outline" size={26} color={color} />
           ),
