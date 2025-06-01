@@ -7,6 +7,7 @@ import {
   Animated,
   FlatList,
   ScrollView,
+  Modal,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
@@ -247,12 +248,48 @@ export default function TasksScreen() {
   const [todayTasks, setTodayTasks] = useState<Task[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [buttonScale] = useState(new Animated.Value(1));
+  const [showWelcome, setShowWelcome] = useState(false);
+  const [progressAnimation] = useState(new Animated.Value(0));
+  const [showCompleted, setShowCompleted] = useState(false);
+  const [showTaskHistory, setShowTaskHistory] = useState(false);
+  const [selectedDate, setSelectedDate] = useState<string>("");
+  const [historicalTasks, setHistoricalTasks] = useState<{
+    [key: string]: Task[];
+  }>({});
 
   const today = new Date().toDateString();
 
   useEffect(() => {
     checkTodayGeneration();
+    loadHistoricalTasks();
   }, []);
+
+  const loadHistoricalTasks = async () => {
+    try {
+      const userId = user?.id || "guest";
+      const stored = await AsyncStorage.getItem(`historical_tasks_${userId}`);
+      if (stored) {
+        setHistoricalTasks(JSON.parse(stored));
+      }
+    } catch (error) {
+      console.error("Error loading historical tasks:", error);
+    }
+  };
+
+  const saveHistoricalTasks = async (date: string, tasks: Task[]) => {
+    try {
+      const userId = user?.id || "guest";
+      const currentHistory = { ...historicalTasks };
+      currentHistory[date] = tasks;
+      setHistoricalTasks(currentHistory);
+      await AsyncStorage.setItem(
+        `historical_tasks_${userId}`,
+        JSON.stringify(currentHistory)
+      );
+    } catch (error) {
+      console.error("Error saving historical tasks:", error);
+    }
+  };
 
   const checkTodayGeneration = async () => {
     try {
@@ -357,7 +394,7 @@ export default function TasksScreen() {
   };
 
   const toggleTask = async (taskId: string) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 
     const updatedTasks = todayTasks.map((task) =>
       task.id === taskId ? { ...task, completed: !task.completed } : task
@@ -365,31 +402,42 @@ export default function TasksScreen() {
 
     setTodayTasks(updatedTasks);
 
-    try {
-      await AsyncStorage.setItem(
-        `tasks_today_${user?.id}_${today}`,
-        JSON.stringify(updatedTasks)
-      );
-    } catch (error) {
-      console.error("Error saving task update:", error);
-    }
+    // Save updated tasks
+    const userId = user?.id || "guest";
+    const today = new Date().toDateString();
+    await AsyncStorage.setItem(
+      `daily_tasks_${userId}_${today}`,
+      JSON.stringify(updatedTasks)
+    );
+
+    // Also save to historical tasks
+    await saveHistoricalTasks(today, updatedTasks);
+
+    // Update progress animation
+    const completedCount = updatedTasks.filter((task) => task.completed).length;
+    const progress = completedCount / updatedTasks.length;
+
+    Animated.timing(progressAnimation, {
+      toValue: progress,
+      duration: 500,
+      useNativeDriver: false,
+    }).start();
   };
 
   const getGreeting = () => {
     const hour = new Date().getHours();
-    if (hour < 12) return "Good morning! ☀️";
-    if (hour < 18) return "Good afternoon! 🌤️";
-    return "Good evening! 🌙";
+    if (hour < 12) return "Good morning";
+    if (hour < 17) return "Good afternoon";
+    return "Good evening";
   };
 
   const getMotivationalMessage = () => {
     const messages = [
-      "Today is a great day to grow! 🌱",
-      "You've got this! Let's make today count! 💪",
-      "Ready to become the best version of yourself? ✨",
-      "Time to turn goals into achievements! 🎯",
-      "Your future self will thank you for today's efforts! 🚀",
-      "Small steps today, big changes tomorrow! 🏔️",
+      "Every small step counts! 🌟",
+      "You're building something amazing! 💪",
+      "Consistency is your superpower! ⚡",
+      "Progress, not perfection! 🎯",
+      "You've got this! 🚀",
     ];
     return messages[Math.floor(Math.random() * messages.length)];
   };
@@ -397,6 +445,121 @@ export default function TasksScreen() {
   const completedCount = todayTasks.filter((task) => task.completed).length;
   const progressPercentage =
     todayTasks.length > 0 ? (completedCount / todayTasks.length) * 100 : 0;
+
+  const TaskHistoryModal = () => {
+    const pastDates = Object.keys(historicalTasks).sort(
+      (a, b) => new Date(b).getTime() - new Date(a).getTime()
+    );
+
+    return (
+      <Modal
+        visible={showTaskHistory}
+        animationType="slide"
+        presentationStyle="pageSheet"
+      >
+        <ThemedView style={styles.container}>
+          <LinearGradient
+            colors={["#0f172a", "#1e293b", "#334155"]}
+            style={styles.gradient}
+          >
+            <SafeAreaView
+              style={styles.safeArea}
+              edges={["top", "left", "right"]}
+            >
+              <View style={styles.modalHeader}>
+                <ThemedText type="title" style={styles.modalTitle}>
+                  Task History
+                </ThemedText>
+                <TouchableOpacity
+                  style={styles.closeButton}
+                  onPress={() => setShowTaskHistory(false)}
+                >
+                  <MaterialCommunityIcons
+                    name="close"
+                    size={24}
+                    color="#FFFFFF"
+                  />
+                </TouchableOpacity>
+              </View>
+
+              <ScrollView style={styles.historyScrollView}>
+                {pastDates.map((date) => {
+                  const dateObj = new Date(date);
+                  const dayTasks = historicalTasks[date];
+                  const completedCount = dayTasks.filter(
+                    (task) => task.completed
+                  ).length;
+                  const totalTasks = dayTasks.length;
+
+                  return (
+                    <View key={date} style={styles.historyDateSection}>
+                      <View style={styles.historyDateHeader}>
+                        <ThemedText style={styles.historyDate}>
+                          {dateObj.toDateString()}
+                        </ThemedText>
+                        <View style={styles.historyProgress}>
+                          <ThemedText style={styles.historyProgressText}>
+                            {completedCount}/{totalTasks} completed
+                          </ThemedText>
+                        </View>
+                      </View>
+
+                      <View style={styles.historyTasksList}>
+                        {dayTasks.map((task) => (
+                          <View
+                            key={task.id}
+                            style={[
+                              styles.historyTaskItem,
+                              task.completed && styles.historyTaskItemCompleted,
+                            ]}
+                          >
+                            <MaterialCommunityIcons
+                              name={task.icon as any}
+                              size={20}
+                              color={task.completed ? "#10B981" : "#3B82F6"}
+                            />
+                            <ThemedText
+                              style={[
+                                styles.historyTaskTitle,
+                                task.completed &&
+                                  styles.historyTaskTitleCompleted,
+                              ]}
+                            >
+                              {task.title}
+                            </ThemedText>
+                            {task.completed && (
+                              <MaterialCommunityIcons
+                                name="check-circle"
+                                size={16}
+                                color="#10B981"
+                              />
+                            )}
+                          </View>
+                        ))}
+                      </View>
+                    </View>
+                  );
+                })}
+
+                {pastDates.length === 0 && (
+                  <View style={styles.emptyHistory}>
+                    <MaterialCommunityIcons
+                      name="calendar-blank"
+                      size={48}
+                      color="#6B7280"
+                    />
+                    <ThemedText style={styles.emptyHistoryText}>
+                      No task history yet
+                    </ThemedText>
+                  </View>
+                )}
+              </ScrollView>
+            </SafeAreaView>
+          </LinearGradient>
+        </ThemedView>
+      </Modal>
+    );
+  };
 
   if (isLoading) {
     return (
@@ -414,206 +577,294 @@ export default function TasksScreen() {
 
   if (!hasGeneratedToday) {
     return (
-      <LinearGradient colors={["#000000", "#1a1a2e"]} style={styles.container}>
+      <ThemedView style={styles.container}>
         <StatusBar style="light" />
-        <SafeAreaView style={styles.safeArea}>
+        <LinearGradient
+          colors={["#0f172a", "#1e293b", "#334155"]}
+          style={styles.gradient}
+        >
           {/* Floating particles */}
-          {Array.from({ length: 8 }, (_, i) => (
-            <FloatingParticle key={i} delay={i * 2000} />
+          {Array.from({ length: 8 }, (_, index) => (
+            <FloatingParticle key={index} delay={index * 2000} />
           ))}
 
-          <View style={styles.welcomeContent}>
-            <View style={styles.welcomeHeader}>
-              <View style={styles.iconContainer}>
-                <LinearGradient
-                  colors={[
-                    "rgba(59, 130, 246, 0.3)",
-                    "rgba(59, 130, 246, 0.1)",
-                  ]}
-                  style={styles.logoGlow}
-                />
-                <View style={styles.icon}>
+          <SafeAreaView
+            style={styles.safeArea}
+            edges={["top", "left", "right"]}
+          >
+            <View style={styles.header}>
+              <View style={styles.headerTop}>
+                <TouchableOpacity
+                  style={styles.historyButton}
+                  onPress={() => setShowTaskHistory(true)}
+                >
                   <MaterialCommunityIcons
-                    name="target"
-                    size={80}
+                    name="calendar-clock"
+                    size={24}
                     color="#3B82F6"
                   />
-                </View>
+                </TouchableOpacity>
+
+                <ThemedText type="title" style={styles.title}>
+                  Daily Tasks
+                </ThemedText>
+
+                <TouchableOpacity
+                  style={styles.progressButton}
+                  onPress={() => setShowCompleted(!showCompleted)}
+                >
+                  <MaterialCommunityIcons
+                    name={showCompleted ? "eye-off" : "progress-check"}
+                    size={24}
+                    color="#10B981"
+                  />
+                </TouchableOpacity>
               </View>
 
-              <ThemedText style={styles.greeting}>{getGreeting()}</ThemedText>
-              <ThemedText style={styles.motivationalMessage}>
-                {getMotivationalMessage()}
-              </ThemedText>
-              <ThemedText style={styles.dateText}>
-                {new Date().toLocaleDateString("en-US", {
-                  weekday: "long",
-                  year: "numeric",
-                  month: "long",
-                  day: "numeric",
-                })}
-              </ThemedText>
-            </View>
-
-            <View style={styles.ctaSection}>
-              <ThemedText style={styles.ctaText}>
-                Ready to make today amazing? Let's create your personalized
-                daily tasks!
-              </ThemedText>
-
-              <Animated.View style={{ transform: [{ scale: buttonScale }] }}>
-                <TouchableOpacity
-                  style={styles.generateButton}
-                  onPress={generateTasks}
-                  activeOpacity={0.8}
-                >
-                  <LinearGradient
-                    colors={["#3B82F6", "#1E40AF"]}
-                    style={styles.buttonGradient}
-                  >
-                    <MaterialCommunityIcons
-                      name="auto-fix"
-                      size={24}
-                      color="#FFFFFF"
+              <View style={styles.welcomeContent}>
+                <View style={styles.welcomeHeader}>
+                  <View style={styles.iconContainer}>
+                    <LinearGradient
+                      colors={[
+                        "rgba(59, 130, 246, 0.3)",
+                        "rgba(59, 130, 246, 0.1)",
+                      ]}
+                      style={styles.logoGlow}
                     />
-                    <ThemedText style={styles.buttonText}>
-                      Generate Today's Tasks
-                    </ThemedText>
-                  </LinearGradient>
-                </TouchableOpacity>
-              </Animated.View>
+                    <View style={styles.icon}>
+                      <MaterialCommunityIcons
+                        name="target"
+                        size={80}
+                        color="#3B82F6"
+                      />
+                    </View>
+                  </View>
+
+                  <ThemedText style={styles.greeting}>
+                    {getGreeting()}
+                  </ThemedText>
+                  <ThemedText style={styles.motivationalMessage}>
+                    {getMotivationalMessage()}
+                  </ThemedText>
+                  <ThemedText style={styles.dateText}>
+                    {new Date().toLocaleDateString("en-US", {
+                      weekday: "long",
+                      year: "numeric",
+                      month: "long",
+                      day: "numeric",
+                    })}
+                  </ThemedText>
+                </View>
+
+                <View style={styles.ctaSection}>
+                  <ThemedText style={styles.ctaText}>
+                    Ready to make today amazing? Let's create your personalized
+                    daily tasks!
+                  </ThemedText>
+
+                  <Animated.View
+                    style={{ transform: [{ scale: buttonScale }] }}
+                  >
+                    <TouchableOpacity
+                      style={styles.generateButton}
+                      onPress={generateTasks}
+                      activeOpacity={0.8}
+                    >
+                      <LinearGradient
+                        colors={["#3B82F6", "#1E40AF"]}
+                        style={styles.buttonGradient}
+                      >
+                        <MaterialCommunityIcons
+                          name="auto-fix"
+                          size={24}
+                          color="#FFFFFF"
+                        />
+                        <ThemedText style={styles.buttonText}>
+                          Generate Today's Tasks
+                        </ThemedText>
+                      </LinearGradient>
+                    </TouchableOpacity>
+                  </Animated.View>
+                </View>
+              </View>
             </View>
-          </View>
-        </SafeAreaView>
-      </LinearGradient>
+          </SafeAreaView>
+        </LinearGradient>
+      </ThemedView>
     );
   }
 
   return (
-    <LinearGradient colors={["#000000", "#1a1a2e"]} style={styles.container}>
+    <ThemedView style={styles.container}>
       <StatusBar style="light" />
-      <SafeAreaView style={styles.safeArea} edges={["top"]}>
-        {/* Floating particles */}
-        {Array.from({ length: 6 }, (_, i) => (
-          <FloatingParticle key={i} delay={i * 3000} />
-        ))}
+      <LinearGradient
+        colors={["#0f172a", "#1e293b", "#334155"]}
+        style={styles.gradient}
+      >
+        <SafeAreaView style={styles.safeArea} edges={["top"]}>
+          {/* Floating particles */}
+          {Array.from({ length: 6 }, (_, i) => (
+            <FloatingParticle key={i} delay={i * 3000} />
+          ))}
 
-        <ScrollView
-          style={styles.tasksContainer}
-          contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}
-        >
-          {/* Header */}
-          <View style={styles.tasksHeader}>
-            <ThemedText style={styles.tasksTitle}>Today's Tasks</ThemedText>
-            <ThemedText style={styles.dateText}>
-              {new Date().toLocaleDateString("en-US", {
-                weekday: "long",
-                month: "short",
-                day: "numeric",
-              })}
-            </ThemedText>
+          <ScrollView
+            style={styles.tasksContainer}
+            contentContainerStyle={styles.scrollContent}
+            showsVerticalScrollIndicator={false}
+          >
+            {/* Header */}
+            <View style={styles.tasksHeader}>
+              <View style={styles.headerTop}>
+                <TouchableOpacity
+                  style={styles.historyButton}
+                  onPress={() => setShowTaskHistory(true)}
+                >
+                  <MaterialCommunityIcons
+                    name="calendar-clock"
+                    size={24}
+                    color="#3B82F6"
+                  />
+                </TouchableOpacity>
 
-            {/* Progress Bar */}
-            <View style={styles.progressContainer}>
-              <View style={styles.progressBar}>
-                <LinearGradient
-                  colors={["#3B82F6", "#1E40AF"]}
-                  style={[
-                    styles.progressFill,
-                    { width: `${progressPercentage}%` },
-                  ]}
-                />
+                <ThemedText type="title" style={styles.tasksTitle}>
+                  Daily Tasks
+                </ThemedText>
+
+                <TouchableOpacity
+                  style={styles.progressButton}
+                  onPress={() => setShowCompleted(!showCompleted)}
+                >
+                  <MaterialCommunityIcons
+                    name={showCompleted ? "eye-off" : "progress-check"}
+                    size={24}
+                    color="#10B981"
+                  />
+                </TouchableOpacity>
               </View>
-              <ThemedText style={styles.progressText}>
-                {completedCount}/{todayTasks.length} completed
-              </ThemedText>
-            </View>
-          </View>
 
-          {/* Tasks List */}
-          <View style={styles.tasksList}>
-            {todayTasks.map((task) => (
-              <TouchableOpacity
-                key={task.id}
-                style={[
-                  styles.taskItem,
-                  task.completed && styles.taskItemCompleted,
-                ]}
-                onPress={() => toggleTask(task.id)}
-                activeOpacity={0.7}
-              >
-                <View style={styles.taskContent}>
-                  <View style={styles.taskLeft}>
+              <ThemedText style={styles.dateText}>
+                {new Date().toLocaleDateString("en-US", {
+                  weekday: "long",
+                  month: "short",
+                  day: "numeric",
+                })}
+              </ThemedText>
+
+              {/* Progress Bar */}
+              <View style={styles.progressContainer}>
+                <View style={styles.progressBar}>
+                  <Animated.View
+                    style={[
+                      styles.progressFill,
+                      {
+                        width: progressAnimation.interpolate({
+                          inputRange: [0, 1],
+                          outputRange: ["0%", "100%"],
+                        }),
+                        backgroundColor: progressAnimation.interpolate({
+                          inputRange: [0, 1],
+                          outputRange: ["#3B82F6", "#10B981"],
+                        }),
+                      },
+                    ]}
+                  />
+                </View>
+                <ThemedText style={styles.progressText}>
+                  {completedCount}/{todayTasks.length} completed
+                </ThemedText>
+              </View>
+            </View>
+
+            {/* Tasks List */}
+            <View style={styles.tasksList}>
+              {todayTasks.map((task) => (
+                <TouchableOpacity
+                  key={task.id}
+                  style={[
+                    styles.taskItem,
+                    task.completed && styles.taskItemCompleted,
+                  ]}
+                  onPress={() => toggleTask(task.id)}
+                  activeOpacity={0.7}
+                >
+                  <View style={styles.taskContent}>
+                    <View style={styles.taskLeft}>
+                      <View
+                        style={[
+                          styles.taskIcon,
+                          task.completed && styles.taskIconCompleted,
+                        ]}
+                      >
+                        <MaterialCommunityIcons
+                          name={task.icon as any}
+                          size={24}
+                          color={task.completed ? "#10B981" : "#3B82F6"}
+                        />
+                      </View>
+                      <View style={styles.taskText}>
+                        <ThemedText
+                          style={[
+                            styles.taskTitle,
+                            task.completed && styles.taskTitleCompleted,
+                          ]}
+                        >
+                          {task.title}
+                        </ThemedText>
+                        <ThemedText
+                          style={[
+                            styles.taskDescription,
+                            task.completed && styles.taskDescriptionCompleted,
+                          ]}
+                        >
+                          {task.description}
+                        </ThemedText>
+                      </View>
+                    </View>
                     <View
                       style={[
-                        styles.taskIcon,
-                        task.completed && styles.taskIconCompleted,
+                        styles.taskCheckbox,
+                        task.completed && styles.taskCheckboxCompleted,
                       ]}
                     >
-                      <MaterialCommunityIcons
-                        name={task.icon as any}
-                        size={24}
-                        color={task.completed ? "#10B981" : "#3B82F6"}
-                      />
-                    </View>
-                    <View style={styles.taskText}>
-                      <ThemedText
-                        style={[
-                          styles.taskTitle,
-                          task.completed && styles.taskTitleCompleted,
-                        ]}
-                      >
-                        {task.title}
-                      </ThemedText>
-                      <ThemedText
-                        style={[
-                          styles.taskDescription,
-                          task.completed && styles.taskDescriptionCompleted,
-                        ]}
-                      >
-                        {task.description}
-                      </ThemedText>
+                      {task.completed && (
+                        <MaterialCommunityIcons
+                          name="check"
+                          size={16}
+                          color="#FFFFFF"
+                        />
+                      )}
                     </View>
                   </View>
-                  <View
-                    style={[
-                      styles.taskCheckbox,
-                      task.completed && styles.taskCheckboxCompleted,
-                    ]}
-                  >
-                    {task.completed && (
-                      <Ionicons name="checkmark" size={20} color="#FFFFFF" />
-                    )}
-                  </View>
-                </View>
-              </TouchableOpacity>
-            ))}
-          </View>
+                </TouchableOpacity>
+              ))}
+            </View>
 
-          {/* Regenerate Button */}
-          <View style={styles.regenerateSection}>
-            <TouchableOpacity
-              style={styles.regenerateButton}
-              onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                generateTasks();
-              }}
-              activeOpacity={0.8}
-            >
-              <MaterialCommunityIcons
-                name="refresh"
-                size={20}
-                color="#3B82F6"
-              />
-              <ThemedText style={styles.regenerateText}>
-                Generate New Tasks
-              </ThemedText>
-            </TouchableOpacity>
-          </View>
-        </ScrollView>
-      </SafeAreaView>
-    </LinearGradient>
+            {/* Regenerate Button */}
+            <View style={styles.regenerateSection}>
+              <TouchableOpacity
+                style={styles.regenerateButton}
+                onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  generateTasks();
+                }}
+                activeOpacity={0.8}
+              >
+                <MaterialCommunityIcons
+                  name="refresh"
+                  size={20}
+                  color="#3B82F6"
+                />
+                <ThemedText style={styles.regenerateText}>
+                  Generate New Tasks
+                </ThemedText>
+              </TouchableOpacity>
+            </View>
+          </ScrollView>
+        </SafeAreaView>
+
+        <TaskHistoryModal />
+      </LinearGradient>
+    </ThemedView>
   );
 }
 
@@ -878,5 +1129,98 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingBottom: 120, // Extra padding for tab bar
+  },
+  header: {
+    padding: 24,
+  },
+  headerTop: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  historyButton: {
+    padding: 8,
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: "bold",
+  },
+  progressButton: {
+    padding: 8,
+  },
+  gradient: {
+    flex: 1,
+  },
+  modalHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    padding: 24,
+  },
+  modalTitle: {
+    fontSize: 24,
+    fontWeight: "bold",
+  },
+  closeButton: {
+    padding: 8,
+  },
+  historyScrollView: {
+    padding: 24,
+  },
+  historyDateSection: {
+    marginBottom: 24,
+  },
+  historyDateHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  historyDate: {
+    fontSize: 16,
+    fontFamily: "RethinkSans",
+    color: "#FFFFFF",
+    fontWeight: "bold",
+  },
+  historyProgress: {
+    backgroundColor: "rgba(59, 130, 246, 0.2)",
+    padding: 4,
+    borderRadius: 4,
+  },
+  historyProgressText: {
+    fontSize: 14,
+    fontFamily: "RethinkSans",
+    color: "#FFFFFF",
+  },
+  historyTasksList: {
+    marginTop: 8,
+  },
+  historyTaskItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 8,
+  },
+  historyTaskItemCompleted: {
+    backgroundColor: "rgba(16, 185, 129, 0.1)",
+  },
+  historyTaskTitle: {
+    fontSize: 16,
+    fontFamily: "RethinkSans",
+    color: "#FFFFFF",
+    marginLeft: 8,
+  },
+  historyTaskTitleCompleted: {
+    textDecorationLine: "line-through",
+    color: "#9CA3AF",
+  },
+  emptyHistory: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  emptyHistoryText: {
+    fontSize: 16,
+    fontFamily: "RethinkSans",
+    color: "#FFFFFF",
+    marginTop: 16,
   },
 });

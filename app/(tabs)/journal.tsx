@@ -286,34 +286,36 @@ const CalendarView = ({
       <View style={styles.modalOverlay}>
         <View style={styles.calendarModal}>
           <View style={styles.calendarHeader}>
-            <TouchableOpacity
-              style={styles.calendarNavButton}
-              onPress={() => navigateMonth(-1)}
-            >
-              <MaterialCommunityIcons
-                name="chevron-left"
-                size={24}
-                color="#3B82F6"
-              />
-            </TouchableOpacity>
+            <View style={styles.calendarNavContainer}>
+              <TouchableOpacity
+                style={styles.calendarNavButton}
+                onPress={() => navigateMonth(-1)}
+              >
+                <MaterialCommunityIcons
+                  name="chevron-left"
+                  size={24}
+                  color="#3B82F6"
+                />
+              </TouchableOpacity>
 
-            <ThemedText style={styles.calendarTitle}>
-              {monthNames[currentMonth]} {currentYear}
-            </ThemedText>
+              <ThemedText style={styles.calendarTitle}>
+                {monthNames[currentMonth]} {currentYear}
+              </ThemedText>
+
+              <TouchableOpacity
+                style={styles.calendarNavButton}
+                onPress={() => navigateMonth(1)}
+              >
+                <MaterialCommunityIcons
+                  name="chevron-right"
+                  size={24}
+                  color="#3B82F6"
+                />
+              </TouchableOpacity>
+            </View>
 
             <TouchableOpacity
-              style={styles.calendarNavButton}
-              onPress={() => navigateMonth(1)}
-            >
-              <MaterialCommunityIcons
-                name="chevron-right"
-                size={24}
-                color="#3B82F6"
-              />
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.closeButton}
+              style={styles.calendarCloseButton}
               onPress={() => {
                 Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                 onClose();
@@ -364,50 +366,69 @@ const CalendarView = ({
           <View style={styles.entryModal}>
             {selectedEntry && (
               <>
-                <View style={styles.entryModalHeader}>
-                  <ThemedText style={styles.entryModalTitle}>
-                    {new Date(selectedEntry.date).toLocaleDateString("en-US", {
-                      weekday: "long",
-                      month: "long",
-                      day: "numeric",
-                      year: "numeric",
-                    })}
-                  </ThemedText>
-                  <TouchableOpacity
-                    style={styles.closeButton}
-                    onPress={() => {
-                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                      setShowEntryModal(false);
-                    }}
-                  >
-                    <MaterialCommunityIcons
-                      name="close"
-                      size={24}
-                      color="#FFFFFF"
-                    />
-                  </TouchableOpacity>
-                </View>
+                <SafeAreaView style={styles.entryModalSafeArea} edges={["top"]}>
+                  <View style={styles.entryModalHeader}>
+                    <ThemedText style={styles.entryModalTitle}>
+                      {new Date(selectedEntry.date).toLocaleDateString(
+                        "en-US",
+                        {
+                          weekday: "long",
+                          month: "long",
+                          day: "numeric",
+                          year: "numeric",
+                        }
+                      )}
+                    </ThemedText>
+                    <TouchableOpacity
+                      style={styles.closeButton}
+                      onPress={() => {
+                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                        setShowEntryModal(false);
+                      }}
+                    >
+                      <MaterialCommunityIcons
+                        name="close"
+                        size={24}
+                        color="#FFFFFF"
+                      />
+                    </TouchableOpacity>
+                  </View>
+                </SafeAreaView>
 
                 <ScrollView style={styles.entryModalContent}>
                   <View style={styles.entryModalSection}>
                     <ThemedText style={styles.entryModalSectionTitle}>
                       Mood & Cravings
                     </ThemedText>
-                    <View style={styles.entryModalRow}>
-                      <ThemedText style={styles.entryModalLabel}>
-                        Mood:{" "}
-                        {
-                          MOODS.find((m) => m.value === selectedEntry.mood)
-                            ?.emoji
-                        }
-                        {
-                          MOODS.find((m) => m.value === selectedEntry.mood)
-                            ?.label
-                        }
-                      </ThemedText>
-                      <ThemedText style={styles.entryModalLabel}>
-                        Craving Level: {selectedEntry.cravingLevel}/5
-                      </ThemedText>
+                    <View style={styles.entryModalMoodCravingRow}>
+                      <View style={styles.entryModalMoodContainer}>
+                        <ThemedText style={styles.entryModalLabel}>
+                          Mood:
+                        </ThemedText>
+                        <View style={styles.entryModalMoodValue}>
+                          <ThemedText style={styles.entryModalMoodEmoji}>
+                            {
+                              MOODS.find((m) => m.value === selectedEntry.mood)
+                                ?.emoji
+                            }
+                          </ThemedText>
+                          <ThemedText style={styles.entryModalMoodText}>
+                            {
+                              MOODS.find((m) => m.value === selectedEntry.mood)
+                                ?.label
+                            }
+                          </ThemedText>
+                        </View>
+                      </View>
+
+                      <View style={styles.entryModalCravingContainer}>
+                        <ThemedText style={styles.entryModalLabel}>
+                          Craving:
+                        </ThemedText>
+                        <ThemedText style={styles.entryModalCravingValue}>
+                          {selectedEntry.cravingLevel}/5
+                        </ThemedText>
+                      </View>
                     </View>
                   </View>
 
@@ -472,7 +493,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     paddingHorizontal: 24,
-    paddingTop: 32,
+    paddingTop: 24,
     paddingBottom: 16,
   },
   headerLeft: {
@@ -554,18 +575,20 @@ const styles = StyleSheet.create({
   moodButton: {
     flex: 1,
     alignItems: "center",
-    justifyContent: "center",
-    height: 56,
+    justifyContent: "flex-start",
+    paddingVertical: 12,
     borderRadius: 16,
     backgroundColor: "rgba(255, 255, 255, 0.05)",
     borderWidth: 2,
     borderColor: "transparent",
+    minHeight: 100,
   },
   moodButtonSelected: {
     backgroundColor: "rgba(255, 255, 255, 0.15)",
   },
   moodEmoji: {
-    fontSize: 28,
+    fontSize: 32,
+    marginBottom: 4,
   },
   cravingSection: {
     marginTop: 8,
@@ -581,6 +604,8 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     justifyContent: "center",
     alignItems: "center",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.2)",
   },
   cravingNumber: {
     fontSize: 16,
@@ -670,16 +695,16 @@ const styles = StyleSheet.create({
   },
   statNumber: {
     fontSize: 24,
-    fontFamily: "Geologica",
-    color: "#F59E0B",
     fontWeight: "bold",
-    marginBottom: 4,
+    color: "#3B82F6",
+    fontFamily: "Geologica",
   },
   statLabel: {
     fontSize: 12,
-    fontFamily: "RethinkSans",
     color: "#9CA3AF",
+    fontFamily: "RethinkSans",
     textAlign: "center",
+    marginTop: 4,
   },
   modalOverlay: {
     flex: 1,
@@ -780,6 +805,10 @@ const styles = StyleSheet.create({
     padding: 20,
     borderBottomWidth: 1,
     borderBottomColor: "rgba(255, 255, 255, 0.1)",
+  },
+  calendarNavContainer: {
+    flexDirection: "row",
+    alignItems: "center",
   },
   calendarNavButton: {
     width: 44,
@@ -895,6 +924,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
+  entryModalSafeArea: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: 20,
+  },
   entryModalHeader: {
     flexDirection: "row",
     alignItems: "center",
@@ -922,9 +956,36 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     marginBottom: 8,
   },
-  entryModalRow: {
+  entryModalMoodCravingRow: {
     flexDirection: "row",
     justifyContent: "space-between",
+  },
+  entryModalMoodContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  entryModalMoodValue: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  entryModalMoodEmoji: {
+    fontSize: 28,
+  },
+  entryModalMoodText: {
+    fontSize: 16,
+    fontFamily: "Geologica",
+    color: "#FFFFFF",
+    fontWeight: "bold",
+  },
+  entryModalCravingContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  entryModalCravingValue: {
+    fontSize: 16,
+    fontFamily: "Geologica",
+    color: "#FFFFFF",
+    fontWeight: "bold",
   },
   entryModalLabel: {
     fontSize: 16,
@@ -932,54 +993,257 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
   },
   entryModalText: {
+    fontSize: 14,
+    color: "#9CA3AF",
+    fontFamily: "RethinkSans",
+    lineHeight: 20,
+  },
+  gradient: {
+    flex: 1,
+  },
+  headerTop: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 20,
+  },
+  journalTitle: {
+    fontSize: 24,
+    fontWeight: "bold",
+    color: "#FFFFFF",
+  },
+  placeholderButton: {
+    width: 24,
+    height: 24,
+  },
+  statsRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginTop: 16,
+  },
+  statBox: {
+    flex: 1,
+    backgroundColor: "rgba(59, 130, 246, 0.1)",
+    borderRadius: 12,
+    padding: 16,
+    alignItems: "center",
+    marginHorizontal: 4,
+    borderWidth: 1,
+    borderColor: "rgba(59, 130, 246, 0.2)",
+  },
+  journalContainer: {
+    flex: 1,
+  },
+  section: {
+    marginBottom: 32,
+  },
+  moodContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginTop: 16,
+  },
+  emojiContainer: {
+    alignItems: "center",
+    position: "relative",
+    marginBottom: 8,
+  },
+  emojiNumber: {
+    position: "absolute",
+    bottom: -6,
+    borderRadius: 10,
+    width: 20,
+    height: 20,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  emojiNumberText: {
+    color: "#FFFFFF",
+    fontSize: 10,
+    fontWeight: "bold",
+    fontFamily: "Geologica",
+  },
+  moodLabel: {
+    fontSize: 12,
+    color: "#9CA3AF",
+    fontFamily: "RethinkSans",
+    textAlign: "center",
+    lineHeight: 14,
+  },
+  moodLabelSelected: {
+    color: "#3B82F6",
+    fontWeight: "600",
+  },
+  calendarCloseButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: "rgba(59, 130, 246, 0.2)",
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "rgba(59, 130, 246, 0.3)",
+  },
+  headerCenter: {
+    flex: 1,
+    alignItems: "center",
+  },
+  dateText: {
     fontSize: 16,
     fontFamily: "RethinkSans",
+    color: "#9CA3AF",
+    textAlign: "center",
+    marginTop: 4,
+  },
+  cravingContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    gap: 8,
+  },
+  cravingButton: {
+    flex: 1,
+    height: 44,
+    borderRadius: 22,
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.2)",
+  },
+  cravingNumber: {
+    fontSize: 16,
+    fontFamily: "Geologica",
     color: "#FFFFFF",
+    fontWeight: "bold",
+  },
+  moodButton: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "flex-start",
+    paddingVertical: 12,
+    borderRadius: 16,
+    backgroundColor: "rgba(255, 255, 255, 0.05)",
+    borderWidth: 2,
+    borderColor: "transparent",
+    minHeight: 100,
+  },
+  moodButtonSelected: {
+    backgroundColor: "rgba(255, 255, 255, 0.15)",
+  },
+  moodEmoji: {
+    fontSize: 32,
+    marginBottom: 4,
+  },
+  cravingSection: {
+    marginTop: 8,
+  },
+  emojiContainer: {
+    alignItems: "center",
+    position: "relative",
+    marginBottom: 8,
+  },
+  emojiNumber: {
+    position: "absolute",
+    bottom: -6,
+    borderRadius: 10,
+    width: 20,
+    height: 20,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  emojiNumberText: {
+    color: "#FFFFFF",
+    fontSize: 10,
+    fontWeight: "bold",
+    fontFamily: "Geologica",
+  },
+  moodLabel: {
+    fontSize: 12,
+    color: "#9CA3AF",
+    fontFamily: "RethinkSans",
+    textAlign: "center",
+    lineHeight: 14,
   },
 });
 
 export default function JournalScreen() {
-  const { user } = useAuth();
-  const [currentEntry, setCurrentEntry] = useState<Partial<JournalEntry>>({
-    mood: 3,
-    cravingLevel: 1,
-    dayRating: 3,
-    mainEntry: "",
-    gratitude: ["", "", ""],
-    triggers: [],
-    copingStrategies: [],
-    supportUsed: "",
-    achievements: [""],
-    energy: 3,
-    sleep: 3,
-    thoughts: "",
-  });
-  const [pastEntries, setPastEntries] = useState<JournalEntry[]>([]);
+  const [mood, setMood] = useState(3);
+  const [cravingLevel, setCravingLevel] = useState(0);
+  const [dayRating, setDayRating] = useState(3);
+  const [mainEntry, setMainEntry] = useState("");
+  const [gratitude, setGratitude] = useState(["", "", ""]);
+  const [triggers, setTriggers] = useState<string[]>([]);
+  const [copingStrategies, setCopingStrategies] = useState<string[]>([]);
+  const [supportUsed, setSupportUsed] = useState("");
+  const [achievements, setAchievements] = useState<string[]>([]);
+  const [energy, setEnergy] = useState(3);
+  const [sleep, setSleep] = useState(3);
+  const [thoughts, setThoughts] = useState("");
   const [showCalendar, setShowCalendar] = useState(false);
-  const [showEmergencyMode, setShowEmergencyMode] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-  const [hasEntryToday, setHasEntryToday] = useState(false);
+  const [showEmergency, setShowEmergency] = useState(false);
+  const [pastEntries, setPastEntries] = useState<JournalEntry[]>([]);
+  const [stats, setStats] = useState({
+    totalEntries: 0,
+    averageMood: 0,
+    averageCraving: 0,
+  });
 
-  const today = new Date().toDateString();
+  const { user } = useAuth();
 
   useEffect(() => {
     loadTodayEntry();
     loadPastEntries();
+    calculateStats();
   }, []);
+
+  const calculateStats = async () => {
+    try {
+      const userId = user?.id || "guest";
+      const stored = await AsyncStorage.getItem(`journal_entries_${userId}`);
+      if (stored) {
+        const entries: JournalEntry[] = JSON.parse(stored);
+        const totalEntries = entries.length;
+        const averageMood =
+          totalEntries > 0
+            ? entries.reduce((sum, entry) => sum + entry.mood, 0) / totalEntries
+            : 0;
+        const averageCraving =
+          totalEntries > 0
+            ? entries.reduce((sum, entry) => sum + entry.cravingLevel, 0) /
+              totalEntries
+            : 0;
+
+        setStats({
+          totalEntries,
+          averageMood: Math.round(averageMood * 10) / 10,
+          averageCraving: Math.round(averageCraving * 10) / 10,
+        });
+      }
+    } catch (error) {
+      console.error("Error calculating stats:", error);
+    }
+  };
 
   const loadTodayEntry = async () => {
     try {
       const todayEntry = await AsyncStorage.getItem(
-        `journal_entry_${user?.id}_${today}`
+        `journal_entry_${user?.id}_${new Date().toDateString()}`
       );
       if (todayEntry) {
-        setCurrentEntry(JSON.parse(todayEntry));
-        setHasEntryToday(true);
+        const entry = JSON.parse(todayEntry);
+        setMood(entry.mood);
+        setCravingLevel(entry.cravingLevel);
+        setDayRating(entry.dayRating);
+        setMainEntry(entry.mainEntry);
+        setGratitude(entry.gratitude);
+        setTriggers(entry.triggers);
+        setCopingStrategies(entry.copingStrategies);
+        setSupportUsed(entry.supportUsed);
+        setAchievements(entry.achievements);
+        setEnergy(entry.energy);
+        setSleep(entry.sleep);
+        setThoughts(entry.thoughts);
       }
     } catch (error) {
       console.error("Error loading today's entry:", error);
-    } finally {
-      setIsLoading(false);
     }
   };
 
@@ -996,21 +1260,34 @@ export default function JournalScreen() {
 
   const saveEntry = async () => {
     try {
-      const entryId = `${today}_${Date.now()}`;
+      const entryId = `${new Date().toDateString()}_${Date.now()}`;
       const fullEntry: JournalEntry = {
-        ...(currentEntry as JournalEntry),
         id: entryId,
-        date: today,
+        date: new Date().toDateString(),
+        mood,
+        cravingLevel,
+        dayRating,
+        mainEntry,
+        gratitude,
+        triggers,
+        copingStrategies,
+        supportUsed,
+        achievements,
+        energy,
+        sleep,
+        thoughts,
       };
 
       // Save today's entry
       await AsyncStorage.setItem(
-        `journal_entry_${user?.id}_${today}`,
+        `journal_entry_${user?.id}_${new Date().toDateString()}`,
         JSON.stringify(fullEntry)
       );
 
       // Update past entries
-      const updatedEntries = pastEntries.filter((e) => e.date !== today);
+      const updatedEntries = pastEntries.filter(
+        (e) => e.date !== new Date().toDateString()
+      );
       updatedEntries.unshift(fullEntry);
       await AsyncStorage.setItem(
         `journal_entries_${user?.id}`,
@@ -1018,7 +1295,7 @@ export default function JournalScreen() {
       );
 
       setPastEntries(updatedEntries);
-      setHasEntryToday(true);
+      calculateStats(); // Recalculate stats after saving
 
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       Alert.alert("Saved", "Your journal entry has been saved successfully!");
@@ -1034,128 +1311,138 @@ export default function JournalScreen() {
 
   const getCravingColor = (level: number) => {
     const colors = ["#10B981", "#22C55E", "#EAB308", "#F97316", "#EF4444"];
-    return colors[level - 1] || "#EAB308";
+    return colors[level] || "#EAB308";
   };
 
-  if (isLoading) {
-    return (
-      <ThemedView style={styles.container}>
-        <SafeAreaView style={styles.safeArea}>
-          <View style={styles.loadingContainer}>
-            <ThemedText style={styles.loadingText}>
-              Loading your journal...
-            </ThemedText>
-          </View>
-        </SafeAreaView>
-      </ThemedView>
-    );
-  }
-
   return (
-    <LinearGradient colors={["#000000", "#1a1a2e"]} style={styles.container}>
+    <ThemedView style={styles.container}>
       <StatusBar style="light" />
-      <SafeAreaView style={styles.safeArea} edges={["top"]}>
+      <LinearGradient
+        colors={["#0f172a", "#1e293b", "#334155"]}
+        style={styles.gradient}
+      >
         {/* Floating particles */}
-        {Array.from({ length: 6 }, (_, i) => (
-          <FloatingParticle key={i} delay={i * 3000} />
+        {Array.from({ length: 8 }, (_, index) => (
+          <FloatingParticle key={index} delay={index * 2000} />
         ))}
 
-        <View style={styles.header}>
-          <View style={styles.headerLeft}>
-            <ThemedText style={styles.headerTitle}>Recovery Journal</ThemedText>
-            <ThemedText style={styles.headerSubtitle}>
-              {new Date().toLocaleDateString("en-US", {
-                weekday: "long",
-                month: "long",
-                day: "numeric",
-              })}
-            </ThemedText>
-          </View>
-          <View style={styles.headerActions}>
-            <TouchableOpacity
-              style={styles.emergencyButton}
-              onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                setShowEmergencyMode(true);
-              }}
-            >
-              <MaterialCommunityIcons
-                name="help-circle"
-                size={24}
-                color="#EF4444"
-              />
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.calendarButton}
-              onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                setShowCalendar(true);
-              }}
-            >
-              <MaterialCommunityIcons
-                name="calendar"
-                size={24}
-                color="#3B82F6"
-              />
-            </TouchableOpacity>
-          </View>
-        </View>
+        <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
+          <View style={styles.header}>
+            <View style={styles.headerTop}>
+              <TouchableOpacity
+                style={styles.emergencyButton}
+                onPress={() => setShowEmergency(true)}
+              >
+                <MaterialCommunityIcons
+                  name="help-circle"
+                  size={24}
+                  color="#EF4444"
+                />
+              </TouchableOpacity>
 
-        <ScrollView
-          style={styles.scrollView}
-          contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}
-        >
-          {/* Mood & Craving Quick Check */}
-          <View style={styles.quickCheckSection}>
-            <ThemedText style={styles.sectionTitle}>
-              How are you feeling?
-            </ThemedText>
+              <View style={styles.headerCenter}>
+                <ThemedText type="title" style={styles.journalTitle}>
+                  Journal
+                </ThemedText>
+                <ThemedText style={styles.dateText}>
+                  {new Date().toLocaleDateString("en-US", {
+                    weekday: "long",
+                    month: "long",
+                    day: "numeric",
+                    year: "numeric",
+                  })}
+                </ThemedText>
+              </View>
 
-            <View style={styles.moodSelector}>
-              <ThemedText style={styles.inputLabel}>Mood Today</ThemedText>
-              <View style={styles.moodGrid}>
-                {MOODS.map((mood) => (
+              <TouchableOpacity
+                style={styles.calendarButton}
+                onPress={() => setShowCalendar(true)}
+              >
+                <MaterialCommunityIcons
+                  name="calendar"
+                  size={24}
+                  color="#3B82F6"
+                />
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          <ScrollView
+            style={styles.journalContainer}
+            contentContainerStyle={styles.scrollContent}
+          >
+            {/* Mood Selection */}
+            <View style={styles.section}>
+              <ThemedText style={styles.sectionTitle}>
+                How are you feeling today?
+              </ThemedText>
+              <View style={styles.moodContainer}>
+                {MOODS.map((moodOption, index) => (
                   <TouchableOpacity
-                    key={mood.value}
+                    key={moodOption.value}
                     style={[
                       styles.moodButton,
-                      currentEntry.mood === mood.value &&
-                        styles.moodButtonSelected,
-                      { borderColor: mood.color },
+                      mood === moodOption.value && {
+                        borderColor: moodOption.color,
+                        backgroundColor: `${moodOption.color}20`,
+                      },
                     ]}
                     onPress={() => {
-                      setCurrentEntry({ ...currentEntry, mood: mood.value });
+                      setMood(moodOption.value);
                       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                     }}
                   >
-                    <ThemedText style={styles.moodEmoji}>
-                      {mood.emoji}
+                    <View style={styles.emojiContainer}>
+                      <ThemedText style={styles.moodEmoji}>
+                        {moodOption.emoji}
+                      </ThemedText>
+                      <View
+                        style={[
+                          styles.emojiNumber,
+                          { backgroundColor: moodOption.color },
+                        ]}
+                      >
+                        <ThemedText style={styles.emojiNumberText}>
+                          {index + 1}
+                        </ThemedText>
+                      </View>
+                    </View>
+                    <ThemedText
+                      style={[
+                        styles.moodLabel,
+                        mood === moodOption.value && {
+                          color: moodOption.color,
+                          fontWeight: "600",
+                        },
+                      ]}
+                    >
+                      {moodOption.label}
                     </ThemedText>
                   </TouchableOpacity>
                 ))}
               </View>
             </View>
 
-            <View style={styles.cravingSection}>
-              <ThemedText style={styles.inputLabel}>
-                Craving Level (1-5)
+            {/* Craving Level Section */}
+            <View style={styles.section}>
+              <ThemedText style={styles.sectionTitle}>
+                Craving Level (0-5)
               </ThemedText>
-              <View style={styles.cravingSlider}>
-                {[1, 2, 3, 4, 5].map((level) => (
+              <View style={styles.cravingContainer}>
+                {[0, 1, 2, 3, 4, 5].map((level) => (
                   <TouchableOpacity
                     key={level}
                     style={[
                       styles.cravingButton,
                       {
                         backgroundColor:
-                          currentEntry.cravingLevel === level
+                          cravingLevel === level
                             ? getCravingColor(level)
-                            : "rgba(255,255,255,0.1)",
+                            : "rgba(255, 255, 255, 0.1)",
                       },
                     ]}
                     onPress={() => {
-                      setCurrentEntry({ ...currentEntry, cravingLevel: level });
+                      setCravingLevel(level);
                       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                     }}
                   >
@@ -1166,174 +1453,172 @@ export default function JournalScreen() {
                 ))}
               </View>
             </View>
-          </View>
 
-          {/* Main Journal Entry */}
-          <View style={styles.journalSection}>
-            <ThemedText style={styles.sectionTitle}>
-              Today's Reflection
-            </ThemedText>
-            <TextInput
-              style={styles.mainTextInput}
-              placeholder="How was your day? What happened? How did you handle challenges?"
-              placeholderTextColor="#6B7280"
-              multiline
-              value={currentEntry.mainEntry}
-              onChangeText={(text) =>
-                setCurrentEntry({ ...currentEntry, mainEntry: text })
-              }
-            />
-          </View>
-
-          {/* Gratitude Section */}
-          <View style={styles.gratitudeSection}>
-            <ThemedText style={styles.sectionTitle}>
-              Three Things I'm Grateful For
-            </ThemedText>
-            {currentEntry.gratitude?.map((item, index) => (
-              <TextInput
-                key={index}
-                style={styles.gratitudeInput}
-                placeholder={`Gratitude ${index + 1}...`}
-                placeholderTextColor="#6B7280"
-                value={item}
-                onChangeText={(text) => {
-                  const newGratitude = [
-                    ...(currentEntry.gratitude || ["", "", ""]),
-                  ];
-                  newGratitude[index] = text;
-                  setCurrentEntry({ ...currentEntry, gratitude: newGratitude });
-                }}
-              />
-            ))}
-          </View>
-
-          {/* Save Button */}
-          <TouchableOpacity
-            style={styles.saveButton}
-            onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-              saveEntry();
-            }}
-          >
-            <LinearGradient
-              colors={["#3B82F6", "#2563EB", "#1D4ED8"]}
-              style={styles.saveButtonGradient}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-            >
-              <MaterialCommunityIcons
-                name="content-save"
-                size={20}
-                color="#FFFFFF"
-              />
-              <ThemedText style={styles.saveButtonText}>
-                {hasEntryToday ? "Update Entry" : "Save Entry"}
+            {/* Main Journal Entry */}
+            <View style={styles.journalSection}>
+              <ThemedText style={styles.sectionTitle}>
+                Today's Reflection
               </ThemedText>
-            </LinearGradient>
-          </TouchableOpacity>
+              <TextInput
+                style={styles.mainTextInput}
+                placeholder="How was your day? What happened? How did you handle challenges?"
+                placeholderTextColor="#6B7280"
+                multiline
+                value={mainEntry}
+                onChangeText={(text) => setMainEntry(text)}
+              />
+            </View>
 
-          {/* Quick Stats */}
-          {pastEntries.length > 0 && (
+            {/* Gratitude Section */}
+            <View style={styles.gratitudeSection}>
+              <ThemedText style={styles.sectionTitle}>
+                Three Things I'm Grateful For
+              </ThemedText>
+              {gratitude.map((item, index) => (
+                <TextInput
+                  key={index}
+                  style={styles.gratitudeInput}
+                  placeholder={`Gratitude ${index + 1}...`}
+                  placeholderTextColor="#6B7280"
+                  value={item}
+                  onChangeText={(text) => {
+                    const newGratitude = [...gratitude];
+                    newGratitude[index] = text;
+                    setGratitude(newGratitude);
+                  }}
+                />
+              ))}
+            </View>
+
+            {/* Save Button */}
+            <TouchableOpacity
+              style={styles.saveButton}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                saveEntry();
+              }}
+            >
+              <LinearGradient
+                colors={["#3B82F6", "#2563EB", "#1D4ED8"]}
+                style={styles.saveButtonGradient}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+              >
+                <MaterialCommunityIcons
+                  name="content-save"
+                  size={20}
+                  color="#FFFFFF"
+                />
+                <ThemedText style={styles.saveButtonText}>
+                  Save Entry
+                </ThemedText>
+              </LinearGradient>
+            </TouchableOpacity>
+
+            {/* Stats Section - Moved to Bottom */}
             <View style={styles.statsSection}>
               <ThemedText style={styles.sectionTitle}>Your Progress</ThemedText>
-              <View style={styles.statsGrid}>
-                <View style={styles.statCard}>
+              <View style={styles.statsRow}>
+                <View style={styles.statBox}>
                   <ThemedText style={styles.statNumber}>
-                    {pastEntries.length}
+                    {stats.totalEntries}
                   </ThemedText>
                   <ThemedText style={styles.statLabel}>
                     Days Journaled
                   </ThemedText>
                 </View>
-                <View style={styles.statCard}>
+                <View style={styles.statBox}>
                   <ThemedText style={styles.statNumber}>
-                    {Math.round(
-                      pastEntries.reduce((sum, entry) => sum + entry.mood, 0) /
-                        pastEntries.length
-                    )}
+                    {stats.averageMood.toFixed(1)}
                   </ThemedText>
                   <ThemedText style={styles.statLabel}>Avg Mood</ThemedText>
                 </View>
+                <View style={styles.statBox}>
+                  <ThemedText style={styles.statNumber}>
+                    {stats.averageCraving.toFixed(1)}
+                  </ThemedText>
+                  <ThemedText style={styles.statLabel}>Avg Craving</ThemedText>
+                </View>
               </View>
             </View>
-          )}
-        </ScrollView>
+          </ScrollView>
+        </SafeAreaView>
 
-        {/* Emergency Support Modal */}
-        <Modal visible={showEmergencyMode} transparent animationType="slide">
-          <View style={styles.modalOverlay}>
-            <View style={styles.emergencyModal}>
-              <View style={styles.emergencyHeader}>
-                <MaterialCommunityIcons
-                  name="heart"
-                  size={32}
-                  color="#EF4444"
-                />
-                <ThemedText style={styles.emergencyTitle}>
-                  You're Not Alone
-                </ThemedText>
-                <TouchableOpacity
-                  style={styles.closeButton}
-                  onPress={() => setShowEmergencyMode(false)}
-                >
+        {/* Emergency Modal */}
+        {showEmergency && (
+          <Modal visible={showEmergency} transparent animationType="slide">
+            <View style={styles.modalOverlay}>
+              <View style={styles.emergencyModal}>
+                <View style={styles.emergencyHeader}>
                   <MaterialCommunityIcons
-                    name="close"
+                    name="alert-circle"
                     size={24}
-                    color="#FFFFFF"
+                    color="#EF4444"
                   />
-                </TouchableOpacity>
-              </View>
-
-              <ScrollView style={styles.emergencyContent}>
-                <ThemedText style={styles.emergencyText}>
-                  Having a tough moment? That's okay. Here are some quick
-                  strategies:
-                </ThemedText>
-
-                <View style={styles.emergencyActions}>
-                  <TouchableOpacity style={styles.emergencyAction}>
+                  <ThemedText style={styles.emergencyTitle}>
+                    Need Immediate Support?
+                  </ThemedText>
+                  <TouchableOpacity
+                    style={styles.closeButton}
+                    onPress={() => setShowEmergency(false)}
+                  >
                     <MaterialCommunityIcons
-                      name="phone"
-                      size={20}
-                      color="#22C55E"
+                      name="close"
+                      size={24}
+                      color="#FFFFFF"
                     />
-                    <ThemedText style={styles.emergencyActionText}>
-                      Call Support Line
-                    </ThemedText>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity style={styles.emergencyAction}>
-                    <MaterialCommunityIcons
-                      name="meditation"
-                      size={20}
-                      color="#3B82F6"
-                    />
-                    <ThemedText style={styles.emergencyActionText}>
-                      5-Minute Breathing
-                    </ThemedText>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity style={styles.emergencyAction}>
-                    <MaterialCommunityIcons
-                      name="walk"
-                      size={20}
-                      color="#10B981"
-                    />
-                    <ThemedText style={styles.emergencyActionText}>
-                      Take a Walk
-                    </ThemedText>
                   </TouchableOpacity>
                 </View>
+                <ScrollView style={styles.emergencyContent}>
+                  <ThemedText style={styles.emergencyText}>
+                    If you're experiencing intense cravings or need immediate
+                    support, here are some resources:
+                  </ThemedText>
 
-                <ThemedText style={styles.affirmation}>
-                  "This feeling will pass. I am stronger than my cravings. I
-                  choose recovery."
-                </ThemedText>
-              </ScrollView>
+                  <View style={styles.emergencyActions}>
+                    <TouchableOpacity style={styles.emergencyAction}>
+                      <MaterialCommunityIcons
+                        name="phone"
+                        size={20}
+                        color="#10B981"
+                      />
+                      <ThemedText style={styles.emergencyActionText}>
+                        Call SAMHSA Helpline: 1-800-662-4357
+                      </ThemedText>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity style={styles.emergencyAction}>
+                      <MaterialCommunityIcons
+                        name="web"
+                        size={20}
+                        color="#3B82F6"
+                      />
+                      <ThemedText style={styles.emergencyActionText}>
+                        Visit AA Online Meetings
+                      </ThemedText>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity style={styles.emergencyAction}>
+                      <MaterialCommunityIcons
+                        name="heart"
+                        size={20}
+                        color="#EF4444"
+                      />
+                      <ThemedText style={styles.emergencyActionText}>
+                        Crisis Text Line: Text HOME to 741741
+                      </ThemedText>
+                    </TouchableOpacity>
+                  </View>
+
+                  <ThemedText style={styles.affirmation}>
+                    "You are stronger than you think. This moment will pass.
+                    You've overcome challenges before, and you can do it again."
+                  </ThemedText>
+                </ScrollView>
+              </View>
             </View>
-          </View>
-        </Modal>
+          </Modal>
+        )}
 
         {/* Calendar Modal */}
         <CalendarView
@@ -1344,7 +1629,7 @@ export default function JournalScreen() {
             // Handle date selection
           }}
         />
-      </SafeAreaView>
-    </LinearGradient>
+      </LinearGradient>
+    </ThemedView>
   );
 }
