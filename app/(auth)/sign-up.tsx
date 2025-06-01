@@ -147,19 +147,28 @@ export default function SignUp() {
   });
 
   // Automatically show paywall if user is signed in but not subscribed
+  // COMMENTED OUT FOR TESTING - allows bypassing subscription check
+  /*
   useEffect(() => {
     if (user && !isSubscribed) {
       console.log('User is signed in but not subscribed, showing paywall...');
       handleAuthSuccess(user);
     }
   }, [user, isSubscribed]);
+  */
 
   const handleAuthSuccess = async (user: AuthUser) => {
     try {
       console.log('Authentication successful for user:', user.email);
       
       // Show paywall and get result
-      const paywallResult = await showPaywall('user_paywall');
+      // COMMENTED OUT FOR TESTING - you can still manually trigger paywall but it won't block access
+      /*
+      const paywallResult = await showPaywall('SOBRD_paywall');
+      */
+      
+      // FOR TESTING - directly navigate to app after auth
+      console.log('Navigating to app (subscription check disabled for testing)');
       router.push('/');
     } catch (error) {
       console.error('Error after auth success:', error);
@@ -259,7 +268,7 @@ export default function SignUp() {
             </View>
 
             <ThemedText style={styles.title}>
-              Welcome to{'\n'}SOBR
+              Welcome to{'\n'}SOBRD
             </ThemedText>
             <ThemedText style={styles.subtitle}>
               Your journey to freedom starts here.{'\n'}Sign in to begin your recovery.

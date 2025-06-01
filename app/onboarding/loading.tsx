@@ -219,9 +219,9 @@ export default function LoadingScreen() {
                 <MaterialCommunityIcons name="leaf" size={42} color="#3B82F6" />
                 
                 {/* Inner rotating element */}
-                <Animated.View style={[styles.innerIconContainer, innerRotationStyle]}>
+              <Animated.View style={[styles.innerIconContainer, innerRotationStyle]}>
                   <MaterialCommunityIcons name="heart-pulse" size={20} color="#3B82F6" />
-                </Animated.View>
+              </Animated.View>
               </LinearGradient>
             </Animated.View>
           </Animated.View>

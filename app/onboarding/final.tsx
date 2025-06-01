@@ -20,6 +20,7 @@ const FloatingParticle = ({ delay = 0 }: { delay?: number }) => {
   const animValue = useRef(new RNAnimated.Value(0)).current;
   const translateX = useRef(new RNAnimated.Value(0)).current;
   const scale = useRef(new RNAnimated.Value(0)).current;
+  const rotation = useRef(new RNAnimated.Value(0)).current;
 
   useEffect(() => {
     const startAnimation = () => {
@@ -28,23 +29,28 @@ const FloatingParticle = ({ delay = 0 }: { delay?: number }) => {
           RNAnimated.parallel([
             RNAnimated.timing(animValue, {
               toValue: 1,
-              duration: 10000 + Math.random() * 5000,
+              duration: 12000 + Math.random() * 6000,
               useNativeDriver: true,
             }),
             RNAnimated.timing(translateX, {
-              toValue: (Math.random() - 0.5) * 80,
-              duration: 10000 + Math.random() * 5000,
+              toValue: (Math.random() - 0.5) * 100,
+              duration: 12000 + Math.random() * 6000,
+              useNativeDriver: true,
+            }),
+            RNAnimated.timing(rotation, {
+              toValue: 360,
+              duration: 8000 + Math.random() * 4000,
               useNativeDriver: true,
             }),
             RNAnimated.sequence([
               RNAnimated.timing(scale, {
                 toValue: 1,
-                duration: 2000,
+                duration: 3000,
                 useNativeDriver: true,
               }),
               RNAnimated.timing(scale, {
-                toValue: 0,
-                duration: 2000,
+                toValue: 0.3,
+                duration: 3000,
                 useNativeDriver: true,
               }),
             ]),
@@ -64,12 +70,12 @@ const FloatingParticle = ({ delay = 0 }: { delay?: number }) => {
 
   const translateY = animValue.interpolate({
     inputRange: [0, 1],
-    outputRange: [height + 30, -30],
+    outputRange: [height + 50, -50],
   });
 
   const opacity = animValue.interpolate({
     inputRange: [0, 0.1, 0.9, 1],
-    outputRange: [0, 0.8, 0.8, 0],
+    outputRange: [0, 0.9, 0.9, 0],
   });
 
   return (
@@ -77,14 +83,22 @@ const FloatingParticle = ({ delay = 0 }: { delay?: number }) => {
       style={[
         styles.particle,
         {
-          transform: [{ translateY }, { translateX }, { scale }],
+          transform: [
+            { translateY }, 
+            { translateX }, 
+            { scale },
+            { rotate: rotation.interpolate({
+              inputRange: [0, 360],
+              outputRange: ['0deg', '360deg']
+            })}
+          ],
           opacity,
           left: Math.random() * width,
         },
       ]}
     >
       <LinearGradient
-        colors={['rgba(59, 130, 246, 0.6)', 'rgba(59, 130, 246, 0.2)']}
+        colors={['rgba(59, 130, 246, 0.7)', 'rgba(59, 130, 246, 0.4)', 'rgba(59, 130, 246, 0.2)']}
         style={styles.particleGradient}
       />
     </RNAnimated.View>
@@ -99,14 +113,15 @@ export default function FinalScreen() {
   // Animated values for the main icon
   const scale = useSharedValue(1);
   const rotation = useSharedValue(0);
-  const glowIntensity = useSharedValue(0.4);
+  const glowIntensity = useSharedValue(0.5);
+  const pulseScale = useSharedValue(1);
 
   useEffect(() => {
-    // Gentle breathing animation
+    // Enhanced breathing animation
     scale.value = withRepeat(
       withSequence(
-        withTiming(1.08, { duration: 2500 }),
-        withTiming(1, { duration: 2500 })
+        withTiming(1.15, { duration: 3000 }),
+        withTiming(1, { duration: 3000 })
       ),
       -1,
       true
@@ -114,16 +129,26 @@ export default function FinalScreen() {
 
     // Slow rotation
     rotation.value = withRepeat(
-      withTiming(360, { duration: 25000 }),
+      withTiming(360, { duration: 30000 }),
       -1,
       false
     );
 
-    // Glow pulsing
+    // Enhanced glow pulsing
     glowIntensity.value = withRepeat(
       withSequence(
-        withTiming(0.7, { duration: 2000 }),
-        withTiming(0.4, { duration: 2000 })
+        withTiming(0.9, { duration: 2500 }),
+        withTiming(0.5, { duration: 2500 })
+      ),
+      -1,
+      true
+    );
+
+    // Pulse animation
+    pulseScale.value = withRepeat(
+      withSequence(
+        withTiming(1.1, { duration: 1500 }),
+        withTiming(1, { duration: 1500 })
       ),
       -1,
       true
@@ -142,7 +167,7 @@ export default function FinalScreen() {
   const glowStyle = useAnimatedStyle(() => {
     return {
       opacity: glowIntensity.value,
-      transform: [{ scale: 1 + glowIntensity.value * 0.3 }],
+      transform: [{ scale: pulseScale.value * (1 + glowIntensity.value * 0.4) }],
     };
   });
 
@@ -171,87 +196,92 @@ export default function FinalScreen() {
     <ThemedView style={styles.container}>
       <StatusBar style="light" />
       
-      {/* Black Background with Recovery Gradient */}
+      {/* Enhanced Background with cleaner blue gradients */}
       <View style={[StyleSheet.absoluteFill, { backgroundColor: '#000000' }]} />
       <LinearGradient
         colors={[
-          'rgba(59, 130, 246, 0.1)',
-          'rgba(0, 0, 0, 0.95)',
+          'rgba(59, 130, 246, 0.18)',
+          'rgba(0, 0, 0, 0.88)',
+          'rgba(59, 130, 246, 0.12)',
+          'rgba(0, 0, 0, 0.92)',
           'rgba(59, 130, 246, 0.08)',
+          'rgba(0, 0, 0, 0.96)',
+          'rgba(59, 130, 246, 0.04)',
           'rgba(0, 0, 0, 1)'
         ]}
-        locations={[0, 0.3, 0.7, 1]}
+        locations={[0, 0.2, 0.35, 0.5, 0.65, 0.8, 0.9, 1]}
+        style={StyleSheet.absoluteFill}
+      />
+
+      {/* Subtle radial gradient overlay */}
+      <LinearGradient
+        colors={[
+          'rgba(59, 130, 246, 0.12)',
+          'transparent',
+          'rgba(59, 130, 246, 0.06)',
+          'transparent'
+        ]}
+        start={{ x: 0.5, y: 0 }}
+        end={{ x: 0.5, y: 1 }}
         style={StyleSheet.absoluteFill}
       />
 
       {/* Enhanced floating particles */}
       <View style={StyleSheet.absoluteFill}>
-        {Array.from({ length: 8 }).map((_, index) => (
-          <FloatingParticle key={index} delay={index * 1200} />
+        {Array.from({ length: 12 }).map((_, index) => (
+          <FloatingParticle key={index} delay={index * 700} />
         ))}
       </View>
 
       <SafeAreaView style={styles.safeArea}>
         <View style={styles.content}>
-          {/* Main Icon with Enhanced Animation */}
-          <Animated.View 
-            style={[styles.iconWrapper]}
-            entering={FadeInDown.delay(200).springify()}
-          >
-            {/* Outer glow effect */}
-            <Animated.View style={[styles.outerGlow, glowStyle]} />
-            
-            {/* Main icon container */}
-            <Animated.View style={[styles.iconContainer, animatedIconStyle]}>
-              <LinearGradient
-                colors={['rgba(59, 130, 246, 0.25)', 'rgba(59, 130, 246, 0.1)']}
-                style={styles.iconGradient}
-              >
-                <View style={styles.iconInner}>
-                  <MaterialCommunityIcons name="glass-cocktail-off" size={40} color="#3B82F6" />
-                </View>
-              </LinearGradient>
-            </Animated.View>
-          </Animated.View>
-
-          {/* Header Section */}
+          {/* Enhanced Header Section - Moved Higher */}
           <Animated.View 
             style={styles.header}
-            entering={FadeInUp.delay(400).springify()}
+            entering={FadeInUp.delay(200).springify().damping(15)}
           >
             <ThemedText style={styles.title}>
-              🎉 Welcome to SOBR!
+              🎉 Welcome to SOBRD!
             </ThemedText>
             <ThemedText style={styles.subtitle}>
-              Your journey to freedom starts now.{'\n'}Every step forward is a victory.
+              Your journey to freedom starts now.{'\n'}Every step forward is a victory worth celebrating.
             </ThemedText>
           </Animated.View>
 
-          {/* Feature Cards */}
-          <View style={styles.features}>
-            <FeatureCard
-              icon="chart-line"
-              title="Daily Tracking"
-              description="Monitor your progress and celebrate milestones"
-              delay={600}
-            />
-            <FeatureCard
-              icon="account-group"
-              title="Community Support"
-              description="Connect with others on the same journey"
-              delay={700}
-            />
-            <FeatureCard
-              icon="heart-pulse"
-              title="Wellness Tools"
-              description="Guided meditations and coping strategies"
-              delay={800}
-            />
+          {/* Enhanced Feature Cards Section */}
+          <View style={styles.featuresSection}>
+            <Animated.View 
+              entering={FadeInUp.delay(300).springify()}
+              style={styles.sectionHeader}
+            >
+              <ThemedText style={styles.sectionTitle}>What awaits you</ThemedText>
+            </Animated.View>
+            
+            <View style={styles.features}>
+              <FeatureCard
+                icon="chart-timeline-variant"
+                title="Savings Tracker"
+                description="See how much money you're saving by staying sober"
+                delay={400}
+              />
+              <FeatureCard
+                icon="hand-heart"
+                title="Support System"
+                description="Access to resources and guidance when you need it most"
+                delay={500}
+              />
+              <FeatureCard
+                icon="heart-pulse"
+                title="Wellness Journey"
+                description="Track your physical and mental health improvements"
+                delay={600}
+              />
+            </View>
           </View>
 
-          {/* Call to Action */}
+          {/* Enhanced Call to Action */}
           <Animated.View 
-            entering={FadeInUp.delay(900).springify()}
+            entering={FadeInUp.delay(700).springify().damping(15)}
             style={styles.ctaSection}
           >
             <TouchableOpacity 
@@ -261,27 +291,32 @@ export default function FinalScreen() {
               disabled={isLoading}
             >
               <LinearGradient
-                colors={isLoading ? ['rgba(59, 130, 246, 0.5)', 'rgba(59, 130, 246, 0.4)'] : ['#3B82F6', '#2563EB']}
+                colors={isLoading 
+                  ? ['rgba(59, 130, 246, 0.5)', 'rgba(59, 130, 246, 0.4)'] 
+                  : ['#3B82F6', '#2563EB', '#1D4ED8']
+                }
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
                 style={styles.buttonGradient}
               >
                 {isLoading ? (
                   <View style={styles.loadingContainer}>
-                    <MaterialCommunityIcons name="loading" size={20} color="#FFFFFF" />
-                    <ThemedText style={styles.buttonText}>Setting up...</ThemedText>
+                    <MaterialCommunityIcons name="loading" size={22} color="#FFFFFF" />
+                    <ThemedText style={styles.buttonText}>Setting up your journey...</ThemedText>
                   </View>
                 ) : (
                   <View style={styles.buttonContent}>
                     <ThemedText style={styles.buttonText}>
-                      Start My Recovery
+                      Begin My Recovery Journey
                     </ThemedText>
-                    <MaterialCommunityIcons name="arrow-right" size={20} color="#FFFFFF" />
+                    <MaterialCommunityIcons name="arrow-right" size={22} color="#FFFFFF" />
                   </View>
                 )}
               </LinearGradient>
             </TouchableOpacity>
             
             <ThemedText style={styles.disclaimer}>
-              Take the first step towards a healthier, happier you
+              Take the first step towards a healthier, happier you.{'\n'}Your future self will thank you.
             </ThemedText>
           </Animated.View>
         </View>
@@ -298,24 +333,29 @@ function FeatureCard({ icon, title, description, delay }: {
 }) {
   return (
     <Animated.View 
-      entering={FadeInDown.delay(delay).springify()}
+      entering={FadeInDown.delay(delay).springify().damping(15)}
       style={styles.featureCard}
     >
-      <View style={styles.featureIconContainer}>
-        <LinearGradient
-          colors={['rgba(59, 130, 246, 0.2)', 'rgba(59, 130, 246, 0.1)']}
-          style={styles.featureIconGradient}
-        >
-          <MaterialCommunityIcons name={icon} size={24} color="#3B82F6" />
-        </LinearGradient>
-      </View>
-      <View style={styles.featureContent}>
-        <ThemedText style={styles.featureTitle}>{title}</ThemedText>
-        <ThemedText style={styles.featureDescription}>{description}</ThemedText>
-      </View>
-      <View style={styles.featureArrow}>
-        <MaterialCommunityIcons name="chevron-right" size={18} color="rgba(59, 130, 246, 0.4)" />
-      </View>
+      <LinearGradient
+        colors={['rgba(255, 255, 255, 0.08)', 'rgba(255, 255, 255, 0.04)']}
+        style={styles.featureCardGradient}
+      >
+        <View style={styles.featureIconContainer}>
+          <LinearGradient
+            colors={['rgba(59, 130, 246, 0.3)', 'rgba(99, 102, 241, 0.2)']}
+            style={styles.featureIconGradient}
+          >
+            <MaterialCommunityIcons name={icon} size={28} color="#3B82F6" />
+          </LinearGradient>
+        </View>
+        <View style={styles.featureContent}>
+          <ThemedText style={styles.featureTitle}>{title}</ThemedText>
+          <ThemedText style={styles.featureDescription}>{description}</ThemedText>
+        </View>
+        <View style={styles.featureArrow}>
+          <MaterialCommunityIcons name="chevron-right" size={20} color="rgba(59, 130, 246, 0.5)" />
+        </View>
+      </LinearGradient>
     </Animated.View>
   );
 }
@@ -330,98 +370,83 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    paddingHorizontal: 28,
-    paddingTop: height * 0.05,
-    paddingBottom: height * 0.04,
+    paddingHorizontal: 32,
+    paddingTop: height * 0.04,
+    paddingBottom: height * 0.02,
     justifyContent: 'space-between',
   },
   particle: {
     position: 'absolute',
-    width: 5,
-    height: 5,
-    borderRadius: 2.5,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
   },
   particleGradient: {
     flex: 1,
-    borderRadius: 2.5,
-  },
-  iconWrapper: {
-    alignSelf: 'center',
-    position: 'relative',
-  },
-  outerGlow: {
-    position: 'absolute',
-    width: 140,
-    height: 140,
-    borderRadius: 70,
-    backgroundColor: 'rgba(59, 130, 246, 0.2)',
-    top: -25,
-    left: -25,
-  },
-  iconContainer: {
-    alignSelf: 'center',
-  },
-  iconGradient: {
-    width: 90,
-    height: 90,
-    borderRadius: 45,
-    justifyContent: 'center',
-    alignItems: 'center',
-    shadowColor: '#3B82F6',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.3,
-    shadowRadius: 20,
-    elevation: 12,
-  },
-  iconInner: {
-    width: 75,
-    height: 75,
-    borderRadius: 37.5,
-    backgroundColor: 'rgba(0, 0, 0, 0.8)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 2,
-    borderColor: 'rgba(59, 130, 246, 0.3)',
+    borderRadius: 4,
   },
   header: {
     alignItems: 'center',
     gap: 16,
+    paddingHorizontal: 16,
+    paddingTop: 0,
   },
   title: {
-    fontSize: 30,
+    fontSize: 32,
     fontFamily: 'Geologica',
     color: '#FFFFFF',
     textAlign: 'center',
     fontWeight: 'bold',
-    lineHeight: 36,
+    lineHeight: 38,
     letterSpacing: 0.5,
+    textShadowColor: 'rgba(59, 130, 246, 0.3)',
+    textShadowOffset: { width: 0, height: 4 },
+    textShadowRadius: 8,
   },
   subtitle: {
-    fontSize: 17,
+    fontSize: 16,
     fontFamily: 'RethinkSans',
     color: '#E5E7EB',
     textAlign: 'center',
     lineHeight: 24,
     opacity: 0.9,
-    paddingHorizontal: 20,
+    paddingHorizontal: 8,
     fontWeight: '500',
+  },
+  featuresSection: {
+    gap: 20,
+    paddingTop: 12,
+  },
+  sectionHeader: {
+    alignItems: 'center',
+    marginBottom: 6,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontFamily: 'Geologica',
+    color: '#FFFFFF',
+    fontWeight: 'bold',
+    letterSpacing: 0.3,
+    opacity: 0.9,
   },
   features: {
     gap: 16,
   },
   featureCard: {
+    borderRadius: 24,
+    overflow: 'hidden',
+    shadowColor: '#3B82F6',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.15,
+    shadowRadius: 16,
+    elevation: 8,
+  },
+  featureCardGradient: {
     flexDirection: 'row',
     alignItems: 'center',
     padding: 20,
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    borderRadius: 20,
     borderWidth: 1,
     borderColor: 'rgba(59, 130, 246, 0.2)',
-    shadowColor: '#3B82F6',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 12,
-    elevation: 6,
   },
   featureIconContainer: {
     marginRight: 16,
@@ -432,15 +457,20 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: 'rgba(59, 130, 246, 0.3)',
+    shadowColor: '#3B82F6',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 4,
   },
   featureContent: {
     flex: 1,
     gap: 4,
   },
   featureTitle: {
-    fontSize: 17,
+    fontSize: 16,
     fontFamily: 'Geologica',
     color: '#FFFFFF',
     fontWeight: 'bold',
@@ -454,13 +484,15 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   featureArrow: {
-    marginLeft: 12,
+    marginLeft: 16,
   },
   ctaSection: {
-    gap: 16,
+    gap: 20,
+    paddingTop: 8,
+    paddingBottom: 8,
   },
   button: {
-    borderRadius: 30,
+    borderRadius: 32,
     overflow: 'hidden',
     shadowColor: '#3B82F6',
     shadowOffset: { width: 0, height: 8 },
@@ -481,19 +513,22 @@ const styles = StyleSheet.create({
   buttonContent: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 14,
   },
   loadingContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 14,
   },
   buttonText: {
     color: '#FFFFFF',
-    fontSize: 19,
+    fontSize: 18,
     fontFamily: 'Geologica',
     fontWeight: 'bold',
     letterSpacing: 0.5,
+    textShadowColor: 'rgba(0, 0, 0, 0.3)',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 4,
   },
   disclaimer: {
     fontSize: 14,
@@ -503,5 +538,6 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     paddingHorizontal: 16,
     fontWeight: '500',
+    opacity: 0.8,
   },
 });

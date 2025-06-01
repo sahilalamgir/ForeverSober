@@ -22,12 +22,20 @@ export function useSuperwall() {
     try {
       const status = await superwallService.getSubscriptionStatus();
       const isActive = status === SubscriptionStatus.ACTIVE;
-      setIsSubscribed(isActive);
-      return isActive;
+      
+      // FOR TESTING - always return true to bypass subscription checks
+      // Comment out the line below and uncomment the next line to re-enable subscription checks
+      setIsSubscribed(true); // Always set to true for testing
+      // setIsSubscribed(isActive); // Uncomment this line to re-enable real subscription checks
+      
+      return true; // Always return true for testing
+      // return isActive; // Uncomment this line to re-enable real subscription checks
     } catch (error) {
       console.error('[Superwall] Hook subscription check failed:', error);
-      setIsSubscribed(false);
-      return false;
+      setIsSubscribed(true); // Set to true even on error for testing
+      // setIsSubscribed(false); // Uncomment this line to re-enable real subscription checks
+      return true; // Return true even on error for testing
+      // return false; // Uncomment this line to re-enable real subscription checks
     } finally {
       setIsLoading(false);
     }

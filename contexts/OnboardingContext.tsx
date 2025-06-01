@@ -74,15 +74,28 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
     }
 
     // Signed in but not subscribed users should stay on auth screen
+    // COMMENTED OUT FOR TESTING - allows access without subscription
+    /*
     if (isOnboarded && user && !hasActiveSubscription && !inAuthGroup) {
       console.log('Redirecting to sign-up - signed in but not subscribed');
       router.replace('/(auth)/sign-up');
       return;
     }
+    */
 
     // Only subscribed users can access the main app
+    // COMMENTED OUT FOR TESTING - allows access without subscription
+    /*
     if (isOnboarded && user && hasActiveSubscription && !inHomeGroup && !inOnboardingGroup && !inAuthGroup) {
       console.log('Redirecting to main app - onboarded, signed in, and subscribed');
+      router.replace('/');
+      return;
+    }
+    */
+
+    // MODIFIED FOR TESTING - allow access to main app if signed in (regardless of subscription)
+    if (isOnboarded && user && !inHomeGroup && !inOnboardingGroup && !inAuthGroup) {
+      console.log('Redirecting to main app - onboarded and signed in (subscription check disabled for testing)');
       router.replace('/');
       return;
     }
@@ -108,12 +121,17 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
       console.log('[OnboardingContext] Fresh subscription status:', freshSubscriptionStatus);
       console.log('[OnboardingContext] Previous isSubscribed state:', isSubscribed);
       
+      // FOR TESTING - always set to true to bypass subscription checks
       setHasActiveSubscription(true);
-      return freshSubscriptionStatus;
+      return true; // Always return true for testing
+      // return freshSubscriptionStatus; // Uncomment this line to re-enable real subscription checks
     } catch (error) {
       console.error('Error checking subscription status:', error);
-      setHasActiveSubscription(false);
-      return false;
+      // FOR TESTING - set to true even on error
+      setHasActiveSubscription(true);
+      return true; // Return true even on error for testing
+      // setHasActiveSubscription(false); // Uncomment this line to re-enable real subscription checks
+      // return false; // Uncomment this line to re-enable real subscription checks
     }
   };
 

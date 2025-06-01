@@ -302,18 +302,18 @@ export default function SolutionScreen() {
           ]}
           onPress={handleNext}
           activeOpacity={0.9}
-        >
-          <LinearGradient
-            colors={['#10B981', '#059669']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 0 }}
-            style={styles.buttonGradient}
           >
-            <ThemedText style={styles.buttonText}>
+            <LinearGradient
+            colors={['#10B981', '#059669']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.buttonGradient}
+            >
+              <ThemedText style={styles.buttonText}>
               Start My Journey
-            </ThemedText>
+              </ThemedText>
             <MaterialCommunityIcons name="arrow-right" size={20} color="#FFFFFF" />
-          </LinearGradient>
+            </LinearGradient>
         </AnimatedTouchableOpacity>
       </SafeAreaView>
     </ThemedView>

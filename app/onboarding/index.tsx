@@ -274,7 +274,7 @@ export default function WelcomeScreen() {
             >
               <View style={styles.titleWrapper}>
                 <View style={styles.titleShimmerContainer}>
-                  <ThemedText style={styles.title}>SOBR</ThemedText>
+                  <ThemedText style={styles.title}>SOBRD</ThemedText>
                   <Animated.View
                     style={[
                       styles.shimmerOverlay,
@@ -297,7 +297,7 @@ export default function WelcomeScreen() {
                 </ThemedText>
                 
                 <ThemedText style={styles.description}>
-                  Break free from alcohol with personalized support, daily tracking, and a community that understands your journey.
+                  Break free from alcohol with personalized support, daily tracking, and an application that understands your journey.
                 </ThemedText>
               </View>
             </Animated.View>
@@ -314,12 +314,12 @@ export default function WelcomeScreen() {
             >
               <View style={styles.featuresContainer}>
                 <View style={styles.featureItem}>
-                  <MaterialCommunityIcons name="chart-line" size={16} color="#3B82F6" />
-                  <ThemedText style={styles.featureText}>Daily Tracking</ThemedText>
+                  <MaterialCommunityIcons name="chart-timeline-variant" size={16} color="#3B82F6" />
+                  <ThemedText style={styles.featureText}>Savings</ThemedText>
                 </View>
                 <View style={styles.featureItem}>
                   <MaterialCommunityIcons name="account-group" size={16} color="#3B82F6" />
-                  <ThemedText style={styles.featureText}>Community</ThemedText>
+                  <ThemedText style={styles.featureText}>Support</ThemedText>
                 </View>
                 <View style={styles.featureItem}>
                   <MaterialCommunityIcons name="heart-pulse" size={16} color="#3B82F6" />
@@ -495,30 +495,33 @@ const styles = StyleSheet.create({
   },
   featuresContainer: {
     flexDirection: 'row',
-    justifyContent: 'center',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    gap: 10,
-    paddingHorizontal: 16,
+    gap: 8,
+    paddingHorizontal: 12,
+    width: '100%',
   },
   featureItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    justifyContent: 'center',
+    gap: 6,
     backgroundColor: 'rgba(59, 130, 246, 0.15)',
     paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 18,
+    paddingVertical: 8,
+    borderRadius: 20,
     borderWidth: 1,
     borderColor: 'rgba(59, 130, 246, 0.3)',
     flex: 1,
-    justifyContent: 'center',
-    maxWidth: 110,
+    minHeight: 36,
   },
   featureText: {
     fontSize: 12,
     fontFamily: 'RethinkSans',
     color: '#E5E7EB',
     fontWeight: '600',
+    textAlign: 'center',
+    lineHeight: 14,
   },
   bottomSection: {
     width: '100%',

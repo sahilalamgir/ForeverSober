@@ -13,7 +13,7 @@ GoogleSignin.configure({
   // 
   // TODO: Update these for SOBR production:
   // 1. Go to https://console.cloud.google.com/
-  // 2. APIs & Services → Credentials  
+  // 2. APIs & Services → Credentials
   // 3. Create OAuth 2.0 Client ID for iOS (bundle: com.rjoshi2017.sobr)
   // 4. Create OAuth 2.0 Client ID for Web (for Supabase integration)
   iosClientId: '948765596283-pf6a9jvs5q9c0jjnk42va9jlk9mc6vio.apps.googleusercontent.com',
