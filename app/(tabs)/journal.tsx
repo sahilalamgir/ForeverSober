@@ -1099,69 +1099,6 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: 8,
   },
-  cravingButton: {
-    flex: 1,
-    height: 44,
-    borderRadius: 22,
-    justifyContent: "center",
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.2)",
-  },
-  cravingNumber: {
-    fontSize: 16,
-    fontFamily: "Geologica",
-    color: "#FFFFFF",
-    fontWeight: "bold",
-  },
-  moodButton: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "flex-start",
-    paddingVertical: 12,
-    borderRadius: 16,
-    backgroundColor: "rgba(255, 255, 255, 0.05)",
-    borderWidth: 2,
-    borderColor: "transparent",
-    minHeight: 100,
-  },
-  moodButtonSelected: {
-    backgroundColor: "rgba(255, 255, 255, 0.15)",
-  },
-  moodEmoji: {
-    fontSize: 32,
-    marginBottom: 4,
-  },
-  cravingSection: {
-    marginTop: 8,
-  },
-  emojiContainer: {
-    alignItems: "center",
-    position: "relative",
-    marginBottom: 8,
-  },
-  emojiNumber: {
-    position: "absolute",
-    bottom: -6,
-    borderRadius: 10,
-    width: 20,
-    height: 20,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  emojiNumberText: {
-    color: "#FFFFFF",
-    fontSize: 10,
-    fontWeight: "bold",
-    fontFamily: "Geologica",
-  },
-  moodLabel: {
-    fontSize: 12,
-    color: "#9CA3AF",
-    fontFamily: "RethinkSans",
-    textAlign: "center",
-    lineHeight: 14,
-  },
 });
 
 export default function JournalScreen() {
