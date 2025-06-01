@@ -1,27 +1,27 @@
-import { StyleSheet, View, Vibration, Dimensions, Animated, Image } from 'react-native';
-import { useRouter } from 'expo-router';
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
-import { TouchableOpacity } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { StatusBar } from 'expo-status-bar';
-import * as Haptics from 'expo-haptics';
-import { useEffect, useRef, useState } from 'react';
-import { LinearGradient } from 'expo-linear-gradient';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { BlurView } from 'expo-blur';
 import {
-  useFonts,
-  RedRose_700Bold,
-} from '@expo-google-fonts/red-rose';
-import {
-  RethinkSans_400Regular,
-} from '@expo-google-fonts/rethink-sans';
-import {
-  Geologica_700Bold,
-} from '@expo-google-fonts/geologica';
+  StyleSheet,
+  View,
+  Vibration,
+  Dimensions,
+  Animated,
+  Image,
+} from "react-native";
+import { useRouter } from "expo-router";
+import { ThemedText } from "@/components/ThemedText";
+import { ThemedView } from "@/components/ThemedView";
+import { TouchableOpacity } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { StatusBar } from "expo-status-bar";
+import * as Haptics from "expo-haptics";
+import { useEffect, useRef, useState } from "react";
+import { LinearGradient } from "expo-linear-gradient";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { BlurView } from "expo-blur";
+import { useFonts, RedRose_700Bold } from "@expo-google-fonts/red-rose";
+import { RethinkSans_400Regular } from "@expo-google-fonts/rethink-sans";
+import { Geologica_700Bold } from "@expo-google-fonts/geologica";
 
-const { height, width } = Dimensions.get('window');
+const { height, width } = Dimensions.get("window");
 
 // Floating particle component with recovery theme
 const FloatingParticle = ({ delay = 0 }: { delay?: number }) => {
@@ -85,18 +85,14 @@ const FloatingParticle = ({ delay = 0 }: { delay?: number }) => {
       style={[
         styles.particle,
         {
-          transform: [
-            { translateY },
-            { translateX },
-            { scale },
-          ],
+          transform: [{ translateY }, { translateX }, { scale }],
           opacity,
           left: Math.random() * width,
         },
       ]}
     >
       <LinearGradient
-        colors={['rgba(59, 130, 246, 0.6)', 'rgba(59, 130, 246, 0.3)']}
+        colors={["rgba(59, 130, 246, 0.6)", "rgba(59, 130, 246, 0.3)"]}
         style={styles.particleGradient}
       />
     </Animated.View>
@@ -115,9 +111,9 @@ export default function WelcomeScreen() {
   const [showParticles, setShowParticles] = useState(false);
 
   const [fontsLoaded] = useFonts({
-    'RedRose': RedRose_700Bold,
-    'RethinkSans': RethinkSans_400Regular,
-    'Geologica': Geologica_700Bold,
+    RedRose: RedRose_700Bold,
+    RethinkSans: RethinkSans_400Regular,
+    Geologica: Geologica_700Bold,
   });
 
   useEffect(() => {
@@ -177,7 +173,7 @@ export default function WelcomeScreen() {
     } catch (error) {
       Vibration.vibrate(50);
     }
-    
+
     Animated.sequence([
       Animated.timing(buttonScaleAnim, {
         toValue: 0.95,
@@ -189,10 +185,10 @@ export default function WelcomeScreen() {
         friction: 4,
         tension: 40,
         useNativeDriver: true,
-      })
+      }),
     ]).start();
-    
-    router.push('/onboarding/features');
+
+    router.push("/onboarding/features");
   };
 
   if (!fontsLoaded) {
@@ -212,13 +208,17 @@ export default function WelcomeScreen() {
   return (
     <ThemedView style={styles.container}>
       <StatusBar style="light" />
-      
+
       {/* Black Background */}
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: '#000000' }]} />
-      
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: "#000000" }]} />
+
       {/* Subtle overlay gradient */}
       <LinearGradient
-        colors={['rgba(59, 130, 246, 0.05)', 'transparent', 'rgba(59, 130, 246, 0.02)']}
+        colors={[
+          "rgba(59, 130, 246, 0.05)",
+          "transparent",
+          "rgba(59, 130, 246, 0.02)",
+        ]}
         style={StyleSheet.absoluteFill}
       />
 
@@ -235,41 +235,45 @@ export default function WelcomeScreen() {
         <View style={styles.content}>
           <View style={styles.main}>
             {/* Logo Container with Glow Effect */}
-            <Animated.View 
+            <Animated.View
               style={[
                 styles.iconContainer,
                 {
                   opacity: fadeAnim,
                   transform: [
                     { translateY: slideAnim },
-                    { scale: Animated.multiply(logoScaleAnim, logoScale) }
-                  ]
-                }
+                    { scale: Animated.multiply(logoScaleAnim, logoScale) },
+                  ],
+                },
               ]}
             >
               <View style={styles.logoGlow}>
                 <LinearGradient
-                  colors={['rgba(59, 130, 246, 0.2)', 'rgba(59, 130, 246, 0.1)', 'transparent']}
+                  colors={[
+                    "rgba(59, 130, 246, 0.2)",
+                    "rgba(59, 130, 246, 0.1)",
+                    "transparent",
+                  ]}
                   style={styles.glowGradient}
                 />
               </View>
               <View style={styles.icon}>
-                <MaterialCommunityIcons 
-                  name="glass-cocktail-off" 
-                  size={80} 
-                  color="#3B82F6" 
+                <MaterialCommunityIcons
+                  name="glass-cocktail-off"
+                  size={80}
+                  color="#3B82F6"
                 />
               </View>
             </Animated.View>
 
             {/* Title with Shimmer Effect */}
-            <Animated.View 
+            <Animated.View
               style={[
                 styles.titleContainer,
                 {
                   opacity: fadeAnim,
-                  transform: [{ translateY: slideAnim }]
-                }
+                  transform: [{ translateY: slideAnim }],
+                },
               ]}
             >
               <View style={styles.titleWrapper}>
@@ -279,50 +283,69 @@ export default function WelcomeScreen() {
                     style={[
                       styles.shimmerOverlay,
                       {
-                        transform: [{ translateX: shimmerTranslate }]
-                      }
+                        transform: [{ translateX: shimmerTranslate }],
+                      },
                     ]}
                   >
                     <LinearGradient
-                      colors={['transparent', 'rgba(59, 130, 246, 0.5)', 'rgba(255, 255, 255, 0.8)', 'rgba(59, 130, 246, 0.5)', 'transparent']}
+                      colors={[
+                        "transparent",
+                        "rgba(59, 130, 246, 0.5)",
+                        "rgba(255, 255, 255, 0.8)",
+                        "rgba(59, 130, 246, 0.5)",
+                        "transparent",
+                      ]}
                       start={{ x: 0, y: 0 }}
                       end={{ x: 1, y: 0 }}
                       style={styles.shimmerGradient}
                     />
                   </Animated.View>
                 </View>
-                
+
                 <ThemedText style={styles.subtitle}>
                   Your journey to freedom starts here
                 </ThemedText>
-                
+
                 <ThemedText style={styles.description}>
-                  Break free from alcohol with personalized support, daily tracking, and an application that understands your journey.
+                  Break free from alcohol with a personalized app designed to
+                  help you become the best version of yourself.
                 </ThemedText>
               </View>
             </Animated.View>
 
             {/* Feature highlights */}
-            <Animated.View 
+            <Animated.View
               style={[
                 styles.featuresSection,
                 {
                   opacity: fadeAnim,
-                  transform: [{ translateY: slideAnim }]
-                }
+                  transform: [{ translateY: slideAnim }],
+                },
               ]}
             >
               <View style={styles.featuresContainer}>
                 <View style={styles.featureItem}>
-                  <MaterialCommunityIcons name="chart-timeline-variant" size={16} color="#3B82F6" />
+                  <MaterialCommunityIcons
+                    name="chart-timeline-variant"
+                    size={16}
+                    color="#3B82F6"
+                  />
                   <ThemedText style={styles.featureText}>Savings</ThemedText>
                 </View>
                 <View style={styles.featureItem}>
-                  <MaterialCommunityIcons name="account-group" size={16} color="#3B82F6" />
+                  <MaterialCommunityIcons
+                    name="account-group"
+                    size={16}
+                    color="#3B82F6"
+                  />
                   <ThemedText style={styles.featureText}>Support</ThemedText>
                 </View>
                 <View style={styles.featureItem}>
-                  <MaterialCommunityIcons name="heart-pulse" size={16} color="#3B82F6" />
+                  <MaterialCommunityIcons
+                    name="heart-pulse"
+                    size={16}
+                    color="#3B82F6"
+                  />
                   <ThemedText style={styles.featureText}>Wellness</ThemedText>
                 </View>
               </View>
@@ -330,13 +353,13 @@ export default function WelcomeScreen() {
           </View>
 
           {/* Enhanced CTA Section */}
-          <Animated.View 
+          <Animated.View
             style={[
               styles.bottomSection,
               {
                 opacity: fadeAnim,
-                transform: [{ translateY: slideAnim }]
-              }
+                transform: [{ translateY: slideAnim }],
+              },
             ]}
           >
             <View style={styles.ctaContainer}>
@@ -348,14 +371,12 @@ export default function WelcomeScreen() {
               </View>
 
               {/* Clean Animated Button */}
-              <Animated.View 
+              <Animated.View
                 style={[
                   styles.buttonContainer,
-                  { 
-                    transform: [
-                      { scale: buttonScaleAnim }
-                    ] 
-                  }
+                  {
+                    transform: [{ scale: buttonScaleAnim }],
+                  },
                 ]}
               >
                 <TouchableOpacity
@@ -367,10 +388,10 @@ export default function WelcomeScreen() {
                     <ThemedText style={styles.buttonText}>
                       Start Your Recovery
                     </ThemedText>
-                    <MaterialCommunityIcons 
-                      name="arrow-right" 
-                      size={20} 
-                      color="#FFFFFF" 
+                    <MaterialCommunityIcons
+                      name="arrow-right"
+                      size={20}
+                      color="#FFFFFF"
                       style={styles.buttonIcon}
                     />
                   </View>
@@ -387,7 +408,7 @@ export default function WelcomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: "#000000",
   },
   safeArea: {
     flex: 1,
@@ -395,24 +416,24 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     paddingHorizontal: 32,
-    justifyContent: 'space-between',
+    justifyContent: "space-between",
     paddingTop: height * 0.08,
     paddingBottom: height * 0.05,
   },
   main: {
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     flex: 1,
     paddingVertical: 20,
   },
   iconContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     marginBottom: 32,
-    position: 'relative',
+    position: "relative",
   },
   logoGlow: {
-    position: 'absolute',
+    position: "absolute",
     width: 200,
     height: 200,
     borderRadius: 100,
@@ -424,42 +445,42 @@ const styles = StyleSheet.create({
     borderRadius: 100,
   },
   icon: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(59, 130, 246, 0.1)",
     borderRadius: 85,
     padding: 35,
     borderWidth: 2,
-    borderColor: 'rgba(59, 130, 246, 0.3)',
+    borderColor: "rgba(59, 130, 246, 0.3)",
     width: 170,
     height: 170,
   },
   titleContainer: {
-    alignItems: 'center',
-    width: '100%',
+    alignItems: "center",
+    width: "100%",
     marginBottom: 24,
   },
   titleWrapper: {
-    alignItems: 'center',
-    width: '100%',
+    alignItems: "center",
+    width: "100%",
     gap: 16,
   },
   titleShimmerContainer: {
-    position: 'relative',
-    overflow: 'hidden',
+    position: "relative",
+    overflow: "hidden",
     marginBottom: 4,
   },
   title: {
     fontSize: 52,
-    fontFamily: 'Geologica',
-    color: '#FFFFFF',
-    textAlign: 'center',
+    fontFamily: "Geologica",
+    color: "#FFFFFF",
+    textAlign: "center",
     lineHeight: 60,
-    fontWeight: 'bold',
+    fontWeight: "bold",
     letterSpacing: 3,
   },
   shimmerOverlay: {
-    position: 'absolute',
+    position: "absolute",
     top: 0,
     left: 0,
     right: 0,
@@ -472,66 +493,66 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontSize: 18,
-    fontFamily: 'RethinkSans',
-    color: '#3B82F6',
-    textAlign: 'center',
+    fontFamily: "RethinkSans",
+    color: "#3B82F6",
+    textAlign: "center",
     lineHeight: 26,
-    fontWeight: '600',
+    fontWeight: "600",
     letterSpacing: 0.5,
     marginBottom: 8,
   },
   description: {
     fontSize: 15,
-    fontFamily: 'RethinkSans',
-    color: '#9CA3AF',
-    textAlign: 'center',
+    fontFamily: "RethinkSans",
+    color: "#9CA3AF",
+    textAlign: "center",
     lineHeight: 22,
     paddingHorizontal: 24,
   },
   featuresSection: {
-    width: '100%',
-    alignItems: 'center',
+    width: "100%",
+    alignItems: "center",
     marginTop: 28,
   },
   featuresContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     gap: 8,
     paddingHorizontal: 12,
-    width: '100%',
+    width: "100%",
   },
   featureItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     gap: 6,
-    backgroundColor: 'rgba(59, 130, 246, 0.15)',
+    backgroundColor: "rgba(59, 130, 246, 0.15)",
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: 'rgba(59, 130, 246, 0.3)',
+    borderColor: "rgba(59, 130, 246, 0.3)",
     flex: 1,
     minHeight: 36,
   },
   featureText: {
     fontSize: 12,
-    fontFamily: 'RethinkSans',
-    color: '#E5E7EB',
-    fontWeight: '600',
-    textAlign: 'center',
+    fontFamily: "RethinkSans",
+    color: "#E5E7EB",
+    fontWeight: "600",
+    textAlign: "center",
     lineHeight: 14,
   },
   bottomSection: {
-    width: '100%',
-    alignItems: 'center',
+    width: "100%",
+    alignItems: "center",
     gap: 24,
     paddingTop: 20,
   },
   ctaContainer: {
-    width: '100%',
-    alignItems: 'center',
+    width: "100%",
+    alignItems: "center",
     gap: 28,
   },
   quoteContainer: {
@@ -539,21 +560,21 @@ const styles = StyleSheet.create({
   },
   quote: {
     fontSize: 15,
-    fontFamily: 'RethinkSans',
-    color: '#6B7280',
-    textAlign: 'center',
-    fontStyle: 'italic',
+    fontFamily: "RethinkSans",
+    color: "#6B7280",
+    textAlign: "center",
+    fontStyle: "italic",
     lineHeight: 21,
   },
   buttonContainer: {
-    width: '100%',
+    width: "100%",
   },
   buttonTouchable: {
-    width: '100%',
+    width: "100%",
     height: 54,
     borderRadius: 27,
-    backgroundColor: '#3B82F6',
-    shadowColor: '#3B82F6',
+    backgroundColor: "#3B82F6",
+    shadowColor: "#3B82F6",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 8,
@@ -561,23 +582,23 @@ const styles = StyleSheet.create({
   },
   buttonContent: {
     flex: 1,
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
     gap: 8,
   },
   buttonText: {
-    color: '#FFFFFF',
+    color: "#FFFFFF",
     fontSize: 17,
-    fontFamily: 'RethinkSans',
-    fontWeight: '600',
+    fontFamily: "RethinkSans",
+    fontWeight: "600",
     letterSpacing: 0.5,
   },
   buttonIcon: {
     marginLeft: 2,
   },
   particle: {
-    position: 'absolute',
+    position: "absolute",
     width: 4,
     height: 4,
     borderRadius: 2,
@@ -586,4 +607,4 @@ const styles = StyleSheet.create({
     flex: 1,
     borderRadius: 2,
   },
-}); 
+});
