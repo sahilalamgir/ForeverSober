@@ -793,7 +793,10 @@ export default function HomeScreen() {
         ))}
       </View>
 
-      <SafeAreaView style={styles.safeArea} edges={["top"]}>
+      <SafeAreaView
+        style={styles.safeArea}
+        edges={["top", "left", "right", "bottom"]}
+      >
         <ScrollView
           style={styles.scrollView}
           contentContainerStyle={styles.scrollContent}
@@ -958,7 +961,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     padding: 20,
-    paddingBottom: 120, // Extra padding for tab bar
+    paddingBottom: 120,
   },
   particle: {
     position: "absolute",

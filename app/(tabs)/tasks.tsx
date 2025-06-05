@@ -388,7 +388,7 @@ export default function TasksScreen() {
 
           <SafeAreaView
             style={styles.safeArea}
-            edges={["top", "left", "right"]}
+            edges={["top", "left", "right", "bottom"]}
           >
             <TaskHeader
               onHistoryPress={() => setShowTaskHistory(true)}
@@ -421,7 +421,10 @@ export default function TasksScreen() {
         colors={["#0f172a", "#1e293b", "#334155"]}
         style={styles.gradient}
       >
-        <SafeAreaView style={styles.safeArea} edges={["top"]}>
+        <SafeAreaView
+          style={styles.safeArea}
+          edges={["top", "left", "right", "bottom"]}
+        >
           <FloatingParticles count={6} />
 
           <ScrollView
@@ -490,7 +493,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    paddingBottom: 120, // Extra padding for tab bar
+    paddingBottom: 160,
   },
   gradient: {
     flex: 1,

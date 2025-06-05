@@ -440,7 +440,7 @@ export default function JournalScreen() {
         >
           <SafeAreaView
             style={styles.safeArea}
-            edges={["top", "left", "right"]}
+            edges={["top", "left", "right", "bottom"]}
           >
             <JournalHeader
               currentDate={currentDate}
@@ -497,7 +497,10 @@ export default function JournalScreen() {
           <FloatingParticle key={index} delay={index * 1500} />
         ))}
 
-        <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
+        <SafeAreaView
+          style={styles.safeArea}
+          edges={["top", "left", "right", "bottom"]}
+        >
           <JournalHeader
             currentDate={currentDate}
             isToday={isToday}
@@ -633,6 +636,6 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    paddingBottom: 40,
+    paddingBottom: 60,
   },
 });

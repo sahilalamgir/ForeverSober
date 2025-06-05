@@ -243,7 +243,7 @@ const styles = StyleSheet.create({
   bottomSection: {
     width: "100%",
     alignItems: "center",
-    paddingBottom: 20,
+    paddingBottom: 60,
     gap: 24,
   },
   ctaText: {
