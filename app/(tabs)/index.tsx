@@ -833,9 +833,12 @@ export default function HomeScreen() {
                   // Navigate to tracking
                 }}
               />
-              <TouchableOpacity onPress={handleMotivation} activeOpacity={0.8}>
-                <FeatureCard icon="heart" title="Motivation" color="#3B82F6" />
-              </TouchableOpacity>
+              <FeatureCard
+                icon="heart"
+                title="Motivation"
+                color="#3B82F6"
+                onPress={handleMotivation}
+              />
             </View>
             <View style={styles.featureRow}>
               <FeatureCard
