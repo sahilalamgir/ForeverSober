@@ -59,6 +59,16 @@ const TASK_CATEGORIES = {
       description: "25-minute mindful yoga flow",
       icon: "meditation",
     },
+    {
+      title: "Strength Training",
+      description: "Focus on building muscle with resistance exercises",
+      icon: "weight-lifter",
+    },
+    {
+      title: "Sport Activity",
+      description: "Play your favorite sport or try a new one",
+      icon: "soccer",
+    },
   ],
   nutrition: [
     {
@@ -77,9 +87,14 @@ const TASK_CATEGORIES = {
       icon: "food-variant",
     },
     {
-      title: "Avoid Processed Foods",
-      description: "Choose whole foods over processed alternatives",
-      icon: "food",
+      title: "Try a Healthy Recipe",
+      description: "Cook a new nutritious dish",
+      icon: "chef-hat",
+    },
+    {
+      title: "Plan Weekly Meals",
+      description: "Create a healthy meal plan for the week",
+      icon: "calendar",
     },
   ],
   mindfulness: [
@@ -103,6 +118,16 @@ const TASK_CATEGORIES = {
       description: "1-hour break from social media",
       icon: "cellphone-off",
     },
+    {
+      title: "Body Scan Meditation",
+      description: "Practice mindful awareness of your body",
+      icon: "human-handsup",
+    },
+    {
+      title: "Spiritual Reflection",
+      description: "Spend time in quiet contemplation or prayer",
+      icon: "star-circle",
+    },
   ],
   learning: [
     {
@@ -125,6 +150,16 @@ const TASK_CATEGORIES = {
       description: "Learn from a documentary or educational video",
       icon: "play-circle",
     },
+    {
+      title: "Technology Learning",
+      description: "Practice coding or learn about new digital tools",
+      icon: "laptop",
+    },
+    {
+      title: "Skill Practice",
+      description: "Work on developing a professional or personal skill",
+      icon: "certificate",
+    },
   ],
   social: [
     {
@@ -138,8 +173,8 @@ const TASK_CATEGORIES = {
       icon: "account-group",
     },
     {
-      title: "Help Someone",
-      description: "Do a kind act for someone else",
+      title: "Volunteer Activity",
+      description: "Help others in your community",
       icon: "hand-heart",
     },
     {
@@ -147,11 +182,21 @@ const TASK_CATEGORIES = {
       description: "Engage in a social hobby or group activity",
       icon: "account-multiple",
     },
+    {
+      title: "Network Building",
+      description: "Connect with professionals in your field",
+      icon: "briefcase",
+    },
+    {
+      title: "Community Event",
+      description: "Attend a local community gathering or event",
+      icon: "calendar-account",
+    },
   ],
   creativity: [
     {
       title: "Creative Expression",
-      description: "Spend time on art, music, or writing",
+      description: "Spend time on art, drawing, or painting",
       icon: "palette",
     },
     {
@@ -161,13 +206,77 @@ const TASK_CATEGORIES = {
     },
     {
       title: "Write in Journal",
-      description: "Reflect on your day and thoughts",
+      description: "Reflect on your day and thoughts through writing",
       icon: "pencil",
     },
     {
-      title: "Try a New Recipe",
-      description: "Cook something you've never made before",
-      icon: "chef-hat",
+      title: "Music Practice",
+      description: "Play an instrument or listen to inspiring music",
+      icon: "music",
+    },
+    {
+      title: "Creative Writing",
+      description: "Write poetry, stories, or personal reflections",
+      icon: "book-edit",
+    },
+    {
+      title: "Arts & Crafts",
+      description: "Work on a creative project or craft",
+      icon: "brush",
+    },
+  ],
+  nature: [
+    {
+      title: "Nature Walk",
+      description: "Take a peaceful walk outdoors",
+      icon: "pine-tree",
+    },
+    {
+      title: "Gardening",
+      description: "Tend to plants or start a small garden",
+      icon: "flower",
+    },
+    {
+      title: "Hiking Adventure",
+      description: "Explore a hiking trail or natural area",
+      icon: "hiking",
+    },
+    {
+      title: "Outdoor Photography",
+      description: "Capture the beauty of nature through photos",
+      icon: "camera-iris",
+    },
+    {
+      title: "Sunrise/Sunset",
+      description: "Watch and appreciate a sunrise or sunset",
+      icon: "weather-sunset",
+    },
+  ],
+  selfcare: [
+    {
+      title: "Self-Care Routine",
+      description: "Practice personal wellness and self-compassion",
+      icon: "heart",
+    },
+    {
+      title: "Relaxation Time",
+      description: "Take time to rest and recharge",
+      icon: "sleep",
+    },
+    {
+      title: "Personal Grooming",
+      description: "Take care of your appearance and hygiene",
+      icon: "human-male-female",
+    },
+    {
+      title: "Mental Health Check",
+      description: "Reflect on your emotional well-being",
+      icon: "brain",
+    },
+    {
+      title: "Positive Affirmations",
+      description: "Practice self-love with encouraging words",
+      icon: "heart-multiple",
     },
   ],
 };
@@ -268,12 +377,70 @@ export default function TasksScreen() {
     ]).start();
 
     try {
-      // Generate 5-7 random tasks from different categories
-      const allCategories = Object.keys(TASK_CATEGORIES);
-      const selectedTasks: Task[] = [];
-      const tasksPerCategory = Math.floor(6 / allCategories.length);
+      // Load user interests from AsyncStorage
+      const userInterestsData = await AsyncStorage.getItem("userInterests");
+      let userInterests: Record<string, boolean> = {};
 
-      allCategories.forEach((category) => {
+      if (userInterestsData) {
+        userInterests = JSON.parse(userInterestsData);
+      }
+
+      // Map interests to task categories
+      const interestToCategoryMap: Record<string, string> = {
+        exercise: "fitness",
+        yoga: "mindfulness",
+        sports: "fitness",
+        nutrition: "nutrition",
+        music: "creativity",
+        art: "creativity",
+        writing: "creativity",
+        photography: "creativity",
+        reading: "learning",
+        languages: "learning",
+        skills: "learning",
+        technology: "learning",
+        volunteering: "social",
+        socializing: "social",
+        networking: "social",
+        gardening: "nature",
+        hiking: "nature",
+        travel: "nature",
+        mindfulness: "mindfulness",
+        spirituality: "mindfulness",
+        selfcare: "selfcare",
+      };
+
+      // Get categories based on user's enabled interests
+      const enabledInterests = Object.keys(userInterests).filter(
+        (interest) => userInterests[interest]
+      );
+
+      const preferredCategories = enabledInterests
+        .map((interest) => interestToCategoryMap[interest])
+        .filter(
+          (category) =>
+            category &&
+            TASK_CATEGORIES[category as keyof typeof TASK_CATEGORIES]
+        );
+
+      // Remove duplicates
+      const uniqueCategories = [...new Set(preferredCategories)];
+
+      // If no interests selected, use all categories
+      const categoriesToUse =
+        uniqueCategories.length > 0
+          ? uniqueCategories
+          : Object.keys(TASK_CATEGORIES);
+
+      const selectedTasks: Task[] = [];
+      const targetTaskCount = 6;
+      const tasksPerCategory = Math.max(
+        1,
+        Math.floor(targetTaskCount / categoriesToUse.length)
+      );
+
+      // Generate tasks from preferred categories
+      categoriesToUse.forEach((category) => {
         const categoryTasks =
           TASK_CATEGORIES[category as keyof typeof TASK_CATEGORIES];
         const shuffled = [...categoryTasks].sort(() => Math.random() - 0.5);
@@ -291,26 +458,35 @@ export default function TasksScreen() {
         });
       });
 
-      // Add one extra random task
-      const randomCategory =
-        allCategories[Math.floor(Math.random() * allCategories.length)];
-      const randomTask =
-        TASK_CATEGORIES[randomCategory as keyof typeof TASK_CATEGORIES][
-          Math.floor(
-            Math.random() *
-              TASK_CATEGORIES[randomCategory as keyof typeof TASK_CATEGORIES]
-                .length
-          )
-        ];
+      // Fill remaining slots if we have fewer than target count
+      while (
+        selectedTasks.length < targetTaskCount &&
+        categoriesToUse.length > 0
+      ) {
+        const randomCategory =
+          categoriesToUse[Math.floor(Math.random() * categoriesToUse.length)];
+        const categoryTasks =
+          TASK_CATEGORIES[randomCategory as keyof typeof TASK_CATEGORIES];
+        const availableTasks = categoryTasks.filter(
+          (task) =>
+            !selectedTasks.some((selected) => selected.title === task.title)
+        );
 
-      selectedTasks.push({
-        id: `extra_${Date.now()}`,
-        title: randomTask.title,
-        description: randomTask.description,
-        category: randomCategory,
-        completed: false,
-        icon: randomTask.icon,
-      });
+        if (availableTasks.length > 0) {
+          const randomTask =
+            availableTasks[Math.floor(Math.random() * availableTasks.length)];
+          selectedTasks.push({
+            id: `extra_${selectedTasks.length}_${Date.now()}`,
+            title: randomTask.title,
+            description: randomTask.description,
+            category: randomCategory,
+            completed: false,
+            icon: randomTask.icon,
+          });
+        } else {
+          break; // No more unique tasks available
+        }
+      }
 
       // Shuffle the final list
       const finalTasks = selectedTasks.sort(() => Math.random() - 0.5);

@@ -79,15 +79,6 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="features"
-        options={{
-          title: "AI",
-          tabBarIcon: ({ color }) => (
-            <Ionicons name="chatbubbles" size={26} color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
         name="tasks"
         options={{
           title: "Tasks",
@@ -103,6 +94,23 @@ export default function TabLayout() {
           tabBarIcon: ({ color }) => (
             <Ionicons name="journal" size={26} color={color} />
           ),
+        }}
+      />
+      <Tabs.Screen
+        name="profile"
+        options={{
+          title: "Profile",
+          tabBarIcon: ({ color }) => (
+            <Ionicons name="person" size={26} color={color} />
+          ),
+        }}
+      />
+
+      {/* Hide the features group from tabs */}
+      <Tabs.Screen
+        name="(features)"
+        options={{
+          href: null, // This hides it from the tab bar
         }}
       />
     </Tabs>
