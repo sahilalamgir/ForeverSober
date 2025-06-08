@@ -256,7 +256,7 @@ export default function EmergencyContactsScreen() {
             style={styles.backButton}
             onPress={() => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              router.back();
+              router.push("/profile");
             }}
             activeOpacity={0.7}
           >
