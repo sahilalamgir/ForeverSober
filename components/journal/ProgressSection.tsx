@@ -1,6 +1,5 @@
 import React from "react";
 import { View, Text, StyleSheet, Animated } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 
 interface Stats {
@@ -23,9 +22,21 @@ const ProgressSection: React.FC<ProgressSectionProps> = ({
   fadeAnim,
   slideAnim,
 }) => {
-  if (!isToday) {
-    return null; // Don't show stats when viewing past days
-  }
+  const getMoodIcon = (mood: number) => {
+    if (mood >= 4.5) return "emoticon-excited";
+    if (mood >= 3.5) return "emoticon-happy";
+    if (mood >= 2.5) return "emoticon-neutral";
+    if (mood >= 1.5) return "emoticon-sad";
+    return "emoticon-cry";
+  };
+
+  const getCravingColor = (craving: number) => {
+    if (craving <= 1) return "#10B981";
+    if (craving <= 2) return "#22C55E";
+    if (craving <= 3) return "#EAB308";
+    if (craving <= 4) return "#F97316";
+    return "#EF4444";
+  };
 
   return (
     <Animated.View
@@ -38,48 +49,48 @@ const ProgressSection: React.FC<ProgressSectionProps> = ({
       ]}
     >
       <Text style={styles.title}>Your Progress</Text>
+
       <View style={styles.statsGrid}>
         <View style={styles.statCard}>
-          <LinearGradient
-            colors={["#000000", "#1e3a8a", "#3B82F6"]}
-            style={styles.statCardGradient}
-          >
-            <MaterialCommunityIcons
-              name="calendar-check"
-              size={24}
-              color="#FFFFFF"
-            />
-            <Text style={styles.statNumber}>{stats.totalEntries}</Text>
-            <Text style={styles.statLabel}>Entries</Text>
-          </LinearGradient>
+          <MaterialCommunityIcons
+            name="calendar-check"
+            size={24}
+            color="rgba(59, 130, 246, 0.8)"
+          />
+          <Text style={styles.statValue}>{stats.totalEntries}</Text>
+          <Text style={styles.statLabel}>Entries</Text>
         </View>
 
         <View style={styles.statCard}>
-          <LinearGradient
-            colors={["#0a0f1c", "#1e3a8a", "#60a5fa"]}
-            style={styles.statCardGradient}
-          >
-            <MaterialCommunityIcons
-              name="emoticon-happy"
-              size={24}
-              color="#FFFFFF"
-            />
-            <Text style={styles.statNumber}>
-              {stats.averageMood.toFixed(1)}
-            </Text>
-            <Text style={styles.statLabel}>Avg Mood</Text>
-          </LinearGradient>
+          <MaterialCommunityIcons
+            name={getMoodIcon(stats.averageMood)}
+            size={24}
+            color="rgba(16, 185, 129, 0.8)"
+          />
+          <Text style={styles.statValue}>{stats.averageMood.toFixed(1)}</Text>
+          <Text style={styles.statLabel}>Avg Mood</Text>
         </View>
 
         <View style={styles.statCard}>
-          <LinearGradient
-            colors={["#1e293b", "#3b82f6", "#93c5fd"]}
-            style={styles.statCardGradient}
-          >
-            <MaterialCommunityIcons name="fire" size={24} color="#FFFFFF" />
-            <Text style={styles.statNumber}>{stats.streak}</Text>
-            <Text style={styles.statLabel}>Day Streak</Text>
-          </LinearGradient>
+          <MaterialCommunityIcons
+            name="waves"
+            size={24}
+            color={getCravingColor(stats.averageCraving) + "CC"}
+          />
+          <Text style={styles.statValue}>
+            {stats.averageCraving.toFixed(1)}
+          </Text>
+          <Text style={styles.statLabel}>Avg Craving</Text>
+        </View>
+
+        <View style={styles.statCard}>
+          <MaterialCommunityIcons
+            name="fire"
+            size={24}
+            color="rgba(245, 158, 11, 0.8)"
+          />
+          <Text style={styles.statValue}>{stats.streak}</Text>
+          <Text style={styles.statLabel}>Day Streak</Text>
         </View>
       </View>
     </Animated.View>
@@ -88,60 +99,49 @@ const ProgressSection: React.FC<ProgressSectionProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    marginBottom: 4,
+    marginBottom: 24,
+    backgroundColor: "rgba(59, 130, 246, 0.05)",
+    borderRadius: 24,
+    padding: 24,
+    borderWidth: 1,
+    borderColor: "rgba(59, 130, 246, 0.1)",
   },
   title: {
-    fontSize: 24,
-    fontFamily: "Geologica",
+    fontSize: 18,
+    fontFamily: "RethinkSans",
     color: "#FFFFFF",
-    fontWeight: "bold",
-    marginBottom: 24,
-    textShadowColor: "rgba(0, 0, 0, 0.4)",
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 4,
-    letterSpacing: 0.5,
+    fontWeight: "600",
+    marginBottom: 20,
     textAlign: "center",
   },
   statsGrid: {
     flexDirection: "row",
-    gap: 20,
+    justifyContent: "space-between",
+    gap: 12,
   },
   statCard: {
     flex: 1,
-    borderRadius: 24,
-    overflow: "hidden",
-    shadowColor: "#3B82F6",
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.25,
-    shadowRadius: 16,
-    elevation: 12,
-    borderWidth: 2,
-    borderColor: "rgba(59, 130, 246, 0.3)",
-  },
-  statCardGradient: {
-    padding: 28,
+    backgroundColor: "rgba(255, 255, 255, 0.05)",
+    borderRadius: 16,
+    padding: 16,
     alignItems: "center",
-    justifyContent: "center",
-    minHeight: 140,
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.1)",
   },
-  statNumber: {
-    fontSize: 32,
-    fontWeight: "bold",
-    color: "#FFFFFF",
+  statValue: {
+    fontSize: 20,
     fontFamily: "Geologica",
-    marginTop: 12,
-    textShadowColor: "rgba(0, 0, 0, 0.4)",
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 4,
+    color: "#FFFFFF",
+    fontWeight: "bold",
+    marginTop: 8,
+    marginBottom: 4,
   },
   statLabel: {
-    fontSize: 14,
-    color: "rgba(255, 255, 255, 0.9)",
+    fontSize: 12,
     fontFamily: "RethinkSans",
+    color: "rgba(255, 255, 255, 0.6)",
+    fontWeight: "500",
     textAlign: "center",
-    marginTop: 8,
-    fontWeight: "600",
-    letterSpacing: 0.5,
   },
 });
 

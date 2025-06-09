@@ -1,5 +1,6 @@
 import React from "react";
 import { View, Text, TextInput, StyleSheet, Animated } from "react-native";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 
 interface GratitudeSectionProps {
   gratitude: string[];
@@ -20,10 +21,6 @@ const GratitudeSection: React.FC<GratitudeSectionProps> = ({
 }) => {
   const isViewingPastDay = !isToday;
 
-  if (isViewingPastDay && !hasEntryForDate) {
-    return null; // Don't show gratitude section if no entry exists for past day
-  }
-
   return (
     <Animated.View
       style={[
@@ -34,114 +31,119 @@ const GratitudeSection: React.FC<GratitudeSectionProps> = ({
         },
       ]}
     >
-      <Text style={styles.title}>
-        {isToday
-          ? "Three Things I'm Grateful For"
-          : "What You Were Grateful For"}
-      </Text>
-      {gratitude.map((item, index) => (
-        <View key={index} style={styles.gratitudeItem}>
-          <View style={styles.gratitudeNumber}>
-            <Text style={styles.gratitudeNumberText}>{index + 1}</Text>
-          </View>
-          <TextInput
-            style={styles.gratitudeInput}
-            placeholder={
-              isToday
-                ? `Something you're grateful for...`
-                : "Nothing written..."
-            }
-            placeholderTextColor="#6B7280"
-            value={item}
-            onChangeText={(text) => {
-              if (isToday) {
-                onGratitudeChange(index, text);
-              }
-            }}
-            editable={isToday}
-          />
+      <View style={styles.header}>
+        <MaterialCommunityIcons
+          name="heart"
+          size={20}
+          color="rgba(255, 255, 255, 0.7)"
+        />
+        <Text style={styles.title}>Three Things I'm Grateful For</Text>
+      </View>
+
+      {isViewingPastDay && !hasEntryForDate ? (
+        <View style={styles.noEntryContainer}>
+          <Text style={styles.noEntryText}>
+            No gratitude entries for this day
+          </Text>
         </View>
-      ))}
+      ) : (
+        <View style={styles.gratitudeList}>
+          {gratitude.map((item, index) => (
+            <View key={index} style={styles.gratitudeItem}>
+              <View style={styles.numberContainer}>
+                <Text style={styles.number}>{index + 1}</Text>
+              </View>
+              <TextInput
+                style={styles.gratitudeInput}
+                placeholder={`Something you're grateful for...`}
+                placeholderTextColor="rgba(255, 255, 255, 0.4)"
+                value={item}
+                onChangeText={(text) => onGratitudeChange(index, text)}
+                editable={isToday}
+                multiline
+              />
+            </View>
+          ))}
+        </View>
+      )}
     </Animated.View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    marginBottom: 20,
-    backgroundColor: "rgba(0, 0, 0, 0.3)",
+    marginBottom: 24,
+    backgroundColor: "rgba(59, 130, 246, 0.05)",
     borderRadius: 24,
     padding: 24,
-    borderWidth: 2,
-    borderColor: "rgba(59, 130, 246, 0.4)",
-    shadowColor: "#3B82F6",
-    shadowOffset: { width: 0, height: 12 },
-    shadowOpacity: 0.3,
-    shadowRadius: 20,
-    elevation: 15,
-    backdropFilter: "blur(20px)",
+    borderWidth: 1,
+    borderColor: "rgba(59, 130, 246, 0.1)",
+  },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 20,
+    gap: 8,
   },
   title: {
-    fontSize: 22,
-    fontFamily: "Geologica",
+    fontSize: 18,
+    fontFamily: "RethinkSans",
     color: "#FFFFFF",
-    fontWeight: "bold",
-    marginBottom: 20,
-    textShadowColor: "rgba(0, 0, 0, 0.4)",
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 4,
-    letterSpacing: 0.5,
+    fontWeight: "600",
     textAlign: "center",
+  },
+  gratitudeList: {
+    gap: 16,
   },
   gratitudeItem: {
     flexDirection: "row",
     alignItems: "flex-start",
-    marginBottom: 20,
-    backgroundColor: "rgba(255, 255, 255, 0.08)",
-    borderRadius: 18,
-    padding: 18,
-    borderWidth: 1.5,
-    borderColor: "rgba(255, 255, 255, 0.15)",
-    shadowColor: "#10B981",
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.2,
-    shadowRadius: 12,
-    elevation: 8,
+    gap: 12,
   },
-  gratitudeNumber: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: "#3B82F6",
-    justifyContent: "center",
+  numberContainer: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: "rgba(59, 130, 246, 0.15)",
+    borderWidth: 1,
+    borderColor: "rgba(59, 130, 246, 0.2)",
     alignItems: "center",
-    marginRight: 16,
-    marginTop: 2,
-    shadowColor: "#3B82F6",
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.5,
-    shadowRadius: 12,
-    elevation: 10,
-    borderWidth: 2,
-    borderColor: "rgba(59, 130, 246, 0.3)",
+    justifyContent: "center",
+    marginTop: 4,
   },
-  gratitudeNumberText: {
-    fontSize: 18,
-    fontFamily: "Geologica",
+  number: {
+    fontSize: 14,
+    fontFamily: "RethinkSans",
     color: "#FFFFFF",
-    fontWeight: "bold",
-    textShadowColor: "rgba(0, 0, 0, 0.3)",
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 2,
+    fontWeight: "600",
   },
   gratitudeInput: {
     flex: 1,
+    backgroundColor: "rgba(255, 255, 255, 0.05)",
+    borderRadius: 12,
+    padding: 16,
     color: "#FFFFFF",
     fontSize: 16,
     fontFamily: "RethinkSans",
-    paddingVertical: 8,
-    lineHeight: 22,
-    fontWeight: "500",
+    minHeight: 48,
+    textAlignVertical: "top",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.1)",
+  },
+  noEntryContainer: {
+    alignItems: "center",
+    padding: 20,
+    backgroundColor: "rgba(255, 255, 255, 0.05)",
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.1)",
+  },
+  noEntryText: {
+    fontSize: 14,
+    fontFamily: "RethinkSans",
+    color: "rgba(255, 255, 255, 0.6)",
+    textAlign: "center",
   },
 });
 

@@ -435,7 +435,11 @@ export default function JournalScreen() {
       <ThemedView style={styles.container}>
         <StatusBar style="light" />
         <LinearGradient
-          colors={["#0f172a", "#1e293b", "#334155"]}
+          colors={[
+            "rgba(0, 0, 0, 1)",
+            "rgba(59, 130, 246, 0.03)",
+            "rgba(0, 0, 0, 1)",
+          ]}
           style={styles.gradient}
         >
           <SafeAreaView
@@ -472,132 +476,120 @@ export default function JournalScreen() {
     <ThemedView style={styles.container}>
       <StatusBar style="light" />
 
-      {/* Enhanced Multi-layer Background */}
+      {/* Clean minimal background */}
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: "#000000" }]} />
       <LinearGradient
-        colors={["#000000", "#0a0f1c", "#1e3a8a", "#3b82f6", "#60a5fa"]}
-        style={styles.gradient}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
+        colors={[
+          "rgba(0, 0, 0, 1)",
+          "rgba(59, 130, 246, 0.03)",
+          "rgba(0, 0, 0, 1)",
+        ]}
+        locations={[0, 0.5, 1]}
+        style={StyleSheet.absoluteFill}
+      />
+
+      <SafeAreaView
+        style={styles.safeArea}
+        edges={["top", "left", "right", "bottom"]}
       >
-        {/* Enhanced Overlay gradient for depth */}
-        <LinearGradient
-          colors={[
-            "rgba(59, 130, 246, 0.25)",
-            "rgba(30, 58, 138, 0.15)",
-            "rgba(0, 0, 0, 0.1)",
-            "transparent",
-          ]}
-          style={styles.overlayGradient}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
+        <JournalHeader
+          currentDate={currentDate}
+          isToday={isToday}
+          canGoForward={canGoForward}
+          viewMode={viewMode}
+          pastEntries={pastEntries}
+          fadeAnim={fadeAnim}
+          slideAnim={slideAnim}
+          onNavigateDay={navigateDay}
+          onEmergencyPress={() => setShowEmergency(true)}
+          onViewModeChange={() =>
+            setViewMode(viewMode === "today" ? "history" : "today")
+          }
         />
 
-        {/* Enhanced floating particles */}
-        {Array.from({ length: 20 }, (_, index) => (
-          <FloatingParticle key={index} delay={index * 1500} />
-        ))}
-
-        <SafeAreaView
-          style={styles.safeArea}
-          edges={["top", "left", "right", "bottom"]}
+        <Animated.View
+          style={[
+            styles.scrollView,
+            {
+              opacity: fadeAnim,
+              transform: [
+                {
+                  translateY: slideAnim.interpolate({
+                    inputRange: [0, 50],
+                    outputRange: [0, 50],
+                  }),
+                },
+              ],
+            },
+          ]}
         >
-          <JournalHeader
-            currentDate={currentDate}
-            isToday={isToday}
-            canGoForward={canGoForward}
-            viewMode={viewMode}
-            pastEntries={pastEntries}
-            fadeAnim={fadeAnim}
-            slideAnim={slideAnim}
-            onNavigateDay={navigateDay}
-            onEmergencyPress={() => setShowEmergency(true)}
-            onViewModeChange={() =>
-              setViewMode(viewMode === "today" ? "history" : "today")
-            }
-          />
-
-          <Animated.View
-            style={[
-              styles.scrollView,
-              {
-                opacity: fadeAnim,
-                transform: [
-                  {
-                    translateY: slideAnim.interpolate({
-                      inputRange: [0, 50],
-                      outputRange: [30, 0],
-                    }),
-                  },
-                ],
-              },
-            ]}
+          <ScrollView
+            style={styles.scrollContainer}
+            contentContainerStyle={styles.scrollContent}
+            showsVerticalScrollIndicator={false}
           >
-            <ScrollView
-              style={styles.scrollContainer}
-              contentContainerStyle={styles.scrollContent}
-              showsVerticalScrollIndicator={false}
-            >
-              {(isToday || hasEntryForDate) && (
-                <MoodSelector
-                  mood={mood}
-                  isToday={isToday}
-                  fadeAnim={fadeAnim}
-                  slideAnim={slideAnim}
-                  onMoodSelect={setMood}
-                />
-              )}
-
-              {(isToday || hasEntryForDate) && (
-                <CravingSelector
-                  cravingLevel={cravingLevel}
-                  isToday={isToday}
-                  fadeAnim={fadeAnim}
-                  slideAnim={slideAnim}
-                  onCravingSelect={setCravingLevel}
-                />
-              )}
-
-              <JournalEntry
-                mainEntry={mainEntry}
-                isToday={isToday}
-                hasEntryForDate={hasEntryForDate}
-                fadeAnim={fadeAnim}
-                slideAnim={slideAnim}
-                onTextChange={setMainEntry}
-              />
-
-              <GratitudeSection
-                gratitude={gratitude}
-                isToday={isToday}
-                hasEntryForDate={hasEntryForDate}
-                fadeAnim={fadeAnim}
-                slideAnim={slideAnim}
-                onGratitudeChange={handleGratitudeChange}
-              />
-
-              <ProgressSection
-                stats={stats}
+            {(isToday || hasEntryForDate) && (
+              <MoodSelector
+                mood={mood}
                 isToday={isToday}
                 fadeAnim={fadeAnim}
                 slideAnim={slideAnim}
+                onMoodSelect={setMood}
               />
+            )}
 
+            {(isToday || hasEntryForDate) && (
+              <CravingSelector
+                cravingLevel={cravingLevel}
+                isToday={isToday}
+                fadeAnim={fadeAnim}
+                slideAnim={slideAnim}
+                onCravingSelect={setCravingLevel}
+              />
+            )}
+
+            <JournalEntry
+              mainEntry={mainEntry}
+              isToday={isToday}
+              hasEntryForDate={hasEntryForDate}
+              fadeAnim={fadeAnim}
+              slideAnim={slideAnim}
+              onTextChange={setMainEntry}
+            />
+
+            <GratitudeSection
+              gratitude={gratitude}
+              isToday={isToday}
+              hasEntryForDate={hasEntryForDate}
+              fadeAnim={fadeAnim}
+              slideAnim={slideAnim}
+              onGratitudeChange={handleGratitudeChange}
+            />
+
+            <ProgressSection
+              stats={stats}
+              isToday={isToday}
+              fadeAnim={fadeAnim}
+              slideAnim={slideAnim}
+            />
+
+            {isToday && (
               <SaveButton
                 isToday={isToday}
                 fadeAnim={fadeAnim}
                 slideAnim={slideAnim}
                 onSave={saveEntry}
               />
-            </ScrollView>
-          </Animated.View>
-        </SafeAreaView>
+            )}
+          </ScrollView>
+        </Animated.View>
+      </SafeAreaView>
 
-        {/* Emergency Modal */}
-        <EmergencyModal
-          visible={showEmergency}
-          onClose={() => setShowEmergency(false)}
-        />
-      </LinearGradient>
+      {/* Emergency Modal */}
+      <EmergencyModal
+        visible={showEmergency}
+        onClose={() => setShowEmergency(false)}
+      />
     </ThemedView>
   );
 }
@@ -605,6 +597,7 @@ export default function JournalScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: "#000000",
   },
   safeArea: {
     flex: 1,
@@ -612,12 +605,16 @@ const styles = StyleSheet.create({
   gradient: {
     flex: 1,
   },
-  overlayGradient: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
+  scrollView: {
+    flex: 1,
+  },
+  scrollContainer: {
+    flex: 1,
+  },
+  scrollContent: {
+    paddingHorizontal: 20,
+    paddingBottom: 100,
+    paddingTop: 20,
   },
   particle: {
     position: "absolute",
@@ -628,14 +625,5 @@ const styles = StyleSheet.create({
   particleGradient: {
     flex: 1,
     borderRadius: 2,
-  },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContainer: {
-    flex: 1,
-  },
-  scrollContent: {
-    paddingBottom: 60,
   },
 });
