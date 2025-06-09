@@ -651,6 +651,7 @@ export default function TasksScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    marginBottom: -60,
   },
   safeArea: {
     flex: 1,
