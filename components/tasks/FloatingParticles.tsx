@@ -25,10 +25,10 @@ const particleSizes = {
   circle: { width: 12, height: 12, borderRadius: 6 },
 };
 
-const FloatingParticle: React.FC<FloatingParticleProps> = ({ 
-  delay = 0, 
+const FloatingParticle: React.FC<FloatingParticleProps> = ({
+  delay = 0,
   type = "small",
-  color = "blue"
+  color = "blue",
 }) => {
   const animValue = useRef(new Animated.Value(0)).current;
   const translateX = useRef(new Animated.Value(0)).current;
@@ -131,10 +131,10 @@ const FloatingParticle: React.FC<FloatingParticleProps> = ({
         particleSize,
         {
           transform: [
-            { translateY }, 
-            { translateX }, 
+            { translateY },
+            { translateX },
             { scale: Animated.multiply(scale, pulse) },
-            { rotate: rotateZ }
+            { rotate: rotateZ },
           ],
           opacity,
           left: Math.random() * (width - particleSize.width),
@@ -143,11 +143,16 @@ const FloatingParticle: React.FC<FloatingParticleProps> = ({
       ]}
     >
       <LinearGradient
-        colors={particleColors[color]}
+        colors={particleColors[color] as [string, string]}
         style={[styles.particleGradient, particleSize]}
       />
       {type === "star" && (
-        <Animated.View style={[styles.starGlow, { opacity: Animated.multiply(opacity, pulse) }]} />
+        <Animated.View
+          style={[
+            styles.starGlow,
+            { opacity: Animated.multiply(opacity, pulse) },
+          ]}
+        />
       )}
     </Animated.View>
   );
@@ -157,9 +162,22 @@ interface FloatingParticlesProps {
   count?: number;
 }
 
-const FloatingParticles: React.FC<FloatingParticlesProps> = ({ count = 12 }) => {
-  const particleTypes: Array<FloatingParticleProps["type"]> = ["small", "medium", "large", "star", "circle"];
-  const particleColors: Array<FloatingParticleProps["color"]> = ["blue", "purple", "green", "gold"];
+const FloatingParticles: React.FC<FloatingParticlesProps> = ({
+  count = 12,
+}) => {
+  const particleTypes: Array<FloatingParticleProps["type"]> = [
+    "small",
+    "medium",
+    "large",
+    "star",
+    "circle",
+  ];
+  const particleColors: Array<FloatingParticleProps["color"]> = [
+    "blue",
+    "purple",
+    "green",
+    "gold",
+  ];
 
   return (
     <>
@@ -167,15 +185,15 @@ const FloatingParticles: React.FC<FloatingParticlesProps> = ({ count = 12 }) => 
         const type = particleTypes[index % particleTypes.length];
         const color = particleColors[index % particleColors.length];
         return (
-          <FloatingParticle 
-            key={index} 
-            delay={index * 1500 + Math.random() * 2000} 
+          <FloatingParticle
+            key={index}
+            delay={index * 1500 + Math.random() * 2000}
             type={type}
             color={color}
           />
         );
       })}
-      
+
       {/* Additional background shimmer effects */}
       {Array.from({ length: 3 }, (_, index) => (
         <ShimmerEffect key={`shimmer-${index}`} delay={index * 8000} />

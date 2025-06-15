@@ -176,17 +176,17 @@ export const SavingsCalculator: React.FC = () => {
           style={styles.savingsGradient}
         >
           <View style={styles.savingsHeader}>
-              <MaterialCommunityIcons
-                name="piggy-bank"
-              size={18}
-                color="#10B981"
-              />
+            <MaterialCommunityIcons
+              name="piggy-bank"
+              size={22}
+              color="#10B981"
+            />
             <ThemedText style={styles.savingsTitle}>Money Saved</ThemedText>
             <TouchableOpacity
               style={styles.savingsSettingsButton}
               onPress={handleOpenSettings}
             >
-              <MaterialCommunityIcons name="cog" size={16} color="#10B981" />
+              <MaterialCommunityIcons name="cog" size={18} color="#10B981" />
             </TouchableOpacity>
           </View>
 
@@ -213,12 +213,7 @@ export const SavingsCalculator: React.FC = () => {
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
             <LinearGradient
-              colors={[
-                "#0D4D3A",
-                "#0F5A42", 
-                "#10604A",
-                "#0B3D2E",
-              ]}
+              colors={["#0D4D3A", "#0F5A42", "#10604A", "#0B3D2E"]}
               style={styles.modalGradient}
             >
               {/* Modal Header */}
@@ -309,7 +304,7 @@ export const SavingsCalculator: React.FC = () => {
                     Cancel
                   </ThemedText>
                 </TouchableOpacity>
-                
+
                 <TouchableOpacity
                   style={styles.saveButton}
                   onPress={handleSaveSettings}
@@ -349,7 +344,7 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   savingsGradient: {
-    padding: 18,
+    padding: 24,
     borderRadius: 16,
     borderWidth: 1,
     borderColor: "rgba(16, 185, 129, 0.15)",
@@ -358,20 +353,20 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 14,
-    gap: 8,
+    marginBottom: 18,
+    gap: 10,
   },
   savingsTitle: {
-    fontSize: 16,
+    fontSize: 18,
     fontFamily: "RethinkSans",
     color: "#FFFFFF",
     fontWeight: "500",
     opacity: 0.9,
   },
   savingsSettingsButton: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     backgroundColor: "rgba(16, 185, 129, 0.1)",
     justifyContent: "center",
     alignItems: "center",
@@ -384,31 +379,31 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 12,
+    marginBottom: 16,
   },
   savingsCurrency: {
-    fontSize: 18,
+    fontSize: 22,
     fontFamily: "Geologica",
     color: "#10B981",
     fontWeight: "600",
-    marginRight: 2,
+    marginRight: 3,
     opacity: 0.8,
   },
   savingsAmount: {
-    fontSize: 32,
+    fontSize: 40,
     fontFamily: "Geologica",
     color: "#10B981",
     fontWeight: "600",
-    lineHeight: 36,
+    lineHeight: 44,
   },
   savingsDescription: {
-    fontSize: 12,
+    fontSize: 14,
     fontFamily: "RethinkSans",
     color: "rgba(156, 163, 175, 0.8)",
     textAlign: "center",
     fontWeight: "500",
   },
-  
+
   // Modal Styles
   modalOverlay: {
     flex: 1,

@@ -55,22 +55,36 @@ export const PanicButtonModal = ({
   const [scaleAnim] = useState(new Animated.Value(0.8));
   const [glowAnim] = useState(new Animated.Value(0));
   const [particleAnim] = useState(new Animated.Value(0));
-  
+
   // Exercise states
-  const [currentExercise, setCurrentExercise] = useState<'message' | '5-4-3-2-1'>('message');
+  const [currentExercise, setCurrentExercise] = useState<
+    "message" | "5-4-3-2-1" | "breathing"
+  >("message");
   const [groundingStep, setGroundingStep] = useState(0);
-  
+
+  // Breathing exercise states
+  const [breathingCycle, setBreathingCycle] = useState(0);
+  const [breathingPhase, setBreathingPhase] = useState<"inhale" | "exhale">(
+    "inhale"
+  );
+  const [breathingTimer, setBreathingTimer] = useState(4);
+  const [breathingComplete, setBreathingComplete] = useState(false);
+
   // Breathing animations
   const [breathingCircleScale] = useState(new Animated.Value(1));
   const [breathingProgressAnim] = useState(new Animated.Value(0));
   const [breathingColorAnim] = useState(new Animated.Value(0));
 
   const groundingSteps = [
-    { count: 5, sense: 'see', instruction: 'Name 5 things you can see around you' },
-    { count: 4, sense: 'touch', instruction: 'Name 4 things you can touch' },
-    { count: 3, sense: 'hear', instruction: 'Name 3 things you can hear' },
-    { count: 2, sense: 'smell', instruction: 'Name 2 things you can smell' },
-    { count: 1, sense: 'taste', instruction: 'Name 1 thing you can taste' }
+    {
+      count: 5,
+      sense: "see",
+      instruction: "Name 5 things you can see around you",
+    },
+    { count: 4, sense: "touch", instruction: "Name 4 things you can touch" },
+    { count: 3, sense: "hear", instruction: "Name 3 things you can hear" },
+    { count: 2, sense: "smell", instruction: "Name 2 things you can smell" },
+    { count: 1, sense: "taste", instruction: "Name 1 thing you can taste" },
   ];
 
   useEffect(() => {
@@ -152,8 +166,9 @@ export const PanicButtonModal = ({
       scaleAnim.setValue(0.8);
       glowAnim.setValue(0);
       particleAnim.setValue(0);
-      setCurrentExercise('message');
+      setCurrentExercise("message");
       setGroundingStep(0);
+      resetBreathingExercise();
     }
   }, [visible]);
 
@@ -178,16 +193,71 @@ export const PanicButtonModal = ({
 
   const startGroundingExercise = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    setCurrentExercise('5-4-3-2-1');
+    setCurrentExercise("5-4-3-2-1");
     setGroundingStep(0);
   };
+
+  const startBreathingExercise = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    setCurrentExercise("breathing");
+    resetBreathingExercise();
+  };
+
+  const resetBreathingExercise = () => {
+    setBreathingCycle(0);
+    setBreathingPhase("inhale");
+    setBreathingTimer(4);
+    setBreathingComplete(false);
+  };
+
+  // Breathing exercise timer effect
+  useEffect(() => {
+    let interval: NodeJS.Timeout;
+
+    if (currentExercise === "breathing" && !breathingComplete) {
+      interval = setInterval(() => {
+        setBreathingTimer((prev) => {
+          if (prev <= 1) {
+            // Switch phase or complete cycle
+            if (breathingPhase === "inhale") {
+              setBreathingPhase("exhale");
+              return 4;
+            } else {
+              // Complete a cycle
+              const nextCycle = breathingCycle + 1;
+              if (nextCycle >= 5) {
+                // All cycles complete
+                setBreathingComplete(true);
+                Haptics.notificationAsync(
+                  Haptics.NotificationFeedbackType.Success
+                );
+                setTimeout(() => {
+                  setCurrentExercise("message");
+                }, 2000);
+                return 0;
+              } else {
+                setBreathingCycle(nextCycle);
+                setBreathingPhase("inhale");
+                return 4;
+              }
+            }
+          }
+          return prev - 1;
+        });
+      }, 1000);
+    }
+
+    return () => {
+      if (interval) clearInterval(interval);
+    };
+  }, [currentExercise, breathingPhase, breathingCycle, breathingComplete]);
 
   const nextGroundingStep = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     if (groundingStep < groundingSteps.length - 1) {
-      setGroundingStep(prev => prev + 1);
+      setGroundingStep((prev) => prev + 1);
     } else {
-      setCurrentExercise('message');
+      setCurrentExercise("message");
     }
   };
 
@@ -199,7 +269,7 @@ export const PanicButtonModal = ({
         inputRange: [0, 1],
         outputRange: [height + 50, -100],
       });
-      
+
       const translateX = particleAnim.interpolate({
         inputRange: [0, 0.5, 1],
         outputRange: [
@@ -231,11 +301,11 @@ export const PanicButtonModal = ({
                 { translateY },
                 { translateX },
                 { scale },
-                { 
+                {
                   rotate: particleAnim.interpolate({
                     inputRange: [0, 1],
-                    outputRange: ['0deg', '360deg'],
-                  })
+                    outputRange: ["0deg", "360deg"],
+                  }),
                 },
               ],
             },
@@ -250,10 +320,10 @@ export const PanicButtonModal = ({
       {/* Hero Section */}
       <View style={styles.heroSection}>
         <View style={styles.iconWrapper}>
-          <Animated.View 
+          <Animated.View
             style={[
               styles.iconContainer,
-              { transform: [{ scale: breathingAnimation }] }
+              { transform: [{ scale: breathingAnimation }] },
             ]}
           >
             <LinearGradient
@@ -262,33 +332,29 @@ export const PanicButtonModal = ({
               end={{ x: 1, y: 1 }}
               style={styles.iconGradient}
             >
-              <MaterialCommunityIcons
-                name="shield"
-                size={28}
-                color="#FFFFFF"
-              />
+              <MaterialCommunityIcons name="shield" size={28} color="#FFFFFF" />
             </LinearGradient>
           </Animated.View>
-          
+
           {/* Glow Effect */}
-          <Animated.View 
+          <Animated.View
             style={[
               styles.iconGlow,
-              { 
+              {
                 opacity: glowAnim,
-                transform: [{ scale: breathingAnimation }]
-              }
+                transform: [{ scale: breathingAnimation }],
+              },
             ]}
           />
         </View>
-        
+
         <View style={styles.heroTextContainer}>
           <ThemedText style={styles.modernTitle}>
             You're Safe & Strong
           </ThemedText>
-          
+
           <ThemedText style={styles.modernSubtitle}>
-            Take a moment to breathe deeply.{'\n'}You've got this.
+            Take a moment to breathe deeply.{"\n"}You've got this.
           </ThemedText>
         </View>
       </View>
@@ -296,7 +362,11 @@ export const PanicButtonModal = ({
       {/* Message Card */}
       <View style={styles.modernMessageContainer}>
         <LinearGradient
-          colors={["rgba(59, 130, 246, 0.15)", "rgba(59, 130, 246, 0.08)", "rgba(16, 185, 129, 0.05)"]}
+          colors={[
+            "rgba(59, 130, 246, 0.15)",
+            "rgba(59, 130, 246, 0.08)",
+            "rgba(16, 185, 129, 0.05)",
+          ]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.modernMessageGradient}
@@ -310,11 +380,9 @@ export const PanicButtonModal = ({
               style={styles.modernQuoteIcon}
             />
           </View>
-          
-          <ThemedText style={styles.modernMessage}>
-            {currentMessage}
-          </ThemedText>
-          
+
+          <ThemedText style={styles.modernMessage}>{currentMessage}</ThemedText>
+
           {/* Bottom quote */}
           <View style={styles.quoteDecorationBottom}>
             <MaterialCommunityIcons
@@ -326,7 +394,7 @@ export const PanicButtonModal = ({
           </View>
         </LinearGradient>
       </View>
-      
+
       {/* Action Buttons */}
       <View style={styles.modernButtonContainer}>
         <TouchableOpacity
@@ -345,12 +413,10 @@ export const PanicButtonModal = ({
               size={20}
               color="#FFFFFF"
             />
-            <ThemedText style={styles.modernButtonText}>
-              New Message
-            </ThemedText>
+            <ThemedText style={styles.modernButtonText}>New Message</ThemedText>
           </LinearGradient>
         </TouchableOpacity>
-        
+
         <TouchableOpacity
           style={styles.modernButton}
           onPress={handleClose}
@@ -377,40 +443,55 @@ export const PanicButtonModal = ({
       {/* Exercise Cards */}
       <View style={styles.exerciseCardsContainer}>
         <ThemedText style={styles.exerciseSectionTitle}>
-          Guided Exercise
+          Guided Exercises
         </ThemedText>
-        
-        <View style={styles.singleExerciseContainer}>
+
+        <View style={styles.exerciseCardsRow}>
           <TouchableOpacity
-            style={styles.singleExerciseCard}
+            style={styles.exerciseCard}
             onPress={startGroundingExercise}
             activeOpacity={0.8}
           >
             <LinearGradient
               colors={["rgba(59, 130, 246, 0.2)", "rgba(59, 130, 246, 0.1)"]}
-              style={styles.singleExerciseCardGradient}
+              style={styles.exerciseCardGradient}
             >
-              <View style={styles.singleExerciseCardContent}>
-                <View style={styles.singleExerciseCardHeader}>
-                  <MaterialCommunityIcons
-                    name="eye-outline"
-                    size={28}
-                    color="#3B82F6"
-                  />
-                  <MaterialCommunityIcons
-                    name="arrow-right"
-                    size={20}
-                    color="#3B82F6"
-                    style={styles.exerciseCardArrowIcon}
-                  />
-                </View>
-                <ThemedText style={styles.singleExerciseCardTitle}>
-                  5-4-3-2-1 Grounding
-                </ThemedText>
-                <ThemedText style={styles.singleExerciseCardSubtitle}>
-                  Focus on your senses to ground yourself
-                </ThemedText>
-              </View>
+              <MaterialCommunityIcons
+                name="eye-outline"
+                size={24}
+                color="#3B82F6"
+              />
+              <ThemedText style={styles.exerciseCardTitle}>
+                5-4-3-2-1 Grounding
+              </ThemedText>
+              <MaterialCommunityIcons
+                name="arrow-right"
+                size={20}
+                color="#3B82F6"
+                style={styles.exerciseCardArrowIcon}
+              />
+            </LinearGradient>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.exerciseCard}
+            onPress={startBreathingExercise}
+            activeOpacity={0.8}
+          >
+            <LinearGradient
+              colors={["rgba(16, 185, 129, 0.2)", "rgba(16, 185, 129, 0.1)"]}
+              style={styles.exerciseCardGradient}
+            >
+              <MaterialCommunityIcons name="lungs" size={24} color="#10B981" />
+              <ThemedText style={styles.exerciseCardTitle}>
+                4-4 Breathing
+              </ThemedText>
+              <MaterialCommunityIcons
+                name="arrow-right"
+                size={20}
+                color="#10B981"
+                style={styles.exerciseCardArrowIcon}
+              />
             </LinearGradient>
           </TouchableOpacity>
         </View>
@@ -423,14 +504,18 @@ export const PanicButtonModal = ({
     return (
       <>
         <View style={styles.exerciseHeader}>
-          <TouchableOpacity 
-            onPress={() => setCurrentExercise('message')} 
+          <TouchableOpacity
+            onPress={() => setCurrentExercise("message")}
             style={styles.backButton}
             activeOpacity={0.7}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           >
             <View style={styles.backButtonContainer}>
-              <MaterialCommunityIcons name="arrow-left" size={24} color="#3B82F6" />
+              <MaterialCommunityIcons
+                name="arrow-left"
+                size={24}
+                color="#3B82F6"
+              />
             </View>
           </TouchableOpacity>
           <ThemedText style={styles.exerciseTitle}>
@@ -440,20 +525,22 @@ export const PanicButtonModal = ({
 
         <View style={styles.exerciseContent}>
           <View style={styles.stepIndicator}>
-            <ThemedText style={styles.stepNumber}>{currentStep.count}</ThemedText>
+            <ThemedText style={styles.stepNumber}>
+              {currentStep.count}
+            </ThemedText>
           </View>
-          
+
           <ThemedText style={styles.exerciseInstruction}>
             {currentStep.instruction}
           </ThemedText>
-          
+
           <View style={styles.progressContainer}>
             {groundingSteps.map((_, index) => (
               <View
                 key={index}
                 style={[
                   styles.progressDot,
-                  index <= groundingStep && styles.progressDotActive
+                  index <= groundingStep && styles.progressDotActive,
                 ]}
               />
             ))}
@@ -470,15 +557,95 @@ export const PanicButtonModal = ({
             style={styles.buttonGradient}
           >
             <ThemedText style={styles.enhancedButtonText}>
-              {groundingStep < groundingSteps.length - 1 ? 'Next' : 'Complete'}
+              {groundingStep < groundingSteps.length - 1 ? "Next" : "Complete"}
             </ThemedText>
             <MaterialCommunityIcons
-              name={groundingStep < groundingSteps.length - 1 ? "arrow-right" : "check"}
+              name={
+                groundingStep < groundingSteps.length - 1
+                  ? "arrow-right"
+                  : "check"
+              }
               size={18}
               color="#FFFFFF"
             />
           </LinearGradient>
         </TouchableOpacity>
+      </>
+    );
+  };
+
+  const renderBreathingExercise = () => {
+    const totalCycles = 5;
+    const progress = (breathingCycle / totalCycles) * 100;
+
+    return (
+      <>
+        <View style={styles.exerciseHeader}>
+          <TouchableOpacity
+            onPress={() => setCurrentExercise("message")}
+            style={styles.backButton}
+            activeOpacity={0.7}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          >
+            <View style={styles.backButtonContainer}>
+              <MaterialCommunityIcons
+                name="arrow-left"
+                size={24}
+                color="#10B981"
+              />
+            </View>
+          </TouchableOpacity>
+          <ThemedText style={styles.exerciseTitle}>
+            4-4 Breathing Exercise
+          </ThemedText>
+        </View>
+
+        <View style={styles.exerciseContent}>
+          {!breathingComplete ? (
+            <>
+              <View style={styles.breathingIndicator}>
+                <ThemedText style={styles.breathingTimer}>
+                  {breathingTimer}
+                </ThemedText>
+              </View>
+
+              <ThemedText style={styles.breathingPhase}>
+                {breathingPhase === "inhale" ? "Breathe In" : "Breathe Out"}
+              </ThemedText>
+
+              <ThemedText style={styles.breathingInstruction}>
+                Cycle {breathingCycle + 1} of {totalCycles}
+              </ThemedText>
+
+              <View style={styles.progressContainer}>
+                {Array.from({ length: totalCycles }, (_, index) => (
+                  <View
+                    key={index}
+                    style={[
+                      styles.progressDot,
+                      index < breathingCycle && styles.progressDotActive,
+                      index === breathingCycle && styles.progressDotCurrent,
+                    ]}
+                  />
+                ))}
+              </View>
+            </>
+          ) : (
+            <>
+              <View style={styles.completionIndicator}>
+                <MaterialCommunityIcons
+                  name="check-circle"
+                  size={64}
+                  color="#10B981"
+                />
+              </View>
+              <ThemedText style={styles.completionText}>Well Done!</ThemedText>
+              <ThemedText style={styles.completionSubtext}>
+                You've completed the breathing exercise
+              </ThemedText>
+            </>
+          )}
+        </View>
       </>
     );
   };
@@ -492,29 +659,34 @@ export const PanicButtonModal = ({
           style={StyleSheet.absoluteFill}
         />
         <LinearGradient
-          colors={["rgba(59, 130, 246, 0.1)", "transparent", "rgba(16, 185, 129, 0.1)"]}
+          colors={[
+            "rgba(59, 130, 246, 0.1)",
+            "transparent",
+            "rgba(16, 185, 129, 0.1)",
+          ]}
           style={StyleSheet.absoluteFill}
         />
-        
+
         {/* Floating Particles */}
         {renderFloatingParticles()}
-        
+
         {/* Radial Glow Effects */}
         <View style={styles.radialGlow1} />
         <View style={styles.radialGlow2} />
-        
+
         {/* Content */}
-        <Animated.View 
+        <Animated.View
           style={[
             styles.appThemeModalContent,
             {
               opacity: fadeAnim,
-              transform: [{ scale: scaleAnim }]
-            }
+              transform: [{ scale: scaleAnim }],
+            },
           ]}
         >
-          {currentExercise === 'message' && renderMessageView()}
-          {currentExercise === '5-4-3-2-1' && renderGroundingExercise()}
+          {currentExercise === "message" && renderMessageView()}
+          {currentExercise === "5-4-3-2-1" && renderGroundingExercise()}
+          {currentExercise === "breathing" && renderBreathingExercise()}
         </Animated.View>
       </View>
     </Modal>
@@ -628,7 +800,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     letterSpacing: 0.5,
   },
-  
+
   // App Theme Modal Styles
   appThemeModalContainer: {
     flex: 1,
@@ -654,7 +826,7 @@ const styles = StyleSheet.create({
     elevation: 20,
     backdropFilter: "blur(10px)",
   },
-  
+
   // Radial Glow Effects
   radialGlow1: {
     position: "absolute",
@@ -676,7 +848,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(16, 185, 129, 0.08)",
     opacity: 0.4,
   },
-  
+
   // Header Styles
   enhancedHeader: {
     alignItems: "center",
@@ -720,7 +892,7 @@ const styles = StyleSheet.create({
     lineHeight: 24,
     letterSpacing: 0.3,
   },
-  
+
   // Message Styles
   enhancedMessageBox: {
     marginBottom: 28,
@@ -752,7 +924,7 @@ const styles = StyleSheet.create({
     lineHeight: 26,
     letterSpacing: 0.3,
   },
-  
+
   // Button Styles
   enhancedButtonContainer: {
     flexDirection: "row",
@@ -788,7 +960,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     letterSpacing: 0.5,
   },
-  
+
   // Exercise Button Styles
   exerciseButtonContainer: {
     flexDirection: "row",
@@ -824,7 +996,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     letterSpacing: 0.5,
   },
-  
+
   // Exercise Screen Styles
   exerciseHeader: {
     flexDirection: "row",
@@ -861,7 +1033,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
     paddingHorizontal: 50, // Add padding to avoid overlap with back button
   },
-  
+
   // Grounding Exercise Styles
   exerciseContent: {
     marginBottom: 32,
@@ -923,6 +1095,14 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 4,
   },
+  progressDotCurrent: {
+    backgroundColor: "#10B981",
+    shadowColor: "#10B981",
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.8,
+    shadowRadius: 4,
+    elevation: 4,
+  },
   nextButton: {
     width: "100%",
     height: 56,
@@ -934,21 +1114,22 @@ const styles = StyleSheet.create({
     shadowRadius: 12,
     elevation: 8,
   },
-  
+
   // Exercise Cards Styles
   exerciseCardsContainer: {
     width: "100%",
     marginTop: 8,
+    gap: 12,
   },
   exerciseCardsRow: {
-    flexDirection: "row",
+    flexDirection: "column",
     gap: 12,
     width: "100%",
   },
   exerciseCard: {
-    flex: 1,
-    height: 80,
-    borderRadius: 16,
+    width: "100%",
+    height: 60,
+    borderRadius: 30,
     overflow: "hidden",
     shadowColor: "#000000",
     shadowOffset: { width: 0, height: 4 },
@@ -958,22 +1139,26 @@ const styles = StyleSheet.create({
   },
   exerciseCardGradient: {
     flex: 1,
-    padding: 16,
+    paddingHorizontal: 20,
+    paddingVertical: 16,
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.1)",
-    borderRadius: 16,
+    borderRadius: 30,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
   },
   exerciseCardContent: {
+    flexDirection: "row",
+    alignItems: "center",
     flex: 1,
-    justifyContent: "space-between",
-    alignItems: "flex-start",
+    gap: 12,
   },
   exerciseCardHeader: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    width: "100%",
-    marginBottom: 4,
+    flex: 1,
+    gap: 12,
   },
   exerciseCardArrowIcon: {
     opacity: 0.7,
@@ -984,14 +1169,11 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontWeight: "700",
     letterSpacing: 0.4,
-    marginBottom: 2,
+    flex: 1,
+    marginLeft: 10,
   },
   exerciseCardSubtitle: {
-    fontSize: 12,
-    fontFamily: "RethinkSans",
-    color: "#9CA3AF",
-    fontWeight: "500",
-    letterSpacing: 0.2,
+    display: "none",
   },
   exerciseSectionTitle: {
     fontSize: 18,
@@ -1002,58 +1184,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     textAlign: "center",
   },
-  singleExerciseContainer: {
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-    width: "100%",
-  },
-  singleExerciseCard: {
-    flex: 1,
-    height: 80,
-    borderRadius: 16,
-    overflow: "hidden",
-    shadowColor: "#000000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 6,
-  },
-  singleExerciseCardGradient: {
-    flex: 1,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.1)",
-    borderRadius: 16,
-  },
-  singleExerciseCardContent: {
-    flex: 1,
-    justifyContent: "space-between",
-    alignItems: "flex-start",
-  },
-  singleExerciseCardHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    width: "100%",
-    marginBottom: 4,
-  },
-  singleExerciseCardTitle: {
-    fontSize: 16,
-    fontFamily: "Geologica",
-    color: "#FFFFFF",
-    fontWeight: "700",
-    letterSpacing: 0.4,
-    marginBottom: 2,
-  },
-  singleExerciseCardSubtitle: {
-    fontSize: 12,
-    fontFamily: "RethinkSans",
-    color: "#9CA3AF",
-    fontWeight: "500",
-    letterSpacing: 0.2,
-  },
-  
+
   // Hero Section Styles
   heroSection: {
     alignItems: "center",
@@ -1095,7 +1226,7 @@ const styles = StyleSheet.create({
     lineHeight: 24,
     letterSpacing: 0.3,
   },
-  
+
   // Message Card Styles
   modernMessageContainer: {
     marginBottom: 28,
@@ -1136,7 +1267,7 @@ const styles = StyleSheet.create({
   modernQuoteIconBottom: {
     opacity: 0.7,
   },
-  
+
   // Action Buttons Styles
   modernButtonContainer: {
     flexDirection: "row",
@@ -1172,7 +1303,78 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     letterSpacing: 0.5,
   },
-  
+
+  // Breathing Exercise Styles
+  breathingIndicator: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    backgroundColor: "rgba(16, 185, 129, 0.2)",
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 20,
+    borderWidth: 3,
+    borderColor: "#10B981",
+    shadowColor: "#10B981",
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.6,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+  breathingTimer: {
+    fontSize: 42,
+    fontFamily: "Geologica",
+    color: "#10B981",
+    fontWeight: "900",
+    textAlign: "center",
+    lineHeight: 48,
+    includeFontPadding: false,
+    textAlignVertical: "center",
+  },
+  breathingPhase: {
+    fontSize: 24,
+    fontFamily: "Geologica",
+    color: "#FFFFFF",
+    fontWeight: "700",
+    textAlign: "center",
+    lineHeight: 30,
+    letterSpacing: 0.5,
+    marginBottom: 12,
+  },
+  breathingInstruction: {
+    fontSize: 16,
+    fontFamily: "RethinkSans",
+    color: "#9CA3AF",
+    fontWeight: "500",
+    textAlign: "center",
+    lineHeight: 22,
+    letterSpacing: 0.3,
+    marginBottom: 20,
+  },
+  completionIndicator: {
+    marginBottom: 20,
+    alignItems: "center",
+  },
+  completionText: {
+    fontSize: 28,
+    fontFamily: "Geologica",
+    color: "#10B981",
+    fontWeight: "800",
+    textAlign: "center",
+    lineHeight: 34,
+    letterSpacing: 0.5,
+    marginBottom: 8,
+  },
+  completionSubtext: {
+    fontSize: 16,
+    fontFamily: "RethinkSans",
+    color: "#9CA3AF",
+    fontWeight: "500",
+    textAlign: "center",
+    lineHeight: 22,
+    letterSpacing: 0.3,
+  },
+
   // Floating Particles
   floatingParticle: {
     position: "absolute",

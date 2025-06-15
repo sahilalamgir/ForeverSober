@@ -140,10 +140,7 @@ export default function ProfileScreen() {
       {/* Floating particles */}
       <FloatingParticles />
 
-      <SafeAreaView
-        style={styles.safeArea}
-        edges={["left", "right", "bottom"]}
-      >
+      <SafeAreaView style={styles.safeArea} edges={["left", "right", "bottom"]}>
         <ScrollView
           style={styles.scrollView}
           contentContainerStyle={styles.scrollContent}

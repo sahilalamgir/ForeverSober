@@ -35,7 +35,8 @@ const ONBOARDING_QUESTIONS: OnboardingQuestion[] = [
   {
     id: "motivation",
     question: "What's your main motivation for quitting alcohol?",
-    description: "Understanding your primary motivation helps us personalize your journey",
+    description:
+      "Understanding your primary motivation helps us personalize your journey",
     icon: "target",
     selectedOption: "",
     options: [
@@ -43,8 +44,8 @@ const ONBOARDING_QUESTIONS: OnboardingQuestion[] = [
       { value: "family", text: "Family relationships", icon: "account-group" },
       { value: "career", text: "Career goals", icon: "briefcase" },
       { value: "growth", text: "Personal growth", icon: "trending-up" },
-      { value: "financial", text: "Financial reasons", icon: "currency-usd" }
-    ]
+      { value: "financial", text: "Financial reasons", icon: "currency-usd" },
+    ],
   },
   {
     id: "drinking_duration",
@@ -57,22 +58,31 @@ const ONBOARDING_QUESTIONS: OnboardingQuestion[] = [
       { value: "1_3", text: "1-3 years", icon: "calendar-range" },
       { value: "3_5", text: "3-5 years", icon: "calendar-clock" },
       { value: "5_10", text: "5-10 years", icon: "calendar-multiple" },
-      { value: "10_plus", text: "More than 10 years", icon: "calendar-star" }
-    ]
+      { value: "10_plus", text: "More than 10 years", icon: "calendar-star" },
+    ],
   },
   {
     id: "drinking_frequency",
     question: "How often do you currently drink?",
-    description: "Understanding your current pattern helps us provide better support",
+    description:
+      "Understanding your current pattern helps us provide better support",
     icon: "chart-line",
     selectedOption: "",
     options: [
       { value: "daily", text: "Daily", icon: "chart-line" },
-      { value: "several_week", text: "Several times a week", icon: "chart-bar" },
+      {
+        value: "several_week",
+        text: "Several times a week",
+        icon: "chart-bar",
+      },
       { value: "weekly", text: "Weekly", icon: "calendar-week" },
-      { value: "occasionally", text: "Occasionally", icon: "chart-timeline-variant" },
-      { value: "rarely", text: "Rarely", icon: "chart-donut" }
-    ]
+      {
+        value: "occasionally",
+        text: "Occasionally",
+        icon: "chart-timeline-variant",
+      },
+      { value: "rarely", text: "Rarely", icon: "chart-donut" },
+    ],
   },
   {
     id: "triggers",
@@ -85,36 +95,46 @@ const ONBOARDING_QUESTIONS: OnboardingQuestion[] = [
       { value: "social", text: "Social situations", icon: "account-multiple" },
       { value: "boredom", text: "Boredom", icon: "clock-outline" },
       { value: "emotions", text: "Emotions", icon: "emoticon-sad" },
-      { value: "habit", text: "Habit/routine", icon: "repeat" }
-    ]
+      { value: "habit", text: "Habit/routine", icon: "repeat" },
+    ],
   },
   {
     id: "quit_attempts",
     question: "Have you tried to quit before?",
-    description: "Previous attempts provide valuable insights for your current journey",
+    description:
+      "Previous attempts provide valuable insights for your current journey",
     icon: "refresh",
     selectedOption: "",
     options: [
-      { value: "first_time", text: "This is my first time", icon: "numeric-1-circle" },
+      {
+        value: "first_time",
+        text: "This is my first time",
+        icon: "numeric-1-circle",
+      },
       { value: "once", text: "Once before", icon: "numeric-2-circle" },
       { value: "few_times", text: "A few times", icon: "numeric-3-circle" },
       { value: "many_times", text: "Many times", icon: "repeat" },
-      { value: "lost_count", text: "I've lost count", icon: "infinity" }
-    ]
+      { value: "lost_count", text: "I've lost count", icon: "infinity" },
+    ],
   },
   {
     id: "biggest_challenge",
     question: "What's your biggest challenge when trying to quit?",
-    description: "Understanding challenges helps us provide targeted strategies",
+    description:
+      "Understanding challenges helps us provide targeted strategies",
     icon: "shield-alert",
     selectedOption: "",
     options: [
       { value: "withdrawal", text: "Withdrawal symptoms", icon: "medical-bag" },
-      { value: "social_pressure", text: "Social pressure", icon: "account-voice" },
+      {
+        value: "social_pressure",
+        text: "Social pressure",
+        icon: "account-voice",
+      },
       { value: "cravings", text: "Cravings", icon: "brain" },
       { value: "lack_support", text: "Lack of support", icon: "hand-heart" },
-      { value: "breaking_habits", text: "Breaking habits", icon: "link-off" }
-    ]
+      { value: "breaking_habits", text: "Breaking habits", icon: "link-off" },
+    ],
   },
   {
     id: "support_system",
@@ -123,12 +143,24 @@ const ONBOARDING_QUESTIONS: OnboardingQuestion[] = [
     icon: "heart-multiple",
     selectedOption: "",
     options: [
-      { value: "very_supportive", text: "Very supportive", icon: "heart-multiple" },
-      { value: "somewhat_supportive", text: "Somewhat supportive", icon: "heart" },
+      {
+        value: "very_supportive",
+        text: "Very supportive",
+        icon: "heart-multiple",
+      },
+      {
+        value: "somewhat_supportive",
+        text: "Somewhat supportive",
+        icon: "heart",
+      },
       { value: "neutral", text: "Neutral", icon: "heart-outline" },
-      { value: "not_supportive", text: "Not very supportive", icon: "heart-broken" },
-      { value: "no_support", text: "No support", icon: "heart-off" }
-    ]
+      {
+        value: "not_supportive",
+        text: "Not very supportive",
+        icon: "heart-broken",
+      },
+      { value: "no_support", text: "No support", icon: "heart-off" },
+    ],
   },
   {
     id: "difficult_time",
@@ -141,27 +173,37 @@ const ONBOARDING_QUESTIONS: OnboardingQuestion[] = [
       { value: "afternoon", text: "Afternoon", icon: "weather-partly-cloudy" },
       { value: "evening", text: "Evening", icon: "weather-sunset" },
       { value: "night", text: "Night", icon: "weather-night" },
-      { value: "varies", text: "It varies", icon: "clock-time-four" }
-    ]
+      { value: "varies", text: "It varies", icon: "clock-time-four" },
+    ],
   },
   {
     id: "stress_coping",
     question: "How do you typically cope with stress?",
-    description: "Understanding current coping mechanisms helps us suggest better alternatives",
+    description:
+      "Understanding current coping mechanisms helps us suggest better alternatives",
     icon: "meditation",
     selectedOption: "",
     options: [
       { value: "exercise", text: "Exercise", icon: "run" },
       { value: "meditation", text: "Meditation", icon: "meditation" },
       { value: "talking", text: "Talking to others", icon: "message" },
-      { value: "drinking", text: "Drinking (what I want to change)", icon: "glass-cocktail-off" },
-      { value: "no_methods", text: "I don't have healthy coping methods", icon: "help-circle" }
-    ]
+      {
+        value: "drinking",
+        text: "Drinking (what I want to change)",
+        icon: "glass-cocktail-off",
+      },
+      {
+        value: "no_methods",
+        text: "I don't have healthy coping methods",
+        icon: "help-circle",
+      },
+    ],
   },
   {
     id: "living_situation",
     question: "What's your living situation?",
-    description: "Living environment affects recovery strategies and support needs",
+    description:
+      "Living environment affects recovery strategies and support needs",
     icon: "home",
     selectedOption: "",
     options: [
@@ -169,8 +211,8 @@ const ONBOARDING_QUESTIONS: OnboardingQuestion[] = [
       { value: "family", text: "With family", icon: "home-group" },
       { value: "roommates", text: "With roommates", icon: "home-account" },
       { value: "partner", text: "With partner", icon: "home-heart" },
-      { value: "other", text: "Other", icon: "home-variant" }
-    ]
+      { value: "other", text: "Other", icon: "home-variant" },
+    ],
   },
   {
     id: "tracking_preference",
@@ -179,17 +221,22 @@ const ONBOARDING_QUESTIONS: OnboardingQuestion[] = [
     icon: "chart-line",
     selectedOption: "",
     options: [
-      { value: "daily_checkins", text: "Daily check-ins", icon: "calendar-check" },
+      {
+        value: "daily_checkins",
+        text: "Daily check-ins",
+        icon: "calendar-check",
+      },
       { value: "mood_tracking", text: "Mood tracking", icon: "emoticon-happy" },
       { value: "milestones", text: "Progress milestones", icon: "trophy" },
       { value: "health", text: "Health improvements", icon: "heart-pulse" },
-      { value: "all", text: "All of the above", icon: "star" }
-    ]
+      { value: "all", text: "All of the above", icon: "star" },
+    ],
   },
   {
     id: "learning_style",
     question: "How do you learn best?",
-    description: "Learning preferences help us deliver content in your preferred format",
+    description:
+      "Learning preferences help us deliver content in your preferred format",
     icon: "brain",
     selectedOption: "",
     options: [
@@ -197,8 +244,12 @@ const ONBOARDING_QUESTIONS: OnboardingQuestion[] = [
       { value: "videos", text: "Watching videos", icon: "play-circle" },
       { value: "interactive", text: "Interactive exercises", icon: "puzzle" },
       { value: "community", text: "Community discussions", icon: "forum" },
-      { value: "guidance", text: "One-on-one guidance", icon: "account-supervisor" }
-    ]
+      {
+        value: "guidance",
+        text: "One-on-one guidance",
+        icon: "account-supervisor",
+      },
+    ],
   },
   {
     id: "biggest_fear",
@@ -208,11 +259,19 @@ const ONBOARDING_QUESTIONS: OnboardingQuestion[] = [
     selectedOption: "",
     options: [
       { value: "isolation", text: "Social isolation", icon: "account-remove" },
-      { value: "not_coping", text: "Not being able to cope", icon: "emoticon-cry" },
+      {
+        value: "not_coping",
+        text: "Not being able to cope",
+        icon: "emoticon-cry",
+      },
       { value: "relapsing", text: "Relapsing", icon: "refresh" },
-      { value: "missing_fun", text: "Missing out on fun", icon: "party-popper" },
-      { value: "facing_problems", text: "Facing my problems", icon: "mirror" }
-    ]
+      {
+        value: "missing_fun",
+        text: "Missing out on fun",
+        icon: "party-popper",
+      },
+      { value: "facing_problems", text: "Facing my problems", icon: "mirror" },
+    ],
   },
   {
     id: "commitment_level",
@@ -223,16 +282,24 @@ const ONBOARDING_QUESTIONS: OnboardingQuestion[] = [
     options: [
       { value: "100_committed", text: "100% committed", icon: "fire" },
       { value: "very_committed", text: "Very committed", icon: "thumb-up" },
-      { value: "moderately_committed", text: "Moderately committed", icon: "hand-okay" },
-      { value: "somewhat_committed", text: "Somewhat committed", icon: "emoticon-neutral" },
-      { value: "exploring", text: "Just exploring options", icon: "compass" }
-    ]
-  }
+      {
+        value: "moderately_committed",
+        text: "Moderately committed",
+        icon: "hand-okay",
+      },
+      {
+        value: "somewhat_committed",
+        text: "Somewhat committed",
+        icon: "emoticon-neutral",
+      },
+      { value: "exploring", text: "Just exploring options", icon: "compass" },
+    ],
+  },
 ];
 
 export default function InterestsScreen() {
   const router = useRouter();
-  const [onboardingQuestions, setOnboardingQuestions] = 
+  const [onboardingQuestions, setOnboardingQuestions] =
     useState<OnboardingQuestion[]>(ONBOARDING_QUESTIONS);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -264,10 +331,13 @@ export default function InterestsScreen() {
     try {
       setIsSaving(true);
 
-      const onboardingAnswersData = onboardingQuestions.reduce((acc, question) => {
-        acc[question.id] = question.selectedOption;
-        return acc;
-      }, {} as Record<string, string>);
+      const onboardingAnswersData = onboardingQuestions.reduce(
+        (acc, question) => {
+          acc[question.id] = question.selectedOption;
+          return acc;
+        },
+        {} as Record<string, string>
+      );
 
       await AsyncStorage.setItem(
         "onboardingAnswers",
@@ -293,15 +363,17 @@ export default function InterestsScreen() {
     await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 
     setOnboardingQuestions((prev) =>
-      prev.map((question) => 
-        question.id === questionId 
-          ? { ...question, selectedOption: value } 
+      prev.map((question) =>
+        question.id === questionId
+          ? { ...question, selectedOption: value }
           : question
       )
     );
   };
 
-  const answeredCount = onboardingQuestions.filter((q) => q.selectedOption !== "").length;
+  const answeredCount = onboardingQuestions.filter(
+    (q) => q.selectedOption !== ""
+  ).length;
 
   return (
     <ThemedView style={styles.container}>
@@ -341,7 +413,9 @@ export default function InterestsScreen() {
           </TouchableOpacity>
 
           <View style={styles.headerContent}>
-            <ThemedText style={styles.headerTitle}>Recovery Questions</ThemedText>
+            <ThemedText style={styles.headerTitle}>
+              Recovery Questions
+            </ThemedText>
             <ThemedText style={styles.headerSubtitle}>
               {answeredCount} of {onboardingQuestions.length} answered
             </ThemedText>
@@ -398,14 +472,20 @@ export default function InterestsScreen() {
                           question.selectedOption === option.value &&
                             styles.questionOptionSelected,
                         ]}
-                        onPress={() => updateOnboardingAnswer(question.id, option.value)}
+                        onPress={() =>
+                          updateOnboardingAnswer(question.id, option.value)
+                        }
                         activeOpacity={0.8}
                       >
                         <View style={styles.questionOptionContent}>
                           <MaterialCommunityIcons
                             name={option.icon as any}
                             size={16}
-                            color={question.selectedOption === option.value ? "#FFFFFF" : "#10B981"}
+                            color={
+                              question.selectedOption === option.value
+                                ? "#FFFFFF"
+                                : "#10B981"
+                            }
                           />
                           <ThemedText
                             style={[

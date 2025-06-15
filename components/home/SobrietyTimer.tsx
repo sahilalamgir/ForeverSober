@@ -134,7 +134,7 @@ export const SobrietyTimer: React.FC = () => {
 
   const handleMotivationPress = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    
+
     // Button press animation
     Animated.sequence([
       Animated.timing(motivationButtonScale, {
@@ -172,12 +172,10 @@ export const SobrietyTimer: React.FC = () => {
         <View style={styles.loadingContainer}>
           <MaterialCommunityIcons
             name="heart-pulse"
-            size={24}
+            size={28}
             color="#3B82F6"
           />
-          <ThemedText style={styles.loadingText}>
-            Loading...
-          </ThemedText>
+          <ThemedText style={styles.loadingText}>Loading...</ThemedText>
         </View>
       </View>
     );
@@ -200,9 +198,7 @@ export const SobrietyTimer: React.FC = () => {
         >
           {/* Clean Header */}
           <View style={styles.header}>
-            <ThemedText style={styles.title}>
-              I've been sober for
-            </ThemedText>
+            <ThemedText style={styles.title}>I've been sober for</ThemedText>
           </View>
 
           {/* Elegant Time Display */}
@@ -212,27 +208,27 @@ export const SobrietyTimer: React.FC = () => {
                 <ThemedText style={styles.timeNumber}>{days}</ThemedText>
                 <ThemedText style={styles.timeLabel}>days</ThemedText>
               </View>
-              
+
               <ThemedText style={styles.separator}>:</ThemedText>
-              
+
               <View style={styles.timeUnit}>
                 <ThemedText style={styles.timeNumber}>
                   {hours.toString().padStart(2, "0")}
                 </ThemedText>
                 <ThemedText style={styles.timeLabel}>hrs</ThemedText>
               </View>
-              
+
               <ThemedText style={styles.separator}>:</ThemedText>
-              
+
               <View style={styles.timeUnit}>
                 <ThemedText style={styles.timeNumber}>
                   {minutes.toString().padStart(2, "0")}
                 </ThemedText>
                 <ThemedText style={styles.timeLabel}>min</ThemedText>
               </View>
-              
+
               <ThemedText style={styles.separator}>:</ThemedText>
-              
+
               <View style={styles.timeUnit}>
                 <ThemedText style={styles.timeNumber}>
                   {seconds.toString().padStart(2, "0")}
@@ -253,17 +249,17 @@ export const SobrietyTimer: React.FC = () => {
               >
                 <MaterialCommunityIcons
                   name="refresh"
-                  size={14}
+                  size={16}
                   color="#EF4444"
                 />
-                <ThemedText style={styles.resetButtonText}>
-                  I Drank
-                </ThemedText>
+                <ThemedText style={styles.resetButtonText}>I Drank</ThemedText>
               </TouchableOpacity>
             </Animated.View>
 
             {/* Motivation Button */}
-            <Animated.View style={{ transform: [{ scale: motivationButtonScale }] }}>
+            <Animated.View
+              style={{ transform: [{ scale: motivationButtonScale }] }}
+            >
               <TouchableOpacity
                 style={styles.motivationButton}
                 onPress={handleMotivationPress}
@@ -271,7 +267,7 @@ export const SobrietyTimer: React.FC = () => {
               >
                 <MaterialCommunityIcons
                   name="heart"
-                  size={14}
+                  size={16}
                   color="#3B82F6"
                 />
                 <ThemedText style={styles.motivationButtonText}>
@@ -304,7 +300,7 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   timerGradient: {
-    padding: 18,
+    padding: 24,
     borderWidth: 1,
     borderColor: "rgba(59, 130, 246, 0.15)",
     borderRadius: 16,
@@ -313,71 +309,71 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 14,
+    marginBottom: 20,
     gap: 8,
   },
   title: {
-    fontSize: 16,
+    fontSize: 18,
     fontFamily: "RethinkSans",
     color: "#FFFFFF",
     fontWeight: "700",
     opacity: 0.9,
   },
   timeContainer: {
-    marginBottom: 14,
+    marginBottom: 20,
   },
   timeRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 12,
+    gap: 16,
   },
   timeUnit: {
     alignItems: "center",
-    minWidth: 32,
+    minWidth: 40,
   },
   timeNumber: {
-    fontSize: 28,
+    fontSize: 36,
     fontFamily: "Geologica",
     color: "#3B82F6",
     fontWeight: "600",
-    lineHeight: 32,
+    lineHeight: 40,
     textAlign: "center",
   },
   timeLabel: {
-    fontSize: 10,
+    fontSize: 12,
     fontFamily: "RethinkSans",
     color: "#9CA3AF",
     fontWeight: "500",
-    marginTop: 2,
+    marginTop: 4,
     textAlign: "center",
   },
   separator: {
-    fontSize: 24,
+    fontSize: 30,
     fontFamily: "Geologica",
     color: "rgba(59, 130, 246, 0.5)",
     fontWeight: "300",
-    marginBottom: 12,
+    marginBottom: 16,
   },
   buttonsContainer: {
     flexDirection: "row",
     justifyContent: "center",
-    gap: 12,
+    gap: 16,
   },
   resetButton: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: 8,
-    paddingHorizontal: 16,
+    paddingVertical: 12,
+    paddingHorizontal: 20,
     backgroundColor: "rgba(239, 68, 68, 0.1)",
-    borderRadius: 20,
+    borderRadius: 25,
     borderWidth: 1,
     borderColor: "rgba(239, 68, 68, 0.2)",
-    gap: 6,
+    gap: 8,
   },
   resetButtonText: {
-    fontSize: 12,
+    fontSize: 14,
     fontFamily: "RethinkSans",
     color: "#EF4444",
     fontWeight: "500",
@@ -386,16 +382,16 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: 8,
-    paddingHorizontal: 16,
+    paddingVertical: 12,
+    paddingHorizontal: 20,
     backgroundColor: "rgba(59, 130, 246, 0.1)",
-    borderRadius: 20,
+    borderRadius: 25,
     borderWidth: 1,
     borderColor: "rgba(59, 130, 246, 0.2)",
-    gap: 6,
+    gap: 8,
   },
   motivationButtonText: {
-    fontSize: 12,
+    fontSize: 14,
     fontFamily: "RethinkSans",
     color: "#3B82F6",
     fontWeight: "500",
@@ -404,11 +400,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: 24,
+    paddingVertical: 32,
     gap: 12,
   },
   loadingText: {
-    fontSize: 14,
+    fontSize: 16,
     fontFamily: "RethinkSans",
     color: "#9CA3AF",
     fontWeight: "400",

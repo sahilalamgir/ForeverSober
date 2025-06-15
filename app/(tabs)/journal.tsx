@@ -14,6 +14,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { ThemedView } from "@/components/ThemedView";
 import { useAuth } from "@/contexts/AuthContext";
+import { FloatingParticles } from "@/components/home/FloatingParticles";
 
 // Import modular components
 import JournalHeader from "@/components/journal/JournalHeader";
@@ -52,132 +53,14 @@ interface Stats {
   streak: number;
 }
 
-const FloatingParticle = ({ delay = 0 }: { delay?: number }) => {
-  const animValue = useRef(new Animated.Value(0)).current;
-  const translateX = useRef(new Animated.Value(0)).current;
-  const scale = useRef(new Animated.Value(0)).current;
-  const rotation = useRef(new Animated.Value(0)).current;
-
-  const particleColors = [
-    ["rgba(59, 130, 246, 0.4)", "rgba(59, 130, 246, 0.1)"],
-    ["rgba(16, 185, 129, 0.4)", "rgba(16, 185, 129, 0.1)"],
-    ["rgba(245, 158, 11, 0.4)", "rgba(245, 158, 11, 0.1)"],
-    ["rgba(139, 92, 246, 0.4)", "rgba(139, 92, 246, 0.1)"],
-    ["rgba(236, 72, 153, 0.4)", "rgba(236, 72, 153, 0.1)"],
-  ];
-
-  const randomColor =
-    particleColors[Math.floor(Math.random() * particleColors.length)];
-  const particleSize = 3 + Math.random() * 4;
-
-  useEffect(() => {
-    const startAnimation = () => {
-      Animated.loop(
-        Animated.sequence([
-          Animated.parallel([
-            Animated.timing(animValue, {
-              toValue: 1,
-              duration: 20000 + Math.random() * 15000,
-              useNativeDriver: true,
-            }),
-            Animated.timing(translateX, {
-              toValue: (Math.random() - 0.5) * 120,
-              duration: 20000 + Math.random() * 15000,
-              useNativeDriver: true,
-            }),
-            Animated.timing(rotation, {
-              toValue: 360,
-              duration: 15000 + Math.random() * 10000,
-              useNativeDriver: true,
-            }),
-            Animated.sequence([
-              Animated.timing(scale, {
-                toValue: 1,
-                duration: 5000,
-                useNativeDriver: true,
-              }),
-              Animated.timing(scale, {
-                toValue: 0,
-                duration: 5000,
-                useNativeDriver: true,
-              }),
-            ]),
-          ]),
-          Animated.timing(animValue, {
-            toValue: 0,
-            duration: 0,
-            useNativeDriver: true,
-          }),
-        ])
-      ).start();
-    };
-
-    const timer = setTimeout(startAnimation, delay);
-    return () => clearTimeout(timer);
-  }, [delay]);
-
-  const translateY = animValue.interpolate({
-    inputRange: [0, 1],
-    outputRange: [height + 50, -50],
-  });
-
-  const opacity = animValue.interpolate({
-    inputRange: [0, 0.1, 0.8, 1],
-    outputRange: [0, 0.6, 0.6, 0],
-  });
-
-  const rotateZ = rotation.interpolate({
-    inputRange: [0, 360],
-    outputRange: ["0deg", "360deg"],
-  });
-
-  return (
-    <Animated.View
-      style={[
-        styles.particle,
-        {
-          width: particleSize,
-          height: particleSize,
-          borderRadius: particleSize / 2,
-          transform: [
-            { translateY },
-            { translateX },
-            { scale },
-            { rotate: rotateZ },
-          ],
-          opacity,
-          left: Math.random() * width,
-        },
-      ]}
-    >
-      <LinearGradient
-        colors={randomColor as [string, string]}
-        style={[
-          styles.particleGradient,
-          {
-            width: particleSize,
-            height: particleSize,
-            borderRadius: particleSize / 2,
-          },
-        ]}
-      />
-    </Animated.View>
-  );
-};
-
 export default function JournalScreen() {
-  const [mood, setMood] = useState(3);
-  const [cravingLevel, setCravingLevel] = useState(0);
-  const [dayRating, setDayRating] = useState(3);
-  const [mainEntry, setMainEntry] = useState("");
-  const [gratitude, setGratitude] = useState(["", "", ""]);
-  const [triggers, setTriggers] = useState<string[]>([]);
-  const [copingStrategies, setCopingStrategies] = useState<string[]>([]);
-  const [supportUsed, setSupportUsed] = useState("");
-  const [achievements, setAchievements] = useState<string[]>([]);
-  const [energy, setEnergy] = useState(3);
-  const [sleep, setSleep] = useState(3);
-  const [thoughts, setThoughts] = useState("");
+  const { user } = useAuth();
+  const [mood, setMood] = useState<number>(3);
+  const [cravingLevel, setCravingLevel] = useState<number>(0);
+  const [journalText, setJournalText] = useState<string>("");
+  const [gratitudeItems, setGratitudeItems] = useState<string[]>(["", "", ""]);
+  const [progressNotes, setProgressNotes] = useState<string>("");
+  const [isSaving, setIsSaving] = useState<boolean>(false);
   const [showEmergency, setShowEmergency] = useState(false);
   const [pastEntries, setPastEntries] = useState<JournalEntry[]>([]);
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -190,28 +73,20 @@ export default function JournalScreen() {
     streak: 0,
   });
 
-  const { user } = useAuth();
   const fadeAnim = useRef(new Animated.Value(0)).current;
-  const slideAnim = useRef(new Animated.Value(50)).current;
+
+  useEffect(() => {
+    Animated.timing(fadeAnim, {
+      toValue: 1,
+      duration: 1000,
+      useNativeDriver: true,
+    }).start();
+  }, []);
 
   useEffect(() => {
     loadTodayEntry();
     loadPastEntries();
     calculateStats();
-
-    // Entrance animation
-    Animated.parallel([
-      Animated.timing(fadeAnim, {
-        toValue: 1,
-        duration: 800,
-        useNativeDriver: true,
-      }),
-      Animated.timing(slideAnim, {
-        toValue: 0,
-        duration: 800,
-        useNativeDriver: true,
-      }),
-    ]).start();
   }, []);
 
   useEffect(() => {
@@ -228,30 +103,16 @@ export default function JournalScreen() {
         const parsedEntry = JSON.parse(entry);
         setMood(parsedEntry.mood);
         setCravingLevel(parsedEntry.cravingLevel);
-        setDayRating(parsedEntry.dayRating);
-        setMainEntry(parsedEntry.mainEntry);
-        setGratitude(parsedEntry.gratitude);
-        setTriggers(parsedEntry.triggers);
-        setCopingStrategies(parsedEntry.copingStrategies);
-        setSupportUsed(parsedEntry.supportUsed);
-        setAchievements(parsedEntry.achievements);
-        setEnergy(parsedEntry.energy);
-        setSleep(parsedEntry.sleep);
-        setThoughts(parsedEntry.thoughts);
+        setJournalText(parsedEntry.mainEntry);
+        setGratitudeItems(parsedEntry.gratitude);
+        setProgressNotes(parsedEntry.thoughts);
       } else {
         // Reset to defaults for new entry
         setMood(3);
         setCravingLevel(0);
-        setDayRating(3);
-        setMainEntry("");
-        setGratitude(["", "", ""]);
-        setTriggers([]);
-        setCopingStrategies([]);
-        setSupportUsed("");
-        setAchievements([]);
-        setEnergy(3);
-        setSleep(3);
-        setThoughts("");
+        setJournalText("");
+        setGratitudeItems(["", "", ""]);
+        setProgressNotes("");
       }
     } catch (error) {
       console.error("Error loading entry for date:", error);
@@ -329,16 +190,9 @@ export default function JournalScreen() {
         const entry = JSON.parse(todayEntry);
         setMood(entry.mood);
         setCravingLevel(entry.cravingLevel);
-        setDayRating(entry.dayRating);
-        setMainEntry(entry.mainEntry);
-        setGratitude(entry.gratitude);
-        setTriggers(entry.triggers);
-        setCopingStrategies(entry.copingStrategies);
-        setSupportUsed(entry.supportUsed);
-        setAchievements(entry.achievements);
-        setEnergy(entry.energy);
-        setSleep(entry.sleep);
-        setThoughts(entry.thoughts);
+        setJournalText(entry.mainEntry);
+        setGratitudeItems(entry.gratitude);
+        setProgressNotes(entry.thoughts);
       }
     } catch (error) {
       console.error("Error loading today's entry:", error);
@@ -370,16 +224,16 @@ export default function JournalScreen() {
         date: currentDate.toDateString(),
         mood,
         cravingLevel,
-        dayRating,
-        mainEntry,
-        gratitude,
-        triggers,
-        copingStrategies,
-        supportUsed,
-        achievements,
-        energy,
-        sleep,
-        thoughts,
+        dayRating: 3,
+        mainEntry: journalText,
+        gratitude: gratitudeItems,
+        triggers: [],
+        copingStrategies: [],
+        supportUsed: progressNotes,
+        achievements: [],
+        energy: 3,
+        sleep: 3,
+        thoughts: progressNotes,
       };
 
       // Save entry for current date
@@ -419,9 +273,9 @@ export default function JournalScreen() {
   };
 
   const handleGratitudeChange = (index: number, text: string) => {
-    const newGratitude = [...gratitude];
+    const newGratitude = [...gratitudeItems];
     newGratitude[index] = text;
-    setGratitude(newGratitude);
+    setGratitudeItems(newGratitude);
   };
 
   const isToday = currentDate.toDateString() === new Date().toDateString();
@@ -453,7 +307,7 @@ export default function JournalScreen() {
               viewMode={viewMode}
               pastEntries={pastEntries}
               fadeAnim={fadeAnim}
-              slideAnim={slideAnim}
+              slideAnim={fadeAnim}
               onNavigateDay={navigateDay}
               onEmergencyPress={() => setShowEmergency(true)}
               onViewModeChange={() => setViewMode("today")}
@@ -488,6 +342,9 @@ export default function JournalScreen() {
         style={StyleSheet.absoluteFill}
       />
 
+      {/* Enhanced Floating Particles */}
+      <FloatingParticles />
+
       <SafeAreaView
         style={styles.safeArea}
         edges={["top", "left", "right", "bottom"]}
@@ -499,7 +356,7 @@ export default function JournalScreen() {
           viewMode={viewMode}
           pastEntries={pastEntries}
           fadeAnim={fadeAnim}
-          slideAnim={slideAnim}
+          slideAnim={fadeAnim}
           onNavigateDay={navigateDay}
           onEmergencyPress={() => setShowEmergency(true)}
           onViewModeChange={() =>
@@ -514,9 +371,9 @@ export default function JournalScreen() {
               opacity: fadeAnim,
               transform: [
                 {
-                  translateY: slideAnim.interpolate({
-                    inputRange: [0, 50],
-                    outputRange: [0, 50],
+                  translateY: fadeAnim.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [50, 0],
                   }),
                 },
               ],
@@ -533,7 +390,7 @@ export default function JournalScreen() {
                 mood={mood}
                 isToday={isToday}
                 fadeAnim={fadeAnim}
-                slideAnim={slideAnim}
+                slideAnim={fadeAnim}
                 onMoodSelect={setMood}
               />
             )}
@@ -543,26 +400,26 @@ export default function JournalScreen() {
                 cravingLevel={cravingLevel}
                 isToday={isToday}
                 fadeAnim={fadeAnim}
-                slideAnim={slideAnim}
+                slideAnim={fadeAnim}
                 onCravingSelect={setCravingLevel}
               />
             )}
 
             <JournalEntry
-              mainEntry={mainEntry}
+              mainEntry={journalText}
               isToday={isToday}
               hasEntryForDate={hasEntryForDate}
               fadeAnim={fadeAnim}
-              slideAnim={slideAnim}
-              onTextChange={setMainEntry}
+              slideAnim={fadeAnim}
+              onTextChange={(value) => setJournalText(value)}
             />
 
             <GratitudeSection
-              gratitude={gratitude}
+              gratitude={gratitudeItems}
               isToday={isToday}
               hasEntryForDate={hasEntryForDate}
               fadeAnim={fadeAnim}
-              slideAnim={slideAnim}
+              slideAnim={fadeAnim}
               onGratitudeChange={handleGratitudeChange}
             />
 
@@ -570,14 +427,14 @@ export default function JournalScreen() {
               stats={stats}
               isToday={isToday}
               fadeAnim={fadeAnim}
-              slideAnim={slideAnim}
+              slideAnim={fadeAnim}
             />
 
             {isToday && (
               <SaveButton
                 isToday={isToday}
                 fadeAnim={fadeAnim}
-                slideAnim={slideAnim}
+                slideAnim={fadeAnim}
                 onSave={saveEntry}
               />
             )}
@@ -615,15 +472,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingBottom: 100,
     paddingTop: 20,
-  },
-  particle: {
-    position: "absolute",
-    width: 4,
-    height: 4,
-    borderRadius: 2,
-  },
-  particleGradient: {
-    flex: 1,
-    borderRadius: 2,
   },
 });

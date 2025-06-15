@@ -316,8 +316,8 @@ export default function TasksScreen() {
       useNativeDriver: true,
     }).start();
 
-    // Hide tab bar when this screen loads
-    setTabBarVisible(false);
+    // Keep tab bar visible always
+    setTabBarVisible(true);
 
     // Cleanup function to restore tab bar when component unmounts
     return () => {
@@ -325,11 +325,9 @@ export default function TasksScreen() {
     };
   }, [setTabBarVisible]);
 
-  // Control tab bar visibility based on task generation status
+  // Keep tab bar visible always - remove conditional hiding
   useEffect(() => {
-    if (!isLoading) {
-      setTabBarVisible(hasGeneratedToday);
-    }
+    setTabBarVisible(true);
   }, [hasGeneratedToday, isLoading, setTabBarVisible]);
 
   const loadHistoricalTasks = async () => {
@@ -384,7 +382,7 @@ export default function TasksScreen() {
 
   const generateTasks = async () => {
     if (isGenerating) return; // Prevent multiple simultaneous generations
-    
+
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
 
     // Animate button press
@@ -425,10 +423,9 @@ export default function TasksScreen() {
         duration: 800,
         useNativeDriver: true,
       }).start();
-
     } catch (error) {
       console.error("Error generating AI tasks:", error);
-      
+
       // Show error alert and fall back to manual generation if needed
       Alert.alert(
         "Task Generation Failed",
@@ -538,7 +535,6 @@ export default function TasksScreen() {
 
       setTodayTasks(fallbackTasks);
       setHasGeneratedToday(true);
-
     } catch (error) {
       console.error("Error generating fallback tasks:", error);
       Alert.alert("Error", "Unable to generate tasks. Please try again later.");
@@ -597,18 +593,15 @@ export default function TasksScreen() {
       <>
         <ThemedView style={styles.container}>
           <StatusBar style="light" />
-          
+
           {/* Premium Layered Background - matching home screen */}
-          <View style={[StyleSheet.absoluteFill, { backgroundColor: "#000000" }]} />
-          
+          <View
+            style={[StyleSheet.absoluteFill, { backgroundColor: "#000000" }]}
+          />
+
           {/* Base Gradient Layer */}
           <LinearGradient
-            colors={[
-              "#0A0F1C",
-              "#0F172A", 
-              "#1E293B",
-              "#000000",
-            ]}
+            colors={["#0A0F1C", "#0F172A", "#1E293B", "#000000"]}
             locations={[0, 0.3, 0.7, 1]}
             style={StyleSheet.absoluteFill}
           />
@@ -661,7 +654,7 @@ export default function TasksScreen() {
             historicalTasks={historicalTasks}
           />
         </ThemedView>
-        
+
         {/* Full-screen welcome overlay */}
         <WelcomeScreen
           onGenerateTasks={generateTasks}
@@ -675,18 +668,13 @@ export default function TasksScreen() {
   return (
     <ThemedView style={styles.container}>
       <StatusBar style="light" />
-      
+
       {/* Premium Layered Background - matching home screen */}
       <View style={[StyleSheet.absoluteFill, { backgroundColor: "#000000" }]} />
-      
+
       {/* Base Gradient Layer */}
       <LinearGradient
-        colors={[
-          "#0A0F1C",
-          "#0F172A", 
-          "#1E293B",
-          "#000000",
-        ]}
+        colors={["#0A0F1C", "#0F172A", "#1E293B", "#000000"]}
         locations={[0, 0.3, 0.7, 1]}
         style={StyleSheet.absoluteFill}
       />
@@ -747,9 +735,7 @@ export default function TasksScreen() {
             fadeAnim={fadeAnim}
           />
 
-          <CountdownTimer
-            fadeAnim={fadeAnim}
-          />
+          <CountdownTimer fadeAnim={fadeAnim} />
         </ScrollView>
       </SafeAreaView>
 

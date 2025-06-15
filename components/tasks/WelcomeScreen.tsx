@@ -11,6 +11,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useAuth } from "@/contexts/AuthContext";
 import * as Haptics from "expo-haptics";
+import { FloatingParticles } from "@/components/home/FloatingParticles";
 
 const { width, height } = Dimensions.get("window");
 
@@ -28,17 +29,13 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
   const { user } = useAuth();
   const [displayedText, setDisplayedText] = useState("");
   const [showButton, setShowButton] = useState(false);
-  
+
   // Animation values
   const heartPulse = useRef(new Animated.Value(1)).current;
   const heartGlow = useRef(new Animated.Value(0)).current;
   const greetingFade = useRef(new Animated.Value(0)).current;
   const buttonSlideUp = useRef(new Animated.Value(100)).current;
   const buttonOpacity = useRef(new Animated.Value(0)).current;
-  const backgroundPulse = useRef(new Animated.Value(0)).current;
-  const sparkle1 = useRef(new Animated.Value(0)).current;
-  const sparkle2 = useRef(new Animated.Value(0)).current;
-  const sparkle3 = useRef(new Animated.Value(0)).current;
 
   const getGreeting = () => {
     const hour = new Date().getHours();
@@ -48,23 +45,23 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
   };
 
   const getMotivationalMessage = () => {
-    const userName = user?.name?.split(' ')[0] || "friend";
+    const userName = user?.name?.split(" ")[0] || "friend";
     return `Hey, ${userName}, we are so proud of you. We are committed to helping you stay sober. Let's continue with getting today's tasks.`;
   };
 
   useEffect(() => {
     // Start all animations
     startAnimations();
-    
+
     // Typewriter effect for the motivational message
     const message = getMotivationalMessage();
     let index = 0;
-    
+
     const typeWriter = () => {
       if (index < message.length) {
         setDisplayedText(message.slice(0, index + 1));
         index++;
-        
+
         // Enhanced haptic feedback for each character
         if (index % 2 === 0) {
           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -72,12 +69,12 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
         if (index % 10 === 0) {
           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
         }
-        
-        setTimeout(typeWriter, 45 + Math.random() * 25); // Variable speed
+
+        setTimeout(typeWriter, 25 + Math.random() * 15); // Faster typing - reduced from 45 + 25
       } else {
         // Final completion vibration
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        
+
         // Show button after text is complete
         setTimeout(() => {
           setShowButton(true);
@@ -89,13 +86,13 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
     // Start greeting animation first
     setTimeout(() => {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-      
+
       Animated.timing(greetingFade, {
         toValue: 1,
         duration: 1000,
         useNativeDriver: true,
       }).start();
-      
+
       // Start typewriter after greeting appears
       setTimeout(typeWriter, 500);
     }, 1000);
@@ -136,73 +133,7 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
       ])
     );
 
-    // Subtle background animations
-    const backgroundAnimation = Animated.loop(
-      Animated.sequence([
-        Animated.timing(backgroundPulse, {
-          toValue: 1,
-          duration: 4000,
-          useNativeDriver: true,
-        }),
-        Animated.timing(backgroundPulse, {
-          toValue: 0,
-          duration: 4000,
-          useNativeDriver: true,
-        }),
-      ])
-    );
-
-    // Subtle sparkle animations
-    const sparkleAnimation1 = Animated.loop(
-      Animated.sequence([
-        Animated.timing(sparkle1, {
-          toValue: 1,
-          duration: 3000,
-          useNativeDriver: true,
-        }),
-        Animated.timing(sparkle1, {
-          toValue: 0,
-          duration: 3000,
-          useNativeDriver: true,
-        }),
-      ])
-    );
-
-    const sparkleAnimation2 = Animated.loop(
-      Animated.sequence([
-        Animated.timing(sparkle2, {
-          toValue: 1,
-          duration: 4000,
-          useNativeDriver: true,
-        }),
-        Animated.timing(sparkle2, {
-          toValue: 0,
-          duration: 4000,
-          useNativeDriver: true,
-        }),
-      ])
-    );
-
-    const sparkleAnimation3 = Animated.loop(
-      Animated.sequence([
-        Animated.timing(sparkle3, {
-          toValue: 1,
-          duration: 3500,
-          useNativeDriver: true,
-        }),
-        Animated.timing(sparkle3, {
-          toValue: 0,
-          duration: 3500,
-          useNativeDriver: true,
-        }),
-      ])
-    );
-
     heartAnimation.start();
-    backgroundAnimation.start();
-    sparkleAnimation1.start();
-    sparkleAnimation2.start();
-    sparkleAnimation3.start();
   };
 
   const showButtonAnimation = () => {
@@ -227,91 +158,46 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
 
   return (
     <View style={styles.fullScreenContainer}>
-      {/* More Blue Animated Background */}
+      {/* Match Home Page Background Colors */}
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: "#000000" }]} />
+
+      {/* Base Gradient Layer - matching home */}
+      <LinearGradient
+        colors={["#0A0F1C", "#0F172A", "#1E293B", "#000000"]}
+        locations={[0, 0.3, 0.7, 1]}
+        style={StyleSheet.absoluteFill}
+      />
+
+      {/* Blue Accent Gradient - matching home */}
       <LinearGradient
         colors={[
-          "#0F172A",
-          "#1E3A8A", 
-          "#2563EB",
-          "#0F172A"
+          "rgba(59, 130, 246, 0.15)",
+          "rgba(59, 130, 246, 0.05)",
+          "rgba(79, 70, 229, 0.08)",
+          "rgba(59, 130, 246, 0.03)",
+          "transparent",
         ]}
-        locations={[0, 0.3, 0.7, 1]}
-        style={styles.backgroundGradient}
+        locations={[0, 0.2, 0.5, 0.8, 1]}
+        style={StyleSheet.absoluteFill}
       />
 
-      {/* Subtle Background Pulse */}
-      <Animated.View
+      {/* Radial Light Effect - matching home */}
+      <LinearGradient
+        colors={[
+          "rgba(59, 130, 246, 0.08)",
+          "rgba(59, 130, 246, 0.04)",
+          "transparent",
+        ]}
         style={[
-          styles.backgroundPulse,
+          StyleSheet.absoluteFill,
           {
-            opacity: backgroundPulse.interpolate({
-              inputRange: [0, 1],
-              outputRange: [0.02, 0.08],
-            }),
+            transform: [{ scale: 1.5 }],
           },
         ]}
       />
 
-      {/* Subtle Sparkle Effects */}
-      <Animated.View
-        style={[
-          styles.sparkle1,
-          {
-            opacity: sparkle1.interpolate({
-              inputRange: [0, 0.5, 1],
-              outputRange: [0, 0.6, 0],
-            }),
-            transform: [
-              {
-                scale: sparkle1.interpolate({
-                  inputRange: [0, 0.5, 1],
-                  outputRange: [0.8, 1, 0.8],
-                }),
-              },
-            ],
-          },
-        ]}
-      />
-
-      <Animated.View
-        style={[
-          styles.sparkle2,
-          {
-            opacity: sparkle2.interpolate({
-              inputRange: [0, 0.5, 1],
-              outputRange: [0, 0.4, 0],
-            }),
-            transform: [
-              {
-                scale: sparkle2.interpolate({
-                  inputRange: [0, 0.5, 1],
-                  outputRange: [0.5, 1, 0.5],
-                }),
-              },
-            ],
-          },
-        ]}
-      />
-
-      <Animated.View
-        style={[
-          styles.sparkle3,
-          {
-            opacity: sparkle3.interpolate({
-              inputRange: [0, 0.5, 1],
-              outputRange: [0, 0.5, 0],
-            }),
-            transform: [
-              {
-                scale: sparkle3.interpolate({
-                  inputRange: [0, 0.5, 1],
-                  outputRange: [0.6, 1, 0.6],
-                }),
-              },
-            ],
-          },
-        ]}
-      />
+      {/* Add Floating Particles like home page */}
+      <FloatingParticles />
 
       {/* Main Content */}
       <View style={styles.contentContainer}>
@@ -327,11 +213,7 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
                 },
               ]}
             >
-              <MaterialCommunityIcons
-                name="heart"
-                size={85}
-                color="#3B82F6"
-              />
+              <MaterialCommunityIcons name="heart" size={85} color="#3B82F6" />
             </Animated.View>
           </View>
 
@@ -359,22 +241,20 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
         {/* Center Message Section */}
         <View style={styles.centerSection}>
           <View style={styles.messageContainer}>
-            <Text style={styles.motivationalMessage}>
-              {displayedText}
-            </Text>
+            <Text style={styles.motivationalMessage}>{displayedText}</Text>
           </View>
-        </View>
 
-        {/* Date - Fixed Position Below Message */}
-        <View style={styles.dateSection}>
-          <View style={styles.dateContainer}>
-            <Text style={styles.dateText}>
-              {new Date().toLocaleDateString("en-US", {
-                weekday: "long",
-                month: "long",
-                day: "numeric",
-              })}
-            </Text>
+          {/* Date - Centered between message and button */}
+          <View style={styles.dateSection}>
+            <View style={styles.dateContainer}>
+              <Text style={styles.dateText}>
+                {new Date().toLocaleDateString("en-US", {
+                  weekday: "long",
+                  month: "long",
+                  day: "numeric",
+                })}
+              </Text>
+            </View>
           </View>
         </View>
       </View>
@@ -419,7 +299,7 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
 
 const styles = StyleSheet.create({
   fullScreenContainer: {
-    position: 'absolute',
+    position: "absolute",
     top: 0,
     left: 0,
     right: 0,
@@ -430,15 +310,15 @@ const styles = StyleSheet.create({
   },
   contentContainer: {
     flex: 1,
-    justifyContent: 'flex-start',
-    alignItems: 'center',
+    justifyContent: "flex-start",
+    alignItems: "center",
     paddingHorizontal: 30,
     paddingTop: 100,
     paddingBottom: 120,
     zIndex: 10,
   },
   topSection: {
-    alignItems: 'center',
+    alignItems: "center",
     marginBottom: 70,
     paddingTop: 30,
   },
@@ -449,9 +329,9 @@ const styles = StyleSheet.create({
     width: 110,
     height: 110,
     borderRadius: 55,
-    backgroundColor: 'transparent',
-    justifyContent: 'center',
-    alignItems: 'center',
+    backgroundColor: "transparent",
+    justifyContent: "center",
+    alignItems: "center",
   },
   greetingContainer: {
     marginBottom: 0,
@@ -470,16 +350,16 @@ const styles = StyleSheet.create({
   },
   centerSection: {
     flex: 1,
-    justifyContent: 'flex-start',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     paddingHorizontal: 5,
-    marginTop: -20,
+    marginTop: -160,
   },
   messageContainer: {
-    justifyContent: 'center',
-    marginBottom: 5,
+    justifyContent: "center",
+    marginBottom: 40,
     paddingHorizontal: 8,
-    alignItems: 'center',
+    alignItems: "center",
   },
   motivationalMessage: {
     fontSize: 20,
@@ -491,17 +371,17 @@ const styles = StyleSheet.create({
     letterSpacing: 0.6,
   },
   dateSection: {
-    alignItems: 'center',
-    marginBottom: 40,
+    alignItems: "center",
+    marginBottom: 0,
     marginTop: 0,
   },
   dateContainer: {
-    backgroundColor: 'rgba(59, 130, 246, 0.15)',
+    backgroundColor: "rgba(59, 130, 246, 0.15)",
     paddingHorizontal: 32,
     paddingVertical: 18,
     borderRadius: 25,
     borderWidth: 1,
-    borderColor: 'rgba(59, 130, 246, 0.4)',
+    borderColor: "rgba(59, 130, 246, 0.4)",
   },
   dateText: {
     fontSize: 19,
@@ -512,11 +392,11 @@ const styles = StyleSheet.create({
     letterSpacing: 0.8,
   },
   buttonContainer: {
-    position: 'absolute',
+    position: "absolute",
     bottom: 100,
     left: 30,
     right: 30,
-    alignItems: 'center',
+    alignItems: "center",
     zIndex: 1000,
   },
   generateButton: {
@@ -524,6 +404,7 @@ const styles = StyleSheet.create({
     height: 60,
     borderRadius: 30,
     zIndex: 1000,
+    marginBottom: 30,
   },
   buttonGradient: {
     flex: 1,
@@ -542,46 +423,11 @@ const styles = StyleSheet.create({
     letterSpacing: 0.8,
   },
   backgroundGradient: {
-    position: 'absolute',
+    position: "absolute",
     top: 0,
     left: 0,
     right: 0,
     bottom: 0,
-  },
-  backgroundPulse: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: '#3B82F6',
-  },
-  sparkle1: {
-    position: 'absolute',
-    top: height * 0.2,
-    left: width * 0.1,
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: '#60A5FA',
-  },
-  sparkle2: {
-    position: 'absolute',
-    top: height * 0.4,
-    right: width * 0.15,
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: '#3B82F6',
-  },
-  sparkle3: {
-    position: 'absolute',
-    top: height * 0.6,
-    left: width * 0.2,
-    width: 7,
-    height: 7,
-    borderRadius: 3.5,
-    backgroundColor: '#93C5FD',
   },
 });
 

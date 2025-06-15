@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
   statsGrid: {
     flexDirection: "row",
     justifyContent: "space-between",
-    gap: 12,
+    gap: 8,
   },
   statCard: {
     flex: 1,
@@ -132,16 +132,18 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontFamily: "Geologica",
     color: "#FFFFFF",
-    fontWeight: "bold",
+    fontWeight: "600",
     marginTop: 8,
     marginBottom: 4,
+    textAlign: "center",
   },
   statLabel: {
-    fontSize: 12,
+    fontSize: 10,
     fontFamily: "RethinkSans",
-    color: "rgba(255, 255, 255, 0.6)",
+    color: "rgba(255, 255, 255, 0.7)",
     fontWeight: "500",
     textAlign: "center",
+    lineHeight: 12,
   },
 });
 

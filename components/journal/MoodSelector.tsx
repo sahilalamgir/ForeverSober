@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
     marginBottom: 24,
     backgroundColor: "rgba(59, 130, 246, 0.05)",
     borderRadius: 24,
-    padding: 24,
+    padding: 16,
     borderWidth: 1,
     borderColor: "rgba(59, 130, 246, 0.1)",
   },
@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
   moodGrid: {
     flexDirection: "row",
     justifyContent: "space-between",
-    gap: 12,
+    gap: 4,
   },
   moodButton: {
     flex: 1,
