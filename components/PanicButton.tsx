@@ -41,7 +41,7 @@ const PANIC_MOTIVATIONAL_MESSAGES = [
 ];
 
 // Panic Button Modal Component
-const PanicButtonModal = ({
+export const PanicButtonModal = ({
   visible,
   onClose,
 }: {
@@ -51,6 +51,27 @@ const PanicButtonModal = ({
   const [currentMessage, setCurrentMessage] = useState("");
   const [breathingAnimation] = useState(new Animated.Value(1));
   const [messageIndex, setMessageIndex] = useState(0);
+  const [fadeAnim] = useState(new Animated.Value(0));
+  const [scaleAnim] = useState(new Animated.Value(0.8));
+  const [glowAnim] = useState(new Animated.Value(0));
+  const [particleAnim] = useState(new Animated.Value(0));
+  
+  // Exercise states
+  const [currentExercise, setCurrentExercise] = useState<'message' | '5-4-3-2-1'>('message');
+  const [groundingStep, setGroundingStep] = useState(0);
+  
+  // Breathing animations
+  const [breathingCircleScale] = useState(new Animated.Value(1));
+  const [breathingProgressAnim] = useState(new Animated.Value(0));
+  const [breathingColorAnim] = useState(new Animated.Value(0));
+
+  const groundingSteps = [
+    { count: 5, sense: 'see', instruction: 'Name 5 things you can see around you' },
+    { count: 4, sense: 'touch', instruction: 'Name 4 things you can touch' },
+    { count: 3, sense: 'hear', instruction: 'Name 3 things you can hear' },
+    { count: 2, sense: 'smell', instruction: 'Name 2 things you can smell' },
+    { count: 1, sense: 'taste', instruction: 'Name 1 thing you can taste' }
+  ];
 
   useEffect(() => {
     if (visible) {
@@ -61,24 +82,78 @@ const PanicButtonModal = ({
       setCurrentMessage(PANIC_MOTIVATIONAL_MESSAGES[randomIndex]);
       setMessageIndex(randomIndex);
 
+      // Start entrance animations
+      Animated.parallel([
+        Animated.timing(fadeAnim, {
+          toValue: 1,
+          duration: 400,
+          useNativeDriver: true,
+        }),
+        Animated.spring(scaleAnim, {
+          toValue: 1,
+          tension: 100,
+          friction: 8,
+          useNativeDriver: true,
+        }),
+      ]).start();
+
       // Start breathing animation
       const breathingLoop = Animated.loop(
         Animated.sequence([
           Animated.timing(breathingAnimation, {
             toValue: 1.2,
-            duration: 3000,
+            duration: 4000,
             useNativeDriver: true,
           }),
           Animated.timing(breathingAnimation, {
             toValue: 1,
-            duration: 3000,
+            duration: 4000,
             useNativeDriver: true,
           }),
         ])
       );
       breathingLoop.start();
 
-      return () => breathingLoop.stop();
+      // Start glow animation
+      const glowLoop = Animated.loop(
+        Animated.sequence([
+          Animated.timing(glowAnim, {
+            toValue: 1,
+            duration: 3000,
+            useNativeDriver: true,
+          }),
+          Animated.timing(glowAnim, {
+            toValue: 0,
+            duration: 3000,
+            useNativeDriver: true,
+          }),
+        ])
+      );
+      glowLoop.start();
+
+      // Start particle animation
+      const particleLoop = Animated.loop(
+        Animated.timing(particleAnim, {
+          toValue: 1,
+          duration: 20000,
+          useNativeDriver: true,
+        })
+      );
+      particleLoop.start();
+
+      return () => {
+        breathingLoop.stop();
+        glowLoop.stop();
+        particleLoop.stop();
+      };
+    } else {
+      // Reset animations and states when modal closes
+      fadeAnim.setValue(0);
+      scaleAnim.setValue(0.8);
+      glowAnim.setValue(0);
+      particleAnim.setValue(0);
+      setCurrentExercise('message');
+      setGroundingStep(0);
     }
   }, [visible]);
 
@@ -101,127 +176,346 @@ const PanicButtonModal = ({
     onClose();
   };
 
-  return (
-    <Modal visible={visible} transparent animationType="fade">
-      <View style={styles.panicModalOverlay}>
-        <SafeAreaView style={styles.panicModalSafeArea} edges={["top"]}>
-          <View style={styles.panicModalContent}>
-            <ScrollView
-              contentContainerStyle={styles.scrollContainer}
-              showsVerticalScrollIndicator={false}
+  const startGroundingExercise = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    setCurrentExercise('5-4-3-2-1');
+    setGroundingStep(0);
+  };
+
+  const nextGroundingStep = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    if (groundingStep < groundingSteps.length - 1) {
+      setGroundingStep(prev => prev + 1);
+    } else {
+      setCurrentExercise('message');
+    }
+  };
+
+  // Create floating particles
+  const renderFloatingParticles = () => {
+    return Array.from({ length: 12 }, (_, index) => {
+      const delay = index * 1666;
+      const translateY = particleAnim.interpolate({
+        inputRange: [0, 1],
+        outputRange: [height + 50, -100],
+      });
+      
+      const translateX = particleAnim.interpolate({
+        inputRange: [0, 0.5, 1],
+        outputRange: [
+          Math.random() * 60 - 30,
+          Math.random() * 120 - 60,
+          Math.random() * 60 - 30,
+        ],
+      });
+
+      const opacity = particleAnim.interpolate({
+        inputRange: [0, 0.1, 0.9, 1],
+        outputRange: [0, 0.4, 0.4, 0],
+      });
+
+      const scale = particleAnim.interpolate({
+        inputRange: [0, 0.5, 1],
+        outputRange: [0.5, 1.2, 0.5],
+      });
+
+      return (
+        <Animated.View
+          key={index}
+          style={[
+            styles.floatingParticle,
+            {
+              left: Math.random() * (width - 20),
+              opacity,
+              transform: [
+                { translateY },
+                { translateX },
+                { scale },
+                { 
+                  rotate: particleAnim.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: ['0deg', '360deg'],
+                  })
+                },
+              ],
+            },
+          ]}
+        />
+      );
+    });
+  };
+
+  const renderMessageView = () => (
+    <>
+      {/* Hero Section */}
+      <View style={styles.heroSection}>
+        <View style={styles.iconWrapper}>
+          <Animated.View 
+            style={[
+              styles.iconContainer,
+              { transform: [{ scale: breathingAnimation }] }
+            ]}
+          >
+            <LinearGradient
+              colors={["#3B82F6", "#2563EB", "#1D4ED8"]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.iconGradient}
             >
-              {/* Header */}
-              <View style={styles.panicModalHeader}>
-                <Animated.View
-                  style={[
-                    styles.panicModalIcon,
-                    { transform: [{ scale: breathingAnimation }] },
-                  ]}
-                >
-                  <LinearGradient
-                    colors={["#EF4444", "#DC2626", "#B91C1C"]}
-                    style={styles.panicIconGradient}
-                  >
-                    <MaterialCommunityIcons
-                      name="shield-check"
-                      size={32}
-                      color="#FFFFFF"
-                    />
-                  </LinearGradient>
-                </Animated.View>
+              <MaterialCommunityIcons
+                name="shield"
+                size={28}
+                color="#FFFFFF"
+              />
+            </LinearGradient>
+          </Animated.View>
+          
+          {/* Glow Effect */}
+          <Animated.View 
+            style={[
+              styles.iconGlow,
+              { 
+                opacity: glowAnim,
+                transform: [{ scale: breathingAnimation }]
+              }
+            ]}
+          />
+        </View>
+        
+        <View style={styles.heroTextContainer}>
+          <ThemedText style={styles.modernTitle}>
+            You're Safe & Strong
+          </ThemedText>
+          
+          <ThemedText style={styles.modernSubtitle}>
+            Take a moment to breathe deeply.{'\n'}You've got this.
+          </ThemedText>
+        </View>
+      </View>
 
-                <ThemedText style={styles.panicModalTitle}>
-                  You are in Control
-                </ThemedText>
-
-                <ThemedText style={styles.panicModalSubtitle}>
-                  I want you to take 5 deep breaths.
-                </ThemedText>
-              </View>
-
-              {/* Motivational Message */}
-              <View style={styles.panicMessageContainer}>
-                <ThemedText style={styles.panicMessage}>
-                  {currentMessage}
-                </ThemedText>
-              </View>
-
-              {/* Action Buttons */}
-              <View style={styles.panicModalActions}>
-                <TouchableOpacity
-                  style={styles.newMessageButton}
-                  onPress={getNewMessage}
-                  activeOpacity={0.8}
-                >
-                  <LinearGradient
-                    colors={["#3B82F6", "#2563EB"]}
-                    style={styles.newMessageGradient}
-                  >
-                    <MaterialCommunityIcons
-                      name="refresh"
-                      size={20}
-                      color="#FFFFFF"
-                    />
-                    <ThemedText style={styles.newMessageText}>
-                      New Message
-                    </ThemedText>
-                  </LinearGradient>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  style={styles.panicCloseButton}
-                  onPress={handleClose}
-                  activeOpacity={0.8}
-                >
-                  <LinearGradient
-                    colors={["#10B981", "#059669"]}
-                    style={styles.panicCloseGradient}
-                  >
-                    <MaterialCommunityIcons
-                      name="check-circle"
-                      size={20}
-                      color="#FFFFFF"
-                    />
-                    <ThemedText style={styles.panicCloseText}>
-                      I'm Ready
-                    </ThemedText>
-                  </LinearGradient>
-                </TouchableOpacity>
-              </View>
-
-              {/* Emergency Resources */}
-              <View style={styles.emergencyResourcesSection}>
-                <ThemedText style={styles.emergencyResourcesTitle}>
-                  Need More Support?
-                </ThemedText>
-
-                <View style={styles.emergencyResourcesList}>
-                  <TouchableOpacity style={styles.emergencyResource}>
-                    <MaterialCommunityIcons
-                      name="phone"
-                      size={20}
-                      color="#10B981"
-                    />
-                    <ThemedText style={styles.emergencyResourceText}>
-                      SAMHSA Helpline: 1-800-662-4357
-                    </ThemedText>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity style={styles.emergencyResource}>
-                    <MaterialCommunityIcons
-                      name="web"
-                      size={20}
-                      color="#3B82F6"
-                    />
-                    <ThemedText style={styles.emergencyResourceText}>
-                      Crisis Text Line: Text HOME to 741741
-                    </ThemedText>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            </ScrollView>
+      {/* Message Card */}
+      <View style={styles.modernMessageContainer}>
+        <LinearGradient
+          colors={["rgba(59, 130, 246, 0.15)", "rgba(59, 130, 246, 0.08)", "rgba(16, 185, 129, 0.05)"]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.modernMessageGradient}
+        >
+          {/* Quote decoration */}
+          <View style={styles.quoteDecoration}>
+            <MaterialCommunityIcons
+              name="format-quote-open"
+              size={24}
+              color="#3B82F6"
+              style={styles.modernQuoteIcon}
+            />
           </View>
-        </SafeAreaView>
+          
+          <ThemedText style={styles.modernMessage}>
+            {currentMessage}
+          </ThemedText>
+          
+          {/* Bottom quote */}
+          <View style={styles.quoteDecorationBottom}>
+            <MaterialCommunityIcons
+              name="format-quote-close"
+              size={20}
+              color="#10B981"
+              style={styles.modernQuoteIconBottom}
+            />
+          </View>
+        </LinearGradient>
+      </View>
+      
+      {/* Action Buttons */}
+      <View style={styles.modernButtonContainer}>
+        <TouchableOpacity
+          style={styles.modernButton}
+          onPress={getNewMessage}
+          activeOpacity={0.8}
+        >
+          <LinearGradient
+            colors={["#3B82F6", "#2563EB"]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.modernButtonGradient}
+          >
+            <MaterialCommunityIcons
+              name="refresh-circle"
+              size={20}
+              color="#FFFFFF"
+            />
+            <ThemedText style={styles.modernButtonText}>
+              New Message
+            </ThemedText>
+          </LinearGradient>
+        </TouchableOpacity>
+        
+        <TouchableOpacity
+          style={styles.modernButton}
+          onPress={handleClose}
+          activeOpacity={0.8}
+        >
+          <LinearGradient
+            colors={["#10B981", "#059669"]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.modernButtonGradient}
+          >
+            <MaterialCommunityIcons
+              name="heart-circle"
+              size={20}
+              color="#FFFFFF"
+            />
+            <ThemedText style={styles.modernButtonText}>
+              I'm Feeling Better
+            </ThemedText>
+          </LinearGradient>
+        </TouchableOpacity>
+      </View>
+
+      {/* Exercise Cards */}
+      <View style={styles.exerciseCardsContainer}>
+        <ThemedText style={styles.exerciseSectionTitle}>
+          Guided Exercise
+        </ThemedText>
+        
+        <View style={styles.singleExerciseContainer}>
+          <TouchableOpacity
+            style={styles.singleExerciseCard}
+            onPress={startGroundingExercise}
+            activeOpacity={0.8}
+          >
+            <LinearGradient
+              colors={["rgba(59, 130, 246, 0.2)", "rgba(59, 130, 246, 0.1)"]}
+              style={styles.singleExerciseCardGradient}
+            >
+              <View style={styles.singleExerciseCardContent}>
+                <View style={styles.singleExerciseCardHeader}>
+                  <MaterialCommunityIcons
+                    name="eye-outline"
+                    size={28}
+                    color="#3B82F6"
+                  />
+                  <MaterialCommunityIcons
+                    name="arrow-right"
+                    size={20}
+                    color="#3B82F6"
+                    style={styles.exerciseCardArrowIcon}
+                  />
+                </View>
+                <ThemedText style={styles.singleExerciseCardTitle}>
+                  5-4-3-2-1 Grounding
+                </ThemedText>
+                <ThemedText style={styles.singleExerciseCardSubtitle}>
+                  Focus on your senses to ground yourself
+                </ThemedText>
+              </View>
+            </LinearGradient>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </>
+  );
+
+  const renderGroundingExercise = () => {
+    const currentStep = groundingSteps[groundingStep];
+    return (
+      <>
+        <View style={styles.exerciseHeader}>
+          <TouchableOpacity 
+            onPress={() => setCurrentExercise('message')} 
+            style={styles.backButton}
+            activeOpacity={0.7}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          >
+            <View style={styles.backButtonContainer}>
+              <MaterialCommunityIcons name="arrow-left" size={24} color="#3B82F6" />
+            </View>
+          </TouchableOpacity>
+          <ThemedText style={styles.exerciseTitle}>
+            5-4-3-2-1 Grounding
+          </ThemedText>
+        </View>
+
+        <View style={styles.exerciseContent}>
+          <View style={styles.stepIndicator}>
+            <ThemedText style={styles.stepNumber}>{currentStep.count}</ThemedText>
+          </View>
+          
+          <ThemedText style={styles.exerciseInstruction}>
+            {currentStep.instruction}
+          </ThemedText>
+          
+          <View style={styles.progressContainer}>
+            {groundingSteps.map((_, index) => (
+              <View
+                key={index}
+                style={[
+                  styles.progressDot,
+                  index <= groundingStep && styles.progressDotActive
+                ]}
+              />
+            ))}
+          </View>
+        </View>
+
+        <TouchableOpacity
+          style={styles.nextButton}
+          onPress={nextGroundingStep}
+          activeOpacity={0.8}
+        >
+          <LinearGradient
+            colors={["#8B5CF6", "#7C3AED", "#6D28D9"]}
+            style={styles.buttonGradient}
+          >
+            <ThemedText style={styles.enhancedButtonText}>
+              {groundingStep < groundingSteps.length - 1 ? 'Next' : 'Complete'}
+            </ThemedText>
+            <MaterialCommunityIcons
+              name={groundingStep < groundingSteps.length - 1 ? "arrow-right" : "check"}
+              size={18}
+              color="#FFFFFF"
+            />
+          </LinearGradient>
+        </TouchableOpacity>
+      </>
+    );
+  };
+
+  return (
+    <Modal visible={visible} transparent={true} animationType="slide">
+      <View style={styles.appThemeModalContainer}>
+        {/* Layered Background Gradients - matching app theme */}
+        <LinearGradient
+          colors={["#0A0F1C", "#0F172A", "#1E293B"]}
+          style={StyleSheet.absoluteFill}
+        />
+        <LinearGradient
+          colors={["rgba(59, 130, 246, 0.1)", "transparent", "rgba(16, 185, 129, 0.1)"]}
+          style={StyleSheet.absoluteFill}
+        />
+        
+        {/* Floating Particles */}
+        {renderFloatingParticles()}
+        
+        {/* Radial Glow Effects */}
+        <View style={styles.radialGlow1} />
+        <View style={styles.radialGlow2} />
+        
+        {/* Content */}
+        <Animated.View 
+          style={[
+            styles.appThemeModalContent,
+            {
+              opacity: fadeAnim,
+              transform: [{ scale: scaleAnim }]
+            }
+          ]}
+        >
+          {currentExercise === 'message' && renderMessageView()}
+          {currentExercise === '5-4-3-2-1' && renderGroundingExercise()}
+        </Animated.View>
       </View>
     </Modal>
   );
@@ -334,182 +628,562 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     letterSpacing: 0.5,
   },
-  // Panic Button Modal Styles
-  panicModalOverlay: {
+  
+  // App Theme Modal Styles
+  appThemeModalContainer: {
     flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.85)",
     justifyContent: "center",
     alignItems: "center",
     padding: 20,
   },
-  panicModalSafeArea: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    width: "100%",
-  },
-  panicModalContent: {
-    backgroundColor: "#1F2937",
+  appThemeModalContent: {
+    backgroundColor: "rgba(15, 23, 42, 0.95)",
+    padding: 32,
     borderRadius: 24,
     width: "100%",
     maxWidth: 400,
-    maxHeight: "90%", // Increased max height
-    shadowColor: "#000000",
-    shadowOffset: { width: 0, height: 20 },
-    shadowOpacity: 0.4,
-    shadowRadius: 30,
-    elevation: 20,
-    borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.1)",
-  },
-  scrollContainer: {
-    padding: 32,
-    paddingBottom: 40, // Extra bottom padding
-  },
-  panicModalHeader: {
-    alignItems: "center",
-    marginBottom: 32,
-    paddingTop: 8, // Add top padding to prevent cutoff
-  },
-  panicModalIcon: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    marginBottom: 16,
+    maxHeight: "90%",
     justifyContent: "center",
     alignItems: "center",
-    shadowColor: "#EF4444",
+    borderWidth: 1,
+    borderColor: "rgba(59, 130, 246, 0.2)",
+    shadowColor: "#000000",
+    shadowOffset: { width: 0, height: 20 },
+    shadowOpacity: 0.5,
+    shadowRadius: 30,
+    elevation: 20,
+    backdropFilter: "blur(10px)",
+  },
+  
+  // Radial Glow Effects
+  radialGlow1: {
+    position: "absolute",
+    top: "20%",
+    left: "10%",
+    width: 200,
+    height: 200,
+    borderRadius: 100,
+    backgroundColor: "rgba(59, 130, 246, 0.1)",
+    opacity: 0.6,
+  },
+  radialGlow2: {
+    position: "absolute",
+    bottom: "30%",
+    right: "15%",
+    width: 150,
+    height: 150,
+    borderRadius: 75,
+    backgroundColor: "rgba(16, 185, 129, 0.08)",
+    opacity: 0.4,
+  },
+  
+  // Header Styles
+  enhancedHeader: {
+    alignItems: "center",
+    marginBottom: 24,
+  },
+  iconContainer: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    overflow: "hidden",
+    marginBottom: 16,
+    shadowColor: "#3B82F6",
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.4,
     shadowRadius: 16,
     elevation: 8,
   },
-  panicIconGradient: {
+  iconGradient: {
     flex: 1,
-    width: "100%",
-    height: "100%",
-    borderRadius: 40,
     justifyContent: "center",
     alignItems: "center",
+    borderWidth: 2,
+    borderColor: "rgba(255, 255, 255, 0.2)",
   },
-  panicModalTitle: {
-    fontSize: 26, // Slightly smaller to prevent cutoff
+  enhancedTitle: {
+    fontSize: 26,
     fontFamily: "Geologica",
     color: "#FFFFFF",
-    fontWeight: "700",
+    fontWeight: "800",
     marginBottom: 8,
     textAlign: "center",
     lineHeight: 32,
+    letterSpacing: 0.5,
   },
-  panicModalSubtitle: {
-    fontSize: 18,
+  enhancedSubtitle: {
+    fontSize: 16,
     fontFamily: "RethinkSans",
     color: "#9CA3AF",
     fontWeight: "500",
     textAlign: "center",
     lineHeight: 24,
+    letterSpacing: 0.3,
   },
-  panicMessageContainer: {
-    backgroundColor: "rgba(59, 130, 246, 0.1)",
+  
+  // Message Styles
+  enhancedMessageBox: {
+    marginBottom: 28,
+    borderRadius: 20,
+    overflow: "hidden",
+    shadowColor: "#3B82F6",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
+    elevation: 6,
+  },
+  messageGradient: {
     borderRadius: 20,
     padding: 24,
-    marginBottom: 32,
     borderWidth: 1,
     borderColor: "rgba(59, 130, 246, 0.2)",
   },
-  panicMessage: {
-    fontSize: 18,
+  quoteIcon: {
+    alignSelf: "flex-start",
+    marginBottom: 8,
+    opacity: 0.7,
+  },
+  enhancedMessage: {
+    fontSize: 17,
     fontFamily: "RethinkSans",
     color: "#FFFFFF",
     fontWeight: "500",
     textAlign: "center",
     lineHeight: 26,
+    letterSpacing: 0.3,
   },
-  panicModalActions: {
+  
+  // Button Styles
+  enhancedButtonContainer: {
     flexDirection: "row",
     gap: 12,
     marginBottom: 24,
+    width: "100%",
   },
-  newMessageButton: {
+  enhancedButton: {
     flex: 1,
     height: 56,
     borderRadius: 28,
     overflow: "hidden",
-    shadowColor: "#3B82F6",
-    shadowOffset: { width: 0, height: 4 },
+    shadowColor: "#000000",
+    shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.3,
-    shadowRadius: 8,
+    shadowRadius: 12,
     elevation: 8,
   },
-  newMessageGradient: {
+  buttonGradient: {
     flex: 1,
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
-    gap: 8,
-    paddingHorizontal: 24, // Increased horizontal padding
-  },
-  newMessageText: {
-    fontSize: 16,
-    fontFamily: "Geologica",
-    color: "#FFFFFF",
-    fontWeight: "700",
-  },
-  panicCloseButton: {
-    flex: 1,
-    height: 56,
-    borderRadius: 28,
-    overflow: "hidden",
-    shadowColor: "#10B981",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 8,
-  },
-  panicCloseGradient: {
-    flex: 1,
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-    gap: 8,
-  },
-  panicCloseText: {
-    fontSize: 16,
-    fontFamily: "Geologica",
-    color: "#FFFFFF",
-    fontWeight: "700",
-  },
-  emergencyResourcesSection: {
-    backgroundColor: "rgba(16, 185, 129, 0.1)",
-    borderRadius: 16,
-    padding: 20,
+    gap: 6,
+    paddingHorizontal: 16,
     borderWidth: 1,
-    borderColor: "rgba(16, 185, 129, 0.2)",
+    borderColor: "rgba(255, 255, 255, 0.2)",
   },
-  emergencyResourcesTitle: {
+  enhancedButtonText: {
+    fontSize: 14,
+    fontFamily: "Geologica",
+    color: "#FFFFFF",
+    fontWeight: "700",
+    letterSpacing: 0.5,
+  },
+  
+  // Exercise Button Styles
+  exerciseButtonContainer: {
+    flexDirection: "row",
+    gap: 12,
+    marginBottom: 24,
+    width: "100%",
+  },
+  exerciseButton: {
+    flex: 1,
+    height: 56,
+    borderRadius: 28,
+    overflow: "hidden",
+    shadowColor: "#000000",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
+    elevation: 8,
+  },
+  exerciseButtonGradient: {
+    flex: 1,
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 16,
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.2)",
+  },
+  exerciseButtonText: {
+    fontSize: 14,
+    fontFamily: "Geologica",
+    color: "#FFFFFF",
+    fontWeight: "700",
+    letterSpacing: 0.5,
+  },
+  
+  // Exercise Screen Styles
+  exerciseHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 24,
+    width: "100%",
+    position: "relative",
+    minHeight: 40,
+  },
+  backButton: {
+    position: "absolute",
+    left: 0,
+    top: 0,
+    zIndex: 10,
+    padding: 4,
+  },
+  backButtonContainer: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: "rgba(59, 130, 246, 0.1)",
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "rgba(59, 130, 246, 0.3)",
+  },
+  exerciseTitle: {
+    fontSize: 20,
+    fontFamily: "Geologica",
+    color: "#FFFFFF",
+    fontWeight: "700",
+    letterSpacing: 0.5,
+    flex: 1,
+    textAlign: "center",
+    paddingHorizontal: 50, // Add padding to avoid overlap with back button
+  },
+  
+  // Grounding Exercise Styles
+  exerciseContent: {
+    marginBottom: 32,
+    alignItems: "center",
+  },
+  stepIndicator: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    backgroundColor: "rgba(59, 130, 246, 0.2)",
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 20,
+    borderWidth: 3,
+    borderColor: "#3B82F6",
+    shadowColor: "#3B82F6",
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.6,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+  stepNumber: {
+    fontSize: 36,
+    fontFamily: "Geologica",
+    color: "#3B82F6",
+    fontWeight: "900",
+    textAlign: "center",
+    lineHeight: 40,
+    includeFontPadding: false,
+    textAlignVertical: "center",
+  },
+  exerciseInstruction: {
+    fontSize: 18,
+    fontFamily: "RethinkSans",
+    color: "#FFFFFF",
+    fontWeight: "600",
+    textAlign: "center",
+    lineHeight: 26,
+    letterSpacing: 0.3,
+    marginBottom: 20,
+    paddingHorizontal: 20,
+  },
+  progressContainer: {
+    flexDirection: "row",
+    gap: 8,
+    marginTop: 12,
+  },
+  progressDot: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    backgroundColor: "rgba(255, 255, 255, 0.3)",
+  },
+  progressDotActive: {
+    backgroundColor: "#8B5CF6",
+    shadowColor: "#8B5CF6",
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.8,
+    shadowRadius: 4,
+    elevation: 4,
+  },
+  nextButton: {
+    width: "100%",
+    height: 56,
+    borderRadius: 28,
+    overflow: "hidden",
+    shadowColor: "#000000",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
+    elevation: 8,
+  },
+  
+  // Exercise Cards Styles
+  exerciseCardsContainer: {
+    width: "100%",
+    marginTop: 8,
+  },
+  exerciseCardsRow: {
+    flexDirection: "row",
+    gap: 12,
+    width: "100%",
+  },
+  exerciseCard: {
+    flex: 1,
+    height: 80,
+    borderRadius: 16,
+    overflow: "hidden",
+    shadowColor: "#000000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 6,
+  },
+  exerciseCardGradient: {
+    flex: 1,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.1)",
+    borderRadius: 16,
+  },
+  exerciseCardContent: {
+    flex: 1,
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+  },
+  exerciseCardHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    width: "100%",
+    marginBottom: 4,
+  },
+  exerciseCardArrowIcon: {
+    opacity: 0.7,
+  },
+  exerciseCardTitle: {
+    fontSize: 16,
+    fontFamily: "Geologica",
+    color: "#FFFFFF",
+    fontWeight: "700",
+    letterSpacing: 0.4,
+    marginBottom: 2,
+  },
+  exerciseCardSubtitle: {
+    fontSize: 12,
+    fontFamily: "RethinkSans",
+    color: "#9CA3AF",
+    fontWeight: "500",
+    letterSpacing: 0.2,
+  },
+  exerciseSectionTitle: {
     fontSize: 18,
     fontFamily: "Geologica",
     color: "#FFFFFF",
     fontWeight: "700",
+    letterSpacing: 0.5,
     marginBottom: 16,
     textAlign: "center",
   },
-  emergencyResourcesList: {
-    gap: 12,
+  singleExerciseContainer: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    width: "100%",
   },
-  emergencyResource: {
+  singleExerciseCard: {
+    flex: 1,
+    height: 80,
+    borderRadius: 16,
+    overflow: "hidden",
+    shadowColor: "#000000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 6,
+  },
+  singleExerciseCardGradient: {
+    flex: 1,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.1)",
+    borderRadius: 16,
+  },
+  singleExerciseCardContent: {
+    flex: 1,
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+  },
+  singleExerciseCardHeader: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "rgba(255, 255, 255, 0.05)",
-    borderRadius: 12,
-    padding: 16,
-    gap: 12,
+    justifyContent: "space-between",
+    width: "100%",
+    marginBottom: 4,
   },
-  emergencyResourceText: {
-    fontSize: 14,
+  singleExerciseCardTitle: {
+    fontSize: 16,
+    fontFamily: "Geologica",
+    color: "#FFFFFF",
+    fontWeight: "700",
+    letterSpacing: 0.4,
+    marginBottom: 2,
+  },
+  singleExerciseCardSubtitle: {
+    fontSize: 12,
     fontFamily: "RethinkSans",
-    color: "#E5E7EB",
+    color: "#9CA3AF",
     fontWeight: "500",
+    letterSpacing: 0.2,
+  },
+  
+  // Hero Section Styles
+  heroSection: {
+    alignItems: "center",
+    marginBottom: 24,
+  },
+  iconWrapper: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 16,
+  },
+  iconGlow: {
+    position: "absolute",
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: "rgba(255, 255, 255, 0.2)",
+    opacity: 0.5,
+    transform: [{ scale: 1.2 }],
+  },
+  heroTextContainer: {
+    alignItems: "center",
+  },
+  modernTitle: {
+    fontSize: 26,
+    fontFamily: "Geologica",
+    color: "#FFFFFF",
+    fontWeight: "800",
+    marginBottom: 8,
+    textAlign: "center",
+    lineHeight: 32,
+    letterSpacing: 0.5,
+  },
+  modernSubtitle: {
+    fontSize: 16,
+    fontFamily: "RethinkSans",
+    color: "#9CA3AF",
+    fontWeight: "500",
+    textAlign: "center",
+    lineHeight: 24,
+    letterSpacing: 0.3,
+  },
+  
+  // Message Card Styles
+  modernMessageContainer: {
+    marginBottom: 28,
+    borderRadius: 20,
+    overflow: "hidden",
+    shadowColor: "#3B82F6",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
+    elevation: 6,
+  },
+  modernMessageGradient: {
+    borderRadius: 20,
+    padding: 24,
+    borderWidth: 1,
+    borderColor: "rgba(59, 130, 246, 0.2)",
+  },
+  modernMessage: {
+    fontSize: 17,
+    fontFamily: "RethinkSans",
+    color: "#FFFFFF",
+    fontWeight: "500",
+    textAlign: "center",
+    lineHeight: 26,
+    letterSpacing: 0.3,
+  },
+  quoteDecoration: {
+    alignSelf: "flex-start",
+    marginBottom: 12,
+  },
+  modernQuoteIcon: {
+    opacity: 0.7,
+  },
+  quoteDecorationBottom: {
+    alignSelf: "flex-end",
+    marginTop: 12,
+  },
+  modernQuoteIconBottom: {
+    opacity: 0.7,
+  },
+  
+  // Action Buttons Styles
+  modernButtonContainer: {
+    flexDirection: "row",
+    gap: 12,
+    marginBottom: 24,
+    width: "100%",
+  },
+  modernButton: {
     flex: 1,
+    height: 56,
+    borderRadius: 28,
+    overflow: "hidden",
+    shadowColor: "#000000",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
+    elevation: 8,
+  },
+  modernButtonGradient: {
+    flex: 1,
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 16,
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.2)",
+  },
+  modernButtonText: {
+    fontSize: 14,
+    fontFamily: "Geologica",
+    color: "#FFFFFF",
+    fontWeight: "700",
+    letterSpacing: 0.5,
+  },
+  
+  // Floating Particles
+  floatingParticle: {
+    position: "absolute",
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: "rgba(59, 130, 246, 0.4)",
+    shadowColor: "#3B82F6",
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.8,
+    shadowRadius: 6,
+    elevation: 4,
   },
 });

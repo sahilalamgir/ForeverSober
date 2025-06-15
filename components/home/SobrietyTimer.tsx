@@ -11,15 +11,16 @@ import { ThemedText } from "@/components/ThemedText";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
+import { MotivationModal } from "@/components/MotivationModal";
 
 export const SobrietyTimer: React.FC = () => {
   const [sobrietyStartTime, setSobrietyStartTime] = useState<Date | null>(null);
   const [currentTime, setCurrentTime] = useState(new Date());
   const [isLoading, setIsLoading] = useState(true);
+  const [showMotivationModal, setShowMotivationModal] = useState(false);
   const pulseAnim = useRef(new Animated.Value(1)).current;
   const resetButtonScale = useRef(new Animated.Value(1)).current;
-  const glowAnim = useRef(new Animated.Value(0)).current;
-  const shimmerAnim = useRef(new Animated.Value(0)).current;
+  const motivationButtonScale = useRef(new Animated.Value(1)).current;
 
   // Load sobriety start time from storage
   useEffect(() => {
@@ -35,64 +36,27 @@ export const SobrietyTimer: React.FC = () => {
     return () => clearInterval(interval);
   }, []);
 
-  // Enhanced animations
+  // Subtle breathing animation
   useEffect(() => {
-    // Gentle breathing animation for the entire card
     const pulseAnimation = Animated.loop(
       Animated.sequence([
         Animated.timing(pulseAnim, {
-          toValue: 1.02,
-          duration: 4000,
+          toValue: 1.01,
+          duration: 3000,
           useNativeDriver: true,
         }),
         Animated.timing(pulseAnim, {
           toValue: 1,
-          duration: 4000,
+          duration: 3000,
           useNativeDriver: true,
-        }),
-      ])
-    );
-
-    // Glow animation for the border
-    const glowAnimation = Animated.loop(
-      Animated.sequence([
-        Animated.timing(glowAnim, {
-          toValue: 1,
-          duration: 3000,
-          useNativeDriver: false,
-        }),
-        Animated.timing(glowAnim, {
-          toValue: 0,
-          duration: 3000,
-          useNativeDriver: false,
-        }),
-      ])
-    );
-
-    // Shimmer animation for the time display
-    const shimmerAnimation = Animated.loop(
-      Animated.sequence([
-        Animated.timing(shimmerAnim, {
-          toValue: 1,
-          duration: 2000,
-          useNativeDriver: false,
-        }),
-        Animated.timing(shimmerAnim, {
-          toValue: 0,
-          duration: 2000,
-          useNativeDriver: false,
         }),
       ])
     );
 
     pulseAnimation.start();
-    glowAnimation.start();
-    shimmerAnimation.start();
 
     return () => {
       pulseAnimation.stop();
-      glowAnimation.stop();
-      shimmerAnimation.stop();
     };
   }, []);
 
@@ -168,6 +132,27 @@ export const SobrietyTimer: React.FC = () => {
     );
   };
 
+  const handleMotivationPress = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    
+    // Button press animation
+    Animated.sequence([
+      Animated.timing(motivationButtonScale, {
+        toValue: 0.92,
+        duration: 150,
+        useNativeDriver: true,
+      }),
+      Animated.spring(motivationButtonScale, {
+        toValue: 1,
+        friction: 4,
+        tension: 100,
+        useNativeDriver: true,
+      }),
+    ]).start();
+
+    setShowMotivationModal(true);
+  };
+
   const getTimeDifference = () => {
     if (!sobrietyStartTime)
       return { days: 0, hours: 0, minutes: 0, seconds: 0 };
@@ -184,342 +169,248 @@ export const SobrietyTimer: React.FC = () => {
   if (isLoading) {
     return (
       <View style={styles.timerCard}>
-        <LinearGradient
-          colors={[
-            "rgba(59, 130, 246, 0.2)",
-            "rgba(99, 102, 241, 0.15)",
-            "rgba(139, 92, 246, 0.1)",
-          ]}
-          style={styles.timerGradient}
-        >
-          <View style={styles.loadingContainer}>
-            <View style={styles.loadingIconContainer}>
-              <MaterialCommunityIcons
-                name="heart-pulse"
-                size={40}
-                color="#3B82F6"
-              />
-            </View>
-            <ThemedText style={styles.loadingText}>
-              Loading your journey...
-            </ThemedText>
-          </View>
-        </LinearGradient>
+        <View style={styles.loadingContainer}>
+          <MaterialCommunityIcons
+            name="heart-pulse"
+            size={24}
+            color="#3B82F6"
+          />
+          <ThemedText style={styles.loadingText}>
+            Loading...
+          </ThemedText>
+        </View>
       </View>
     );
   }
 
   const { days, hours, minutes, seconds } = getTimeDifference();
 
-  const glowBorderColor = glowAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: ["rgba(59, 130, 246, 0.4)", "rgba(59, 130, 246, 0.8)"],
-  });
-
-  const shimmerOpacity = shimmerAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0.3, 0.8],
-  });
-
   return (
-    <Animated.View
-      style={[styles.timerCard, { transform: [{ scale: pulseAnim }] }]}
-    >
+    <>
       <Animated.View
-        style={[styles.glowBorder, { borderColor: glowBorderColor }]}
+        style={[styles.timerCard, { transform: [{ scale: pulseAnim }] }]}
       >
         <LinearGradient
           colors={[
-            "rgba(59, 130, 246, 0.15)",
-            "rgba(99, 102, 241, 0.12)",
-            "rgba(139, 92, 246, 0.1)",
+            "rgba(255, 255, 255, 0.05)",
             "rgba(59, 130, 246, 0.08)",
+            "rgba(255, 255, 255, 0.02)",
           ]}
-          locations={[0, 0.3, 0.7, 1]}
           style={styles.timerGradient}
         >
-          {/* Header Section */}
-          <View style={styles.timerHeader}>
-            <View style={styles.iconContainer}>
-              <LinearGradient
-                colors={["rgba(59, 130, 246, 0.3)", "rgba(99, 102, 241, 0.2)"]}
-                style={styles.iconGradientBg}
-              >
-                <MaterialCommunityIcons
-                  name="glass-cocktail-off"
-                  size={28}
-                  color="#3B82F6"
-                />
-              </LinearGradient>
-            </View>
-            <View style={styles.headerTextContainer}>
-              <ThemedText style={styles.timerTitle}>
-                You've been free from alcohol for
-              </ThemedText>
-            </View>
+          {/* Clean Header */}
+          <View style={styles.header}>
+            <ThemedText style={styles.title}>
+              I've been sober for
+            </ThemedText>
           </View>
 
-          {/* Time Display Section */}
-          <View style={styles.timeDisplayContainer}>
-            <Animated.View
-              style={[styles.shimmerOverlay, { opacity: shimmerOpacity }]}
-            />
-            <View style={styles.timeDisplay}>
+          {/* Elegant Time Display */}
+          <View style={styles.timeContainer}>
+            <View style={styles.timeRow}>
               <View style={styles.timeUnit}>
-                <View style={styles.timeNumberContainer}>
-                  <ThemedText style={styles.timeNumber}>{days}</ThemedText>
-                </View>
-                <ThemedText style={styles.timeLabel}>DAYS</ThemedText>
+                <ThemedText style={styles.timeNumber}>{days}</ThemedText>
+                <ThemedText style={styles.timeLabel}>days</ThemedText>
               </View>
-
-              <View style={styles.timeSeparator}>
-                <View style={styles.separatorLine} />
-              </View>
-
+              
+              <ThemedText style={styles.separator}>:</ThemedText>
+              
               <View style={styles.timeUnit}>
-                <View style={styles.timeNumberContainer}>
-                  <ThemedText style={styles.timeNumber}>
-                    {hours.toString().padStart(2, "0")}
-                  </ThemedText>
-                </View>
-                <ThemedText style={styles.timeLabel}>HOURS</ThemedText>
+                <ThemedText style={styles.timeNumber}>
+                  {hours.toString().padStart(2, "0")}
+                </ThemedText>
+                <ThemedText style={styles.timeLabel}>hrs</ThemedText>
               </View>
-
-              <View style={styles.timeSeparator}>
-                <View style={styles.separatorLine} />
-              </View>
-
+              
+              <ThemedText style={styles.separator}>:</ThemedText>
+              
               <View style={styles.timeUnit}>
-                <View style={styles.timeNumberContainer}>
-                  <ThemedText style={styles.timeNumber}>
-                    {minutes.toString().padStart(2, "0")}
-                  </ThemedText>
-                </View>
-                <ThemedText style={styles.timeLabel}>MIN</ThemedText>
+                <ThemedText style={styles.timeNumber}>
+                  {minutes.toString().padStart(2, "0")}
+                </ThemedText>
+                <ThemedText style={styles.timeLabel}>min</ThemedText>
               </View>
-
-              <View style={styles.timeSeparator}>
-                <View style={styles.separatorLine} />
-              </View>
-
+              
+              <ThemedText style={styles.separator}>:</ThemedText>
+              
               <View style={styles.timeUnit}>
-                <View style={styles.timeNumberContainer}>
-                  <ThemedText style={styles.timeNumber}>
-                    {seconds.toString().padStart(2, "0")}
-                  </ThemedText>
-                </View>
-                <ThemedText style={styles.timeLabel}>SEC</ThemedText>
+                <ThemedText style={styles.timeNumber}>
+                  {seconds.toString().padStart(2, "0")}
+                </ThemedText>
+                <ThemedText style={styles.timeLabel}>sec</ThemedText>
               </View>
             </View>
           </View>
 
-          {/* Reset Button */}
-          <View style={styles.resetButtonContainer}>
+          {/* Buttons Row */}
+          <View style={styles.buttonsContainer}>
+            {/* Reset Button */}
             <Animated.View style={{ transform: [{ scale: resetButtonScale }] }}>
               <TouchableOpacity
                 style={styles.resetButton}
                 onPress={resetSobrietyTimer}
-                activeOpacity={0.8}
+                activeOpacity={0.7}
               >
-                <LinearGradient
-                  colors={["rgba(239, 68, 68, 0.9)", "rgba(220, 38, 38, 0.9)"]}
-                  style={styles.resetButtonGradient}
-                >
-                  <MaterialCommunityIcons
-                    name="refresh"
-                    size={16}
-                    color="#FFFFFF"
-                  />
-                  <ThemedText style={styles.resetButtonText}>
-                    I Drank
-                  </ThemedText>
-                </LinearGradient>
+                <MaterialCommunityIcons
+                  name="refresh"
+                  size={14}
+                  color="#EF4444"
+                />
+                <ThemedText style={styles.resetButtonText}>
+                  I Drank
+                </ThemedText>
+              </TouchableOpacity>
+            </Animated.View>
+
+            {/* Motivation Button */}
+            <Animated.View style={{ transform: [{ scale: motivationButtonScale }] }}>
+              <TouchableOpacity
+                style={styles.motivationButton}
+                onPress={handleMotivationPress}
+                activeOpacity={0.7}
+              >
+                <MaterialCommunityIcons
+                  name="heart"
+                  size={14}
+                  color="#3B82F6"
+                />
+                <ThemedText style={styles.motivationButtonText}>
+                  Motivation
+                </ThemedText>
               </TouchableOpacity>
             </Animated.View>
           </View>
         </LinearGradient>
       </Animated.View>
-    </Animated.View>
+
+      {/* Motivation Modal */}
+      <MotivationModal
+        visible={showMotivationModal}
+        onClose={() => setShowMotivationModal(false)}
+      />
+    </>
   );
 };
 
 const styles = StyleSheet.create({
   timerCard: {
-    marginBottom: 32,
-    borderRadius: 32,
+    marginBottom: 16,
+    borderRadius: 16,
     overflow: "hidden",
     shadowColor: "#3B82F6",
-    shadowOffset: { width: 0, height: 16 },
-    shadowOpacity: 0.5,
-    shadowRadius: 32,
-    elevation: 20,
-  },
-  glowBorder: {
-    borderWidth: 1.5,
-    borderColor: "rgba(59, 130, 246, 0.8)",
-    borderRadius: 32,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 12,
+    elevation: 8,
   },
   timerGradient: {
-    padding: 32,
-    borderRadius: 30,
+    padding: 18,
+    borderWidth: 1,
+    borderColor: "rgba(59, 130, 246, 0.15)",
+    borderRadius: 16,
   },
-  timerHeader: {
+  header: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 28,
-    gap: 20,
-  },
-  iconContainer: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
     justifyContent: "center",
-    alignItems: "center",
-    shadowColor: "#3B82F6",
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.4,
-    shadowRadius: 16,
-    elevation: 12,
+    marginBottom: 14,
+    gap: 8,
   },
-  iconGradientBg: {
-    flex: 1,
-    width: "100%",
-    height: "100%",
-    borderRadius: 32,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  headerTextContainer: {
-    flex: 1,
-  },
-  timerTitle: {
-    fontSize: 22,
-    fontFamily: "Geologica",
+  title: {
+    fontSize: 16,
+    fontFamily: "RethinkSans",
     color: "#FFFFFF",
     fontWeight: "700",
-    lineHeight: 28,
-    marginBottom: 10,
+    opacity: 0.9,
   },
-  timeDisplayContainer: {
-    backgroundColor: "rgba(59, 130, 246, 0.08)",
-    borderRadius: 28,
-    padding: 24,
-    marginBottom: 28,
-    borderWidth: 1,
-    borderColor: "rgba(59, 130, 246, 0.25)",
-    position: "relative",
-    overflow: "hidden",
+  timeContainer: {
+    marginBottom: 14,
   },
-  shimmerOverlay: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: "rgba(59, 130, 246, 0.05)",
-    borderRadius: 28,
-  },
-  timeDisplay: {
+  timeRow: {
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
-    paddingHorizontal: 0,
+    justifyContent: "center",
+    gap: 12,
   },
   timeUnit: {
     alignItems: "center",
-    flex: 1,
-  },
-  timeNumberContainer: {
-    backgroundColor: "rgba(59, 130, 246, 0.15)",
-    borderRadius: 20,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    marginBottom: 10,
-    minWidth: 66,
-    borderWidth: 1,
-    borderColor: "rgba(59, 130, 246, 0.3)",
-    shadowColor: "#3B82F6",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    elevation: 4,
+    minWidth: 32,
   },
   timeNumber: {
-    fontSize: 22,
+    fontSize: 28,
     fontFamily: "Geologica",
     color: "#3B82F6",
-    fontWeight: "bold",
+    fontWeight: "600",
+    lineHeight: 32,
     textAlign: "center",
-    lineHeight: 26,
   },
   timeLabel: {
-    fontSize: 11,
-    fontFamily: "RethinkSans",
-    color: "#9CA3AF",
-    fontWeight: "600",
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
-  },
-  timeSeparator: {
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 8,
-    height: 40,
-  },
-  separatorLine: {
-    width: 2,
-    height: 24,
-    backgroundColor: "rgba(59, 130, 246, 0.3)",
-    borderRadius: 1,
-  },
-  resetButtonContainer: {
-    alignItems: "center",
-  },
-  resetButton: {
-    borderRadius: 25,
-    overflow: "hidden",
-    shadowColor: "#EF4444",
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.4,
-    shadowRadius: 20,
-    elevation: 10,
-  },
-  resetButtonGradient: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 16,
-    paddingHorizontal: 28,
-    gap: 12,
-  },
-  resetButtonText: {
-    fontSize: 16,
-    fontFamily: "Geologica",
-    color: "#FFFFFF",
-    fontWeight: "700",
-    letterSpacing: 0.3,
-  },
-  loadingContainer: {
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 48,
-    gap: 16,
-  },
-  loadingIconContainer: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: "rgba(59, 130, 246, 0.15)",
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: "rgba(59, 130, 246, 0.3)",
-  },
-  loadingText: {
-    fontSize: 17,
+    fontSize: 10,
     fontFamily: "RethinkSans",
     color: "#9CA3AF",
     fontWeight: "500",
+    marginTop: 2,
+    textAlign: "center",
+  },
+  separator: {
+    fontSize: 24,
+    fontFamily: "Geologica",
+    color: "rgba(59, 130, 246, 0.5)",
+    fontWeight: "300",
+    marginBottom: 12,
+  },
+  buttonsContainer: {
+    flexDirection: "row",
+    justifyContent: "center",
+    gap: 12,
+  },
+  resetButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    backgroundColor: "rgba(239, 68, 68, 0.1)",
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: "rgba(239, 68, 68, 0.2)",
+    gap: 6,
+  },
+  resetButtonText: {
+    fontSize: 12,
+    fontFamily: "RethinkSans",
+    color: "#EF4444",
+    fontWeight: "500",
+  },
+  motivationButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    backgroundColor: "rgba(59, 130, 246, 0.1)",
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: "rgba(59, 130, 246, 0.2)",
+    gap: 6,
+  },
+  motivationButtonText: {
+    fontSize: 12,
+    fontFamily: "RethinkSans",
+    color: "#3B82F6",
+    fontWeight: "500",
+  },
+  loadingContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 24,
+    gap: 12,
+  },
+  loadingText: {
+    fontSize: 14,
+    fontFamily: "RethinkSans",
+    color: "#9CA3AF",
+    fontWeight: "400",
   },
 });

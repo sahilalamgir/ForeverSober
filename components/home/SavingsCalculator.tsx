@@ -5,17 +5,24 @@ import {
   Animated,
   TextInput,
   StyleSheet,
+  Modal,
+  Dimensions,
 } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { ThemedText } from "@/components/ThemedText";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { LinearGradient } from "expo-linear-gradient";
+import * as Haptics from "expo-haptics";
+
+const { width } = Dimensions.get("window");
 
 export const SavingsCalculator: React.FC = () => {
   const [sobrietyStartTime, setSobrietyStartTime] = useState<Date | null>(null);
   const [costPerDrink, setCostPerDrink] = useState(12); // Default $12 per drink
   const [drinksPerDay, setDrinksPerDay] = useState(3); // Default 3 drinks per day
-  const [showSettings, setShowSettings] = useState(false);
+  const [showSettingsModal, setShowSettingsModal] = useState(false);
+  const [tempCostPerDrink, setTempCostPerDrink] = useState(12);
+  const [tempDrinksPerDay, setTempDrinksPerDay] = useState(3);
   const pulseAnim = useRef(new Animated.Value(1)).current;
   const shimmerAnim = useRef(new Animated.Value(0)).current;
 
@@ -82,20 +89,50 @@ export const SavingsCalculator: React.FC = () => {
       const storedCost = await AsyncStorage.getItem("costPerDrink");
       const storedDrinks = await AsyncStorage.getItem("drinksPerDay");
 
-      if (storedCost) setCostPerDrink(parseFloat(storedCost));
-      if (storedDrinks) setDrinksPerDay(parseInt(storedDrinks));
+      if (storedCost) {
+        const cost = parseFloat(storedCost);
+        setCostPerDrink(cost);
+        setTempCostPerDrink(cost);
+      }
+      if (storedDrinks) {
+        const drinks = parseInt(storedDrinks);
+        setDrinksPerDay(drinks);
+        setTempDrinksPerDay(drinks);
+      }
     } catch (error) {
       console.error("Error loading savings settings:", error);
     }
   };
 
-  const saveSavingsSettings = async () => {
+  const saveSavingsSettings = async (cost: number, drinks: number) => {
     try {
-      await AsyncStorage.setItem("costPerDrink", costPerDrink.toString());
-      await AsyncStorage.setItem("drinksPerDay", drinksPerDay.toString());
+      await AsyncStorage.setItem("costPerDrink", cost.toString());
+      await AsyncStorage.setItem("drinksPerDay", drinks.toString());
+      setCostPerDrink(cost);
+      setDrinksPerDay(drinks);
     } catch (error) {
       console.error("Error saving settings:", error);
     }
+  };
+
+  const handleOpenSettings = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    setTempCostPerDrink(costPerDrink);
+    setTempDrinksPerDay(drinksPerDay);
+    setShowSettingsModal(true);
+  };
+
+  const handleSaveSettings = async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    await saveSavingsSettings(tempCostPerDrink, tempDrinksPerDay);
+    setShowSettingsModal(false);
+  };
+
+  const handleCancelSettings = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    setTempCostPerDrink(costPerDrink);
+    setTempDrinksPerDay(drinksPerDay);
+    setShowSettingsModal(false);
   };
 
   const calculateSavings = () => {
@@ -126,201 +163,390 @@ export const SavingsCalculator: React.FC = () => {
   });
 
   return (
-    <Animated.View
-      style={[styles.savingsCard, { transform: [{ scale: pulseAnim }] }]}
-    >
-      <LinearGradient
-        colors={["rgba(16, 185, 129, 0.2)", "rgba(16, 185, 129, 0.1)"]}
-        style={styles.savingsGradient}
+    <>
+      <Animated.View
+        style={[styles.savingsCard, { transform: [{ scale: pulseAnim }] }]}
       >
-        <View style={styles.savingsHeader}>
-          <View style={styles.savingsIconContainer}>
-            <MaterialCommunityIcons
-              name="piggy-bank"
-              size={28}
-              color="#10B981"
-            />
-          </View>
-          <ThemedText style={styles.savingsTitle}>Money Saved</ThemedText>
-          <TouchableOpacity
-            style={styles.savingsSettingsButton}
-            onPress={() => setShowSettings(!showSettings)}
-          >
-            <MaterialCommunityIcons name="cog" size={20} color="#10B981" />
-          </TouchableOpacity>
-        </View>
-
-        <Animated.View
-          style={[styles.savingsAmountContainer, { opacity: shimmerOpacity }]}
+        <LinearGradient
+          colors={[
+            "rgba(255, 255, 255, 0.05)",
+            "rgba(16, 185, 129, 0.08)",
+            "rgba(255, 255, 255, 0.02)",
+          ]}
+          style={styles.savingsGradient}
         >
-          <ThemedText style={styles.savingsCurrency}>$</ThemedText>
-          <ThemedText style={styles.savingsAmount}>
-            {totalSaved.toFixed(0)}
-          </ThemedText>
-        </Animated.View>
-
-        <ThemedText style={styles.savingsDescription}>
-          in {days} days of sobriety
-        </ThemedText>
-
-        {showSettings && (
-          <View style={styles.savingsSettings}>
-            <View style={styles.savingsSettingRow}>
-              <ThemedText style={styles.savingsSettingLabel}>
-                Cost per drink:
-              </ThemedText>
-              <TextInput
-                style={styles.savingsSettingInput}
-                value={`$${costPerDrink}`}
-                onChangeText={(text) => {
-                  const num = parseFloat(text.replace("$", "")) || 0;
-                  setCostPerDrink(num);
-                }}
-                onBlur={saveSavingsSettings}
-                keyboardType="numeric"
+          <View style={styles.savingsHeader}>
+              <MaterialCommunityIcons
+                name="piggy-bank"
+              size={18}
+                color="#10B981"
               />
-            </View>
-            <View style={styles.savingsSettingRow}>
-              <ThemedText style={styles.savingsSettingLabel}>
-                Drinks per day:
-              </ThemedText>
-              <TextInput
-                style={styles.savingsSettingInput}
-                value={drinksPerDay.toString()}
-                onChangeText={(text) => {
-                  const num = parseInt(text) || 0;
-                  setDrinksPerDay(num);
-                }}
-                onBlur={saveSavingsSettings}
-                keyboardType="numeric"
-              />
-            </View>
+            <ThemedText style={styles.savingsTitle}>Money Saved</ThemedText>
+            <TouchableOpacity
+              style={styles.savingsSettingsButton}
+              onPress={handleOpenSettings}
+            >
+              <MaterialCommunityIcons name="cog" size={16} color="#10B981" />
+            </TouchableOpacity>
           </View>
-        )}
-      </LinearGradient>
-    </Animated.View>
+
+          <View style={styles.savingsAmountContainer}>
+            <ThemedText style={styles.savingsCurrency}>$</ThemedText>
+            <ThemedText style={styles.savingsAmount}>
+              {totalSaved.toFixed(0)}
+            </ThemedText>
+          </View>
+
+          <ThemedText style={styles.savingsDescription}>
+            saved in {days} days
+          </ThemedText>
+        </LinearGradient>
+      </Animated.View>
+
+      {/* Settings Modal */}
+      <Modal
+        visible={showSettingsModal}
+        transparent
+        animationType="fade"
+        onRequestClose={handleCancelSettings}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <LinearGradient
+              colors={[
+                "#0D4D3A",
+                "#0F5A42", 
+                "#10604A",
+                "#0B3D2E",
+              ]}
+              style={styles.modalGradient}
+            >
+              {/* Modal Header */}
+              <View style={styles.modalHeader}>
+                <MaterialCommunityIcons
+                  name="piggy-bank"
+                  size={24}
+                  color="#10B981"
+                />
+                <ThemedText style={styles.modalTitle}>
+                  Savings Settings
+                </ThemedText>
+                <TouchableOpacity
+                  style={styles.modalCloseButton}
+                  onPress={handleCancelSettings}
+                >
+                  <MaterialCommunityIcons
+                    name="close"
+                    size={20}
+                    color="#9CA3AF"
+                  />
+                </TouchableOpacity>
+              </View>
+
+              {/* Settings Form */}
+              <View style={styles.settingsForm}>
+                <View style={styles.settingRow}>
+                  <View style={styles.settingLabelContainer}>
+                    <MaterialCommunityIcons
+                      name="cash"
+                      size={18}
+                      color="#10B981"
+                    />
+                    <ThemedText style={styles.settingLabel}>
+                      Cost per drink
+                    </ThemedText>
+                  </View>
+                  <View style={styles.inputContainer}>
+                    <ThemedText style={styles.currencySymbol}>$</ThemedText>
+                    <TextInput
+                      style={styles.settingInput}
+                      value={tempCostPerDrink.toString()}
+                      onChangeText={(text) => {
+                        const num = parseFloat(text) || 0;
+                        setTempCostPerDrink(num);
+                      }}
+                      keyboardType="numeric"
+                      placeholder="12"
+                      placeholderTextColor="#9CA3AF"
+                    />
+                  </View>
+                </View>
+
+                <View style={styles.settingRow}>
+                  <View style={styles.settingLabelContainer}>
+                    <MaterialCommunityIcons
+                      name="glass-cocktail"
+                      size={18}
+                      color="#10B981"
+                    />
+                    <ThemedText style={styles.settingLabel}>
+                      Drinks per day
+                    </ThemedText>
+                  </View>
+                  <View style={styles.inputContainer}>
+                    <TextInput
+                      style={[styles.settingInput, { paddingLeft: 16 }]}
+                      value={tempDrinksPerDay.toString()}
+                      onChangeText={(text) => {
+                        const num = parseInt(text) || 0;
+                        setTempDrinksPerDay(num);
+                      }}
+                      keyboardType="numeric"
+                      placeholder="3"
+                      placeholderTextColor="#9CA3AF"
+                    />
+                  </View>
+                </View>
+              </View>
+
+              {/* Action Buttons */}
+              <View style={styles.modalActions}>
+                <TouchableOpacity
+                  style={styles.cancelButton}
+                  onPress={handleCancelSettings}
+                >
+                  <ThemedText style={styles.cancelButtonText}>
+                    Cancel
+                  </ThemedText>
+                </TouchableOpacity>
+                
+                <TouchableOpacity
+                  style={styles.saveButton}
+                  onPress={handleSaveSettings}
+                >
+                  <LinearGradient
+                    colors={["#10B981", "#059669"]}
+                    style={styles.saveButtonGradient}
+                  >
+                    <MaterialCommunityIcons
+                      name="check"
+                      size={18}
+                      color="#FFFFFF"
+                    />
+                    <ThemedText style={styles.saveButtonText}>
+                      Save Changes
+                    </ThemedText>
+                  </LinearGradient>
+                </TouchableOpacity>
+              </View>
+            </LinearGradient>
+          </View>
+        </View>
+      </Modal>
+    </>
   );
 };
 
 const styles = StyleSheet.create({
   savingsCard: {
-    marginBottom: 32,
-    borderRadius: 32,
+    marginBottom: 16,
+    borderRadius: 16,
     overflow: "hidden",
     shadowColor: "#10B981",
-    shadowOffset: { width: 0, height: 16 },
-    shadowOpacity: 0.3,
-    shadowRadius: 24,
-    elevation: 15,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 12,
+    elevation: 8,
   },
   savingsGradient: {
-    padding: 32,
-    borderRadius: 32,
+    padding: 18,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: "rgba(16, 185, 129, 0.3)",
+    borderColor: "rgba(16, 185, 129, 0.15)",
   },
   savingsHeader: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 20,
-  },
-  savingsIconContainer: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: "rgba(16, 185, 129, 0.2)",
     justifyContent: "center",
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: "rgba(16, 185, 129, 0.4)",
+    marginBottom: 14,
+    gap: 8,
   },
   savingsTitle: {
-    fontSize: 20,
-    fontFamily: "Geologica",
+    fontSize: 16,
+    fontFamily: "RethinkSans",
     color: "#FFFFFF",
-    fontWeight: "700",
-    flex: 1,
-    marginLeft: 16,
+    fontWeight: "500",
+    opacity: 0.9,
   },
   savingsSettingsButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: "rgba(16, 185, 129, 0.2)",
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: "rgba(16, 185, 129, 0.1)",
     justifyContent: "center",
     alignItems: "center",
     borderWidth: 1,
-    borderColor: "rgba(16, 185, 129, 0.3)",
+    borderColor: "rgba(16, 185, 129, 0.2)",
+    position: "absolute",
+    right: 0,
   },
   savingsAmountContainer: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "rgba(16, 185, 129, 0.15)",
-    borderRadius: 20,
-    padding: 24,
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: "rgba(16, 185, 129, 0.3)",
     justifyContent: "center",
-    minHeight: 80,
+    marginBottom: 12,
   },
   savingsCurrency: {
-    fontSize: 24,
+    fontSize: 18,
     fontFamily: "Geologica",
     color: "#10B981",
-    fontWeight: "bold",
+    fontWeight: "600",
     marginRight: 2,
-    lineHeight: 32,
+    opacity: 0.8,
   },
   savingsAmount: {
-    fontSize: 40,
+    fontSize: 32,
     fontFamily: "Geologica",
     color: "#10B981",
-    fontWeight: "bold",
-    textShadowColor: "rgba(16, 185, 129, 0.5)",
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 8,
-    lineHeight: 48,
+    fontWeight: "600",
+    lineHeight: 36,
   },
   savingsDescription: {
-    fontSize: 16,
+    fontSize: 12,
     fontFamily: "RethinkSans",
-    color: "#9CA3AF",
+    color: "rgba(156, 163, 175, 0.8)",
     textAlign: "center",
     fontWeight: "500",
   },
-  savingsSettings: {
-    marginTop: 20,
+  
+  // Modal Styles
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0, 0, 0, 0.8)",
+    justifyContent: "center",
+    alignItems: "center",
     padding: 20,
-    backgroundColor: "rgba(16, 185, 129, 0.1)",
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: "rgba(16, 185, 129, 0.2)",
   },
-  savingsSettingRow: {
+  modalContent: {
+    width: "100%",
+    maxWidth: 350,
+    borderRadius: 20,
+    overflow: "hidden",
+    shadowColor: "#000000",
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.3,
+    shadowRadius: 20,
+    elevation: 15,
+  },
+  modalGradient: {
+    padding: 24,
+    borderWidth: 1,
+    borderColor: "rgba(16, 185, 129, 0.3)",
+  },
+  modalHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 24,
+    position: "relative",
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontFamily: "Geologica",
+    color: "#FFFFFF",
+    fontWeight: "700",
+    marginLeft: 8,
+  },
+  modalCloseButton: {
+    position: "absolute",
+    right: 0,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: "rgba(156, 163, 175, 0.1)",
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "rgba(156, 163, 175, 0.2)",
+  },
+  settingsForm: {
+    gap: 20,
+    marginBottom: 24,
+  },
+  settingRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginBottom: 12,
   },
-  savingsSettingLabel: {
-    fontSize: 14,
+  settingLabelContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    flex: 1,
+    gap: 8,
+  },
+  settingLabel: {
+    fontSize: 16,
     fontFamily: "RethinkSans",
     color: "#FFFFFF",
-    fontWeight: "600",
-    flex: 1,
+    fontWeight: "500",
   },
-  savingsSettingInput: {
+  inputContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "rgba(16, 185, 129, 0.1)",
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "rgba(16, 185, 129, 0.3)",
+    overflow: "hidden",
+  },
+  currencySymbol: {
+    fontSize: 16,
+    fontFamily: "Geologica",
+    color: "#10B981",
+    fontWeight: "600",
+    paddingLeft: 12,
+  },
+  settingInput: {
+    fontSize: 16,
+    fontFamily: "Geologica",
+    color: "#FFFFFF",
+    fontWeight: "500",
+    padding: 12,
+    textAlign: "center",
+    minWidth: 80,
+  },
+  modalActions: {
+    flexDirection: "row",
+    gap: 12,
+  },
+  cancelButton: {
+    flex: 1,
+    height: 48,
+    backgroundColor: "rgba(156, 163, 175, 0.1)",
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "rgba(156, 163, 175, 0.2)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  cancelButtonText: {
+    fontSize: 14,
+    fontFamily: "Geologica",
+    color: "#9CA3AF",
+    fontWeight: "600",
+  },
+  saveButton: {
+    flex: 1,
+    height: 48,
+    borderRadius: 12,
+    overflow: "hidden",
+    shadowColor: "#10B981",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+  saveButtonGradient: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+  },
+  saveButtonText: {
     fontSize: 14,
     fontFamily: "Geologica",
     color: "#FFFFFF",
-    backgroundColor: "rgba(16, 185, 129, 0.2)",
-    borderWidth: 1,
-    borderColor: "rgba(16, 185, 129, 0.4)",
-    borderRadius: 8,
-    padding: 8,
-    textAlign: "center",
-    minWidth: 80,
+    fontWeight: "600",
   },
 });

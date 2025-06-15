@@ -11,6 +11,7 @@ import { IconSymbol } from "@/components/ui/IconSymbol";
 import TabBarBackground from "@/components/ui/TabBarBackground";
 import { Colors } from "@/constants/Colors";
 import { useColorScheme } from "@/hooks/useColorScheme";
+import { useTabVisibility } from "@/contexts/TabVisibilityContext";
 
 const CustomHapticTab = (props: any) => {
   return (
@@ -26,6 +27,7 @@ const CustomHapticTab = (props: any) => {
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
+  const { isTabBarVisible } = useTabVisibility();
 
   return (
     <Tabs
@@ -57,6 +59,7 @@ export default function TabLayout() {
           paddingTop: 6,
           paddingBottom: Platform.OS === "ios" ? 32 : 12,
           elevation: 0,
+          display: isTabBarVisible ? "flex" : "none",
         },
         tabBarLabelStyle: {
           fontSize: 11,

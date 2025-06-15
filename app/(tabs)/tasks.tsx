@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   StyleSheet,
   View,
   Dimensions,
   Animated,
   ScrollView,
+  Alert,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
@@ -15,13 +16,15 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { useAuth } from "@/contexts/AuthContext";
+import { useTabVisibility } from "@/contexts/TabVisibilityContext";
+import { useTaskGeneration } from "@/hooks/useTaskGeneration";
 
 // Import modular components
 import TaskHeader from "@/components/tasks/TaskHeader";
 import WelcomeScreen from "@/components/tasks/WelcomeScreen";
 import ProgressBar from "@/components/tasks/ProgressBar";
 import TasksList from "@/components/tasks/TasksList";
-import RegenerateButton from "@/components/tasks/RegenerateButton";
+import CountdownTimer from "@/components/tasks/CountdownTimer";
 import TaskHistoryModal from "@/components/tasks/TaskHistoryModal";
 import FloatingParticles from "@/components/tasks/FloatingParticles";
 
@@ -283,17 +286,22 @@ const TASK_CATEGORIES = {
 
 export default function TasksScreen() {
   const { user } = useAuth();
-  const [hasGeneratedToday, setHasGeneratedToday] = useState(false);
+  const { setTabBarVisible } = useTabVisibility();
+  const { generateAITasks, isGenerating, error: aiError } = useTaskGeneration();
+
   const [todayTasks, setTodayTasks] = useState<Task[]>([]);
+  const [hasGeneratedToday, setHasGeneratedToday] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const [buttonScale] = useState(new Animated.Value(1));
-  const [progressAnimation] = useState(new Animated.Value(0));
   const [showCompleted, setShowCompleted] = useState(false);
-  const [showTaskHistory, setShowTaskHistory] = useState(false);
   const [historicalTasks, setHistoricalTasks] = useState<{
     [key: string]: Task[];
   }>({});
-  const [fadeAnim] = useState(new Animated.Value(0));
+  const [showHistory, setShowHistory] = useState(false);
+
+  // Animations
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const progressAnimation = useRef(new Animated.Value(0)).current;
+  const buttonScale = useRef(new Animated.Value(1)).current;
 
   const today = new Date().toDateString();
 
@@ -307,7 +315,22 @@ export default function TasksScreen() {
       duration: 800,
       useNativeDriver: true,
     }).start();
-  }, []);
+
+    // Hide tab bar when this screen loads
+    setTabBarVisible(false);
+
+    // Cleanup function to restore tab bar when component unmounts
+    return () => {
+      setTabBarVisible(true);
+    };
+  }, [setTabBarVisible]);
+
+  // Control tab bar visibility based on task generation status
+  useEffect(() => {
+    if (!isLoading) {
+      setTabBarVisible(hasGeneratedToday);
+    }
+  }, [hasGeneratedToday, isLoading, setTabBarVisible]);
 
   const loadHistoricalTasks = async () => {
     try {
@@ -360,6 +383,8 @@ export default function TasksScreen() {
   };
 
   const generateTasks = async () => {
+    if (isGenerating) return; // Prevent multiple simultaneous generations
+    
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
 
     // Animate button press
@@ -377,7 +402,57 @@ export default function TasksScreen() {
     ]).start();
 
     try {
-      // Load user interests from AsyncStorage
+      // Show loading state
+      setIsLoading(true);
+
+      // Generate AI tasks based on onboarding answers
+      const aiTasks = await generateAITasks();
+
+      // Save to storage
+      const userId = user?.id || "guest";
+      await AsyncStorage.setItem(`tasks_last_generated_${userId}`, today);
+      await AsyncStorage.setItem(
+        `tasks_today_${userId}_${today}`,
+        JSON.stringify(aiTasks)
+      );
+
+      setTodayTasks(aiTasks);
+      setHasGeneratedToday(true);
+
+      // Animate in the new tasks
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 800,
+        useNativeDriver: true,
+      }).start();
+
+    } catch (error) {
+      console.error("Error generating AI tasks:", error);
+      
+      // Show error alert and fall back to manual generation if needed
+      Alert.alert(
+        "Task Generation Failed",
+        "We couldn't generate personalized tasks right now. Would you like to try again or use standard tasks?",
+        [
+          {
+            text: "Try Again",
+            onPress: () => generateTasks(),
+          },
+          {
+            text: "Use Standard Tasks",
+            onPress: () => generateFallbackTasks(),
+          },
+        ]
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Fallback function for when AI generation fails
+  const generateFallbackTasks = async () => {
+    try {
+      // Load user interests from AsyncStorage for fallback
       const userInterestsData = await AsyncStorage.getItem("userInterests");
       let userInterests: Record<string, boolean> = {};
 
@@ -385,123 +460,88 @@ export default function TasksScreen() {
         userInterests = JSON.parse(userInterestsData);
       }
 
-      // Map interests to task categories
-      const interestToCategoryMap: Record<string, string> = {
-        exercise: "fitness",
-        yoga: "mindfulness",
-        sports: "fitness",
-        nutrition: "nutrition",
-        music: "creativity",
-        art: "creativity",
-        writing: "creativity",
-        photography: "creativity",
-        reading: "learning",
-        languages: "learning",
-        skills: "learning",
-        technology: "learning",
-        volunteering: "social",
-        socializing: "social",
-        networking: "social",
-        gardening: "nature",
-        hiking: "nature",
-        travel: "nature",
-        mindfulness: "mindfulness",
-        spirituality: "mindfulness",
-        selfcare: "selfcare",
-      };
+      // Create some basic tasks as fallback
+      const fallbackTasks: Task[] = [
+        {
+          id: `fallback_1_${Date.now()}`,
+          title: "Morning Meditation",
+          description: "Start your day with 10 minutes of mindfulness",
+          category: "mindfulness",
+          completed: false,
+          icon: "meditation",
+        },
+        {
+          id: `fallback_2_${Date.now()}`,
+          title: "Drink Water",
+          description: "Stay hydrated throughout the day",
+          category: "selfcare",
+          completed: false,
+          icon: "cup-water",
+        },
+        {
+          id: `fallback_3_${Date.now()}`,
+          title: "Take a Walk",
+          description: "Get some fresh air and movement",
+          category: "fitness",
+          completed: false,
+          icon: "walk",
+        },
+        {
+          id: `fallback_4_${Date.now()}`,
+          title: "Read Something",
+          description: "Spend time learning or being inspired",
+          category: "learning",
+          completed: false,
+          icon: "book-open-page-variant",
+        },
+        {
+          id: `fallback_5_${Date.now()}`,
+          title: "Connect with Someone",
+          description: "Reach out to a friend or family member",
+          category: "social",
+          completed: false,
+          icon: "phone",
+        },
+        {
+          id: `fallback_6_${Date.now()}`,
+          title: "Practice Gratitude",
+          description: "Write down three things you're thankful for",
+          category: "mindfulness",
+          completed: false,
+          icon: "heart-multiple",
+        },
+        {
+          id: `fallback_7_${Date.now()}`,
+          title: "Healthy Meal",
+          description: "Prepare or enjoy a nutritious meal",
+          category: "nutrition",
+          completed: false,
+          icon: "food-apple",
+        },
+        {
+          id: `fallback_8_${Date.now()}`,
+          title: "Self-Care Time",
+          description: "Do something kind for yourself",
+          category: "selfcare",
+          completed: false,
+          icon: "heart",
+        },
+      ];
 
-      // Get categories based on user's enabled interests
-      const enabledInterests = Object.keys(userInterests).filter(
-        (interest) => userInterests[interest]
-      );
-
-      const preferredCategories = enabledInterests
-        .map((interest) => interestToCategoryMap[interest])
-        .filter(
-          (category) =>
-            category &&
-            TASK_CATEGORIES[category as keyof typeof TASK_CATEGORIES]
-        );
-
-      // Remove duplicates
-      const uniqueCategories = [...new Set(preferredCategories)];
-
-      // If no interests selected, use all categories
-      const categoriesToUse =
-        uniqueCategories.length > 0
-          ? uniqueCategories
-          : Object.keys(TASK_CATEGORIES);
-
-      const selectedTasks: Task[] = [];
-      const targetTaskCount = 6;
-      const tasksPerCategory = Math.max(
-        1,
-        Math.floor(targetTaskCount / categoriesToUse.length)
-      );
-
-      // Generate tasks from preferred categories
-      categoriesToUse.forEach((category) => {
-        const categoryTasks =
-          TASK_CATEGORIES[category as keyof typeof TASK_CATEGORIES];
-        const shuffled = [...categoryTasks].sort(() => Math.random() - 0.5);
-        const selected = shuffled.slice(0, tasksPerCategory);
-
-        selected.forEach((task, index) => {
-          selectedTasks.push({
-            id: `${category}_${index}_${Date.now()}`,
-            title: task.title,
-            description: task.description,
-            category: category,
-            completed: false,
-            icon: task.icon,
-          });
-        });
-      });
-
-      // Fill remaining slots if we have fewer than target count
-      while (
-        selectedTasks.length < targetTaskCount &&
-        categoriesToUse.length > 0
-      ) {
-        const randomCategory =
-          categoriesToUse[Math.floor(Math.random() * categoriesToUse.length)];
-        const categoryTasks =
-          TASK_CATEGORIES[randomCategory as keyof typeof TASK_CATEGORIES];
-        const availableTasks = categoryTasks.filter(
-          (task) =>
-            !selectedTasks.some((selected) => selected.title === task.title)
-        );
-
-        if (availableTasks.length > 0) {
-          const randomTask =
-            availableTasks[Math.floor(Math.random() * availableTasks.length)];
-          selectedTasks.push({
-            id: `extra_${selectedTasks.length}_${Date.now()}`,
-            title: randomTask.title,
-            description: randomTask.description,
-            category: randomCategory,
-            completed: false,
-            icon: randomTask.icon,
-          });
-        } else {
-          break; // No more unique tasks available
-        }
-      }
-
-      // Shuffle the final list
-      const finalTasks = selectedTasks.sort(() => Math.random() - 0.5);
-
-      // Save to storage
-      await AsyncStorage.setItem(`tasks_last_generated_${user?.id}`, today);
+      // Save fallback tasks
+      const userId = user?.id || "guest";
+      await AsyncStorage.setItem(`tasks_last_generated_${userId}`, today);
       await AsyncStorage.setItem(
-        `tasks_today_${user?.id}_${today}`,
-        JSON.stringify(finalTasks)
+        `tasks_today_${userId}_${today}`,
+        JSON.stringify(fallbackTasks)
       );
 
-      setTodayTasks(finalTasks);
+      setTodayTasks(fallbackTasks);
       setHasGeneratedToday(true);
+
     } catch (error) {
-      console.error("Error generating tasks:", error);
+      console.error("Error generating fallback tasks:", error);
+      Alert.alert("Error", "Unable to generate tasks. Please try again later.");
     }
   };
 
@@ -554,96 +594,170 @@ export default function TasksScreen() {
 
   if (!hasGeneratedToday) {
     return (
-      <ThemedView style={styles.container}>
-        <StatusBar style="light" />
-        <LinearGradient
-          colors={["#0f172a", "#1e293b", "#334155"]}
-          style={styles.gradient}
-        >
-          <FloatingParticles count={8} />
+      <>
+        <ThemedView style={styles.container}>
+          <StatusBar style="light" />
+          
+          {/* Premium Layered Background - matching home screen */}
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: "#000000" }]} />
+          
+          {/* Base Gradient Layer */}
+          <LinearGradient
+            colors={[
+              "#0A0F1C",
+              "#0F172A", 
+              "#1E293B",
+              "#000000",
+            ]}
+            locations={[0, 0.3, 0.7, 1]}
+            style={StyleSheet.absoluteFill}
+          />
+
+          {/* Blue Accent Gradient */}
+          <LinearGradient
+            colors={[
+              "rgba(59, 130, 246, 0.15)",
+              "rgba(59, 130, 246, 0.05)",
+              "rgba(79, 70, 229, 0.08)",
+              "rgba(59, 130, 246, 0.03)",
+              "transparent",
+            ]}
+            locations={[0, 0.2, 0.5, 0.8, 1]}
+            style={StyleSheet.absoluteFill}
+          />
+
+          {/* Radial Light Effect */}
+          <LinearGradient
+            colors={[
+              "rgba(59, 130, 246, 0.08)",
+              "rgba(59, 130, 246, 0.04)",
+              "transparent",
+            ]}
+            style={[
+              StyleSheet.absoluteFill,
+              {
+                transform: [{ scale: 1.5 }],
+              },
+            ]}
+          />
+
+          <FloatingParticles />
 
           <SafeAreaView
             style={styles.safeArea}
             edges={["top", "left", "right", "bottom"]}
           >
             <TaskHeader
-              onHistoryPress={() => setShowTaskHistory(true)}
+              onHistoryPress={() => setShowHistory(true)}
               onProgressToggle={() => setShowCompleted(!showCompleted)}
               showCompleted={showCompleted}
-              fadeAnim={fadeAnim}
-            />
-
-            <WelcomeScreen
-              onGenerateTasks={generateTasks}
-              buttonScale={buttonScale}
               fadeAnim={fadeAnim}
             />
           </SafeAreaView>
 
           <TaskHistoryModal
-            visible={showTaskHistory}
-            onClose={() => setShowTaskHistory(false)}
+            visible={showHistory}
+            onClose={() => setShowHistory(false)}
             historicalTasks={historicalTasks}
           />
-        </LinearGradient>
-      </ThemedView>
+        </ThemedView>
+        
+        {/* Full-screen welcome overlay */}
+        <WelcomeScreen
+          onGenerateTasks={generateTasks}
+          buttonScale={buttonScale}
+          fadeAnim={fadeAnim}
+        />
+      </>
     );
   }
 
   return (
     <ThemedView style={styles.container}>
       <StatusBar style="light" />
+      
+      {/* Premium Layered Background - matching home screen */}
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: "#000000" }]} />
+      
+      {/* Base Gradient Layer */}
       <LinearGradient
-        colors={["#0f172a", "#1e293b", "#334155"]}
-        style={styles.gradient}
-      >
-        <SafeAreaView
-          style={styles.safeArea}
-          edges={["top", "left", "right", "bottom"]}
+        colors={[
+          "#0A0F1C",
+          "#0F172A", 
+          "#1E293B",
+          "#000000",
+        ]}
+        locations={[0, 0.3, 0.7, 1]}
+        style={StyleSheet.absoluteFill}
+      />
+
+      {/* Blue Accent Gradient */}
+      <LinearGradient
+        colors={[
+          "rgba(59, 130, 246, 0.15)",
+          "rgba(59, 130, 246, 0.05)",
+          "rgba(79, 70, 229, 0.08)",
+          "rgba(59, 130, 246, 0.03)",
+          "transparent",
+        ]}
+        locations={[0, 0.2, 0.5, 0.8, 1]}
+        style={StyleSheet.absoluteFill}
+      />
+
+      {/* Radial Light Effect */}
+      <LinearGradient
+        colors={[
+          "rgba(59, 130, 246, 0.08)",
+          "rgba(59, 130, 246, 0.04)",
+          "transparent",
+        ]}
+        style={[
+          StyleSheet.absoluteFill,
+          {
+            transform: [{ scale: 1.5 }],
+          },
+        ]}
+      />
+
+      <FloatingParticles />
+
+      <SafeAreaView style={styles.safeArea}>
+        <ScrollView
+          style={styles.scrollView}
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
         >
-          <FloatingParticles count={6} />
+          <TaskHeader
+            onHistoryPress={() => setShowHistory(true)}
+            onProgressToggle={() => setShowCompleted(!showCompleted)}
+            showCompleted={showCompleted}
+            fadeAnim={fadeAnim}
+          />
 
-          <ScrollView
-            style={styles.tasksContainer}
-            contentContainerStyle={styles.scrollContent}
-            showsVerticalScrollIndicator={false}
-          >
-            <TaskHeader
-              onHistoryPress={() => setShowTaskHistory(true)}
-              onProgressToggle={() => setShowCompleted(!showCompleted)}
-              showCompleted={showCompleted}
-              fadeAnim={fadeAnim}
-            />
+          <ProgressBar
+            completedCount={completedCount}
+            totalTasks={todayTasks.length}
+            progressAnimation={progressAnimation}
+            fadeAnim={fadeAnim}
+          />
 
-            <ProgressBar
-              completedCount={completedCount}
-              totalTasks={todayTasks.length}
-              progressAnimation={progressAnimation}
-              fadeAnim={fadeAnim}
-            />
+          <TasksList
+            tasks={todayTasks}
+            onToggleTask={toggleTask}
+            fadeAnim={fadeAnim}
+          />
 
-            <TasksList
-              tasks={todayTasks}
-              onToggleTask={toggleTask}
-              fadeAnim={fadeAnim}
-            />
+          <CountdownTimer
+            fadeAnim={fadeAnim}
+          />
+        </ScrollView>
+      </SafeAreaView>
 
-            <RegenerateButton
-              onRegenerate={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                generateTasks();
-              }}
-              fadeAnim={fadeAnim}
-            />
-          </ScrollView>
-        </SafeAreaView>
-
-        <TaskHistoryModal
-          visible={showTaskHistory}
-          onClose={() => setShowTaskHistory(false)}
-          historicalTasks={historicalTasks}
-        />
-      </LinearGradient>
+      <TaskHistoryModal
+        visible={showHistory}
+        onClose={() => setShowHistory(false)}
+        historicalTasks={historicalTasks}
+      />
     </ThemedView>
   );
 }
@@ -666,13 +780,10 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontFamily: "RethinkSans",
   },
-  tasksContainer: {
+  scrollView: {
     flex: 1,
   },
   scrollContent: {
-    paddingBottom: 160,
-  },
-  gradient: {
-    flex: 1,
+    paddingBottom: 120,
   },
 });

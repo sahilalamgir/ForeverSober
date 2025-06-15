@@ -278,7 +278,7 @@ export default function WelcomeScreen() {
             >
               <View style={styles.titleWrapper}>
                 <View style={styles.titleShimmerContainer}>
-                  <ThemedText style={styles.title}>SOBRD</ThemedText>
+                  <ThemedText style={styles.title}>SOBR</ThemedText>
                   <Animated.View
                     style={[
                       styles.shimmerOverlay,

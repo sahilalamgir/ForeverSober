@@ -111,36 +111,6 @@ export default function ProfileScreen() {
     router.push("/interests");
   };
 
-  const handleRecoverySettings = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    router.push("/recovery-settings");
-  };
-
-  const handlePersonalInfo = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    router.push("/personal-info");
-  };
-
-  const handlePrivacySettings = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    router.push("/privacy");
-  };
-
-  const handleNotifications = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    router.push("/notifications");
-  };
-
-  const handleEmergencyContacts = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    router.push("/emergency-contacts");
-  };
-
-  const handleProgressStats = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setShowStatsModal(true);
-  };
-
   const handleSupport = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     Alert.alert("Support & Help", "Need help? We're here for you 24/7.", [
@@ -172,7 +142,7 @@ export default function ProfileScreen() {
 
       <SafeAreaView
         style={styles.safeArea}
-        edges={["top", "left", "right", "bottom"]}
+        edges={["left", "right", "bottom"]}
       >
         <ScrollView
           style={styles.scrollView}
@@ -222,28 +192,8 @@ export default function ProfileScreen() {
                   <ThemedText style={styles.userEmail}>
                     {user?.email}
                   </ThemedText>
-                  <ThemedText style={styles.memberSince}>
-                    Member since January 2024
-                  </ThemedText>
                 </View>
               </View>
-
-              <TouchableOpacity
-                style={styles.progressButton}
-                onPress={handleProgressStats}
-                activeOpacity={0.8}
-              >
-                <View style={styles.progressContent}>
-                  <MaterialCommunityIcons
-                    name="chart-line"
-                    size={18}
-                    color="#10B981"
-                  />
-                  <ThemedText style={styles.progressText}>
-                    View Progress
-                  </ThemedText>
-                </View>
-              </TouchableOpacity>
             </LinearGradient>
           </View>
 
@@ -259,48 +209,6 @@ export default function ProfileScreen() {
               description="Update your interests to get personalized daily tasks"
               onPress={handleManageInterests}
             />
-
-            <ProfileSection
-              icon="cog"
-              title="Recovery Settings"
-              description="Customize your recovery journey preferences"
-              onPress={handleRecoverySettings}
-            />
-
-            <ProfileSection
-              icon="phone-plus"
-              title="Emergency Contacts"
-              description="Set up your support network for crisis moments"
-              onPress={handleEmergencyContacts}
-            />
-          </View>
-
-          {/* Personal Settings Section */}
-          <View style={styles.section}>
-            <ThemedText style={styles.sectionHeader}>
-              Personal Settings
-            </ThemedText>
-
-            <ProfileSection
-              icon="account-edit"
-              title="Personal Information"
-              description="Update your profile and account details"
-              onPress={handlePersonalInfo}
-            />
-
-            <ProfileSection
-              icon="bell"
-              title="Notifications"
-              description="Manage reminders and motivational alerts"
-              onPress={handleNotifications}
-            />
-
-            <ProfileSection
-              icon="shield-lock"
-              title="Privacy & Security"
-              description="Control your data and privacy settings"
-              onPress={handlePrivacySettings}
-            />
           </View>
 
           {/* Support Section */}
@@ -309,8 +217,8 @@ export default function ProfileScreen() {
 
             <ProfileSection
               icon="help-circle"
-              title="Help & Support"
-              description="Get help or contact our support team"
+              title="Contact Support"
+              description="Get help from our support team"
               onPress={handleSupport}
             />
 
@@ -327,6 +235,54 @@ export default function ProfileScreen() {
                 );
               }}
             />
+          </View>
+
+          {/* Account Management Section */}
+          <View style={styles.section}>
+            <ThemedText style={styles.sectionHeader}>Account</ThemedText>
+
+            <TouchableOpacity
+              style={styles.deleteAccountButton}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                Alert.alert(
+                  "Delete Account",
+                  "This feature will be available soon. Contact support if you need immediate account deletion.",
+                  [{ text: "OK" }]
+                );
+              }}
+              activeOpacity={0.8}
+            >
+              <LinearGradient
+                colors={["rgba(239, 68, 68, 0.15)", "rgba(220, 38, 38, 0.1)"]}
+                style={styles.deleteAccountGradient}
+              >
+                <View style={styles.deleteAccountContent}>
+                  <View style={styles.deleteAccountLeft}>
+                    <View style={styles.deleteAccountIconContainer}>
+                      <MaterialCommunityIcons
+                        name="account-remove"
+                        size={22}
+                        color="#EF4444"
+                      />
+                    </View>
+                    <View style={styles.deleteAccountTextContainer}>
+                      <ThemedText style={styles.deleteAccountTitle}>
+                        Delete Account
+                      </ThemedText>
+                      <ThemedText style={styles.deleteAccountDescription}>
+                        Permanently delete your account and data
+                      </ThemedText>
+                    </View>
+                  </View>
+                  <MaterialCommunityIcons
+                    name="chevron-right"
+                    size={20}
+                    color="rgba(239, 68, 68, 0.6)"
+                  />
+                </View>
+              </LinearGradient>
+            </TouchableOpacity>
           </View>
 
           {/* Sign Out Button */}
@@ -371,14 +327,18 @@ const styles = StyleSheet.create({
     paddingBottom: 120,
   },
   header: {
-    paddingVertical: 16,
+    paddingVertical: 20,
+    paddingHorizontal: 20,
     alignItems: "center",
+    marginTop: 50,
   },
   headerTitle: {
-    fontSize: 28,
+    fontSize: 24,
     fontFamily: "Geologica",
     color: "#FFFFFF",
-    fontWeight: "bold",
+    fontWeight: "800",
+    letterSpacing: 0.5,
+    textAlign: "center",
   },
   userCard: {
     marginBottom: 32,
@@ -439,32 +399,6 @@ const styles = StyleSheet.create({
     fontFamily: "RethinkSans",
     color: "#9CA3AF",
     marginBottom: 2,
-  },
-  memberSince: {
-    fontSize: 12,
-    fontFamily: "RethinkSans",
-    color: "#6B7280",
-  },
-  progressButton: {
-    alignSelf: "flex-end",
-    borderRadius: 16,
-    overflow: "hidden",
-    backgroundColor: "rgba(16, 185, 129, 0.15)",
-    borderWidth: 1,
-    borderColor: "rgba(16, 185, 129, 0.3)",
-  },
-  progressContent: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    gap: 6,
-  },
-  progressText: {
-    fontSize: 12,
-    fontFamily: "RethinkSans",
-    color: "#10B981",
-    fontWeight: "600",
   },
   section: {
     marginBottom: 32,
@@ -549,5 +483,51 @@ const styles = StyleSheet.create({
     fontFamily: "Geologica",
     color: "#FFFFFF",
     fontWeight: "600",
+  },
+  deleteAccountButton: {
+    marginBottom: 12,
+    borderRadius: 16,
+    overflow: "hidden",
+  },
+  deleteAccountGradient: {
+    borderWidth: 1,
+    borderColor: "rgba(239, 68, 68, 0.2)",
+    borderRadius: 16,
+  },
+  deleteAccountContent: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    padding: 16,
+  },
+  deleteAccountLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    flex: 1,
+  },
+  deleteAccountIconContainer: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: "rgba(239, 68, 68, 0.15)",
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: 14,
+  },
+  deleteAccountTextContainer: {
+    flex: 1,
+  },
+  deleteAccountTitle: {
+    fontSize: 16,
+    fontFamily: "Geologica",
+    color: "#FFFFFF",
+    fontWeight: "600",
+    marginBottom: 2,
+  },
+  deleteAccountDescription: {
+    fontSize: 13,
+    fontFamily: "RethinkSans",
+    color: "#9CA3AF",
+    lineHeight: 18,
   },
 });

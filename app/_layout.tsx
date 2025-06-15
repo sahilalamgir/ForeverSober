@@ -16,6 +16,7 @@ import { superwallService } from "@/services/superwall";
 import { useColorScheme } from "@/hooks/useColorScheme";
 import { OnboardingProvider } from "@/contexts/OnboardingContext";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { TabVisibilityProvider } from "@/contexts/TabVisibilityContext";
 import { queryClient } from "@/lib/queryClient";
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
@@ -47,16 +48,18 @@ export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <GestureHandlerRootView style={{ flex: 1 }}>
-          <OnboardingProvider>
-            <ThemeProvider
-              value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
-            >
-              <Slot />
-              <StatusBar style="auto" />
-            </ThemeProvider>
-          </OnboardingProvider>
-        </GestureHandlerRootView>
+        <TabVisibilityProvider>
+          <GestureHandlerRootView style={{ flex: 1 }}>
+            <OnboardingProvider>
+              <ThemeProvider
+                value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
+              >
+                <Slot />
+                <StatusBar style="auto" />
+              </ThemeProvider>
+            </OnboardingProvider>
+          </GestureHandlerRootView>
+        </TabVisibilityProvider>
       </AuthProvider>
     </QueryClientProvider>
   );

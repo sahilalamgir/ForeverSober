@@ -2,11 +2,9 @@ import React from "react";
 import {
   View,
   Text,
-  TouchableOpacity,
   StyleSheet,
   Animated,
 } from "react-native";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
 
 interface TaskHeaderProps {
   onHistoryPress: () => void;
@@ -16,9 +14,6 @@ interface TaskHeaderProps {
 }
 
 const TaskHeader: React.FC<TaskHeaderProps> = ({
-  onHistoryPress,
-  onProgressToggle,
-  showCompleted,
   fadeAnim,
 }) => {
   return (
@@ -31,39 +26,19 @@ const TaskHeader: React.FC<TaskHeaderProps> = ({
             {
               translateY: fadeAnim.interpolate({
                 inputRange: [0, 1],
-                outputRange: [-10, 0],
+                outputRange: [-20, 0],
               }),
             },
           ],
         },
       ]}
     >
-      <View style={styles.headerTop}>
-        <TouchableOpacity
-          style={styles.historyButton}
-          onPress={onHistoryPress}
-          activeOpacity={0.7}
-        >
-          <MaterialCommunityIcons
-            name="calendar-clock"
-            size={20}
-            color="#3B82F6"
-          />
-        </TouchableOpacity>
-
+      <View style={styles.headerContent}>
+        <Text style={styles.greeting}>Today's Focus</Text>
         <Text style={styles.title}>Daily Tasks</Text>
-
-        <TouchableOpacity
-          style={styles.progressButton}
-          onPress={onProgressToggle}
-          activeOpacity={0.7}
-        >
-          <MaterialCommunityIcons
-            name={showCompleted ? "eye-off" : "progress-check"}
-            size={20}
-            color="#10B981"
-          />
-        </TouchableOpacity>
+        <Text style={styles.subtitle}>
+          Complete your personalized tasks and build positive habits
+        </Text>
       </View>
     </Animated.View>
   );
@@ -71,62 +46,42 @@ const TaskHeader: React.FC<TaskHeaderProps> = ({
 
 const styles = StyleSheet.create({
   headerContainer: {
-    backgroundColor: "rgba(0, 0, 0, 0.3)",
-    borderBottomWidth: 1,
-    borderBottomColor: "rgba(255, 255, 255, 0.1)",
-    shadowColor: "#000000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    elevation: 4,
+    paddingHorizontal: 24,
+    paddingTop: 20,
+    paddingBottom: 32,
   },
-  headerTop: {
-    flexDirection: "row",
+  headerContent: {
     alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 20,
-    paddingVertical: 16,
-    minHeight: 60,
   },
-  historyButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: "rgba(59, 130, 246, 0.15)",
-    justifyContent: "center",
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: "rgba(59, 130, 246, 0.4)",
-    shadowColor: "#3B82F6",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
-    elevation: 3,
+  greeting: {
+    fontSize: 14,
+    fontFamily: "RethinkSans",
+    color: "#9CA3AF",
+    fontWeight: "500",
+    letterSpacing: 1,
+    textTransform: "uppercase",
+    marginBottom: 8,
   },
   title: {
-    fontSize: 24,
+    fontSize: 32,
     fontFamily: "Geologica",
     color: "#FFFFFF",
-    fontWeight: "bold",
-    textShadowColor: "rgba(0, 0, 0, 0.4)",
+    fontWeight: "800",
+    textAlign: "center",
+    marginBottom: 12,
+    textShadowColor: "rgba(0, 0, 0, 0.3)",
     textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 4,
+    textShadowRadius: 8,
     letterSpacing: 0.5,
   },
-  progressButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: "rgba(16, 185, 129, 0.15)",
-    justifyContent: "center",
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: "rgba(16, 185, 129, 0.4)",
-    shadowColor: "#10B981",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
-    elevation: 3,
+  subtitle: {
+    fontSize: 16,
+    fontFamily: "RethinkSans",
+    color: "#D1D5DB",
+    textAlign: "center",
+    lineHeight: 22,
+    fontWeight: "400",
+    maxWidth: 280,
   },
 });
 

@@ -35,11 +35,11 @@ export const FeaturesGrid: React.FC = () => {
 const styles = StyleSheet.create({
   featuresGrid: {
     width: "100%",
-    gap: 16,
-    marginBottom: 40,
+    gap: 12,
+    marginBottom: 16,
   },
   featureRow: {
     flexDirection: "row",
-    gap: 16,
+    gap: 12,
   },
 });

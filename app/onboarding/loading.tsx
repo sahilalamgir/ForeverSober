@@ -6,6 +6,7 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter, useNavigation } from "expo-router";
 import { useEffect, useState } from "react";
+import { useOnboarding } from "@/contexts/OnboardingContext";
 import Animated, {
   FadeIn,
   FadeOut,
@@ -56,6 +57,7 @@ const RECOVERY_TIPS = [
 export default function LoadingScreen() {
   const router = useRouter();
   const navigation = useNavigation();
+  const { setIsOnboarded } = useOnboarding();
   const [currentTipIndex, setCurrentTipIndex] = useState(0);
   const progress = useSharedValue(0);
   const rotation = useSharedValue(0);
@@ -135,8 +137,11 @@ export default function LoadingScreen() {
       setCurrentTipIndex((prev) => (prev + 1) % RECOVERY_TIPS.length);
     }, ANIMATION_CONFIGS.TIP_CHANGE_DURATION);
 
-    const timer = setTimeout(() => {
-      router.replace("/onboarding/final");
+    const timer = setTimeout(async () => {
+      // Set user as onboarded first
+      await setIsOnboarded(true);
+      // Then redirect to sign-up
+      router.replace("/(auth)/sign-up");
     }, LOADING_DURATION);
 
     return () => {

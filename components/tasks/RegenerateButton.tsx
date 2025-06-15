@@ -1,6 +1,7 @@
 import React from "react";
 import { TouchableOpacity, Text, StyleSheet, Animated } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 
 interface RegenerateButtonProps {
   onRegenerate: () => void;
@@ -33,8 +34,13 @@ const RegenerateButton: React.FC<RegenerateButtonProps> = ({
         onPress={onRegenerate}
         activeOpacity={0.8}
       >
-        <MaterialCommunityIcons name="refresh" size={20} color="#3B82F6" />
-        <Text style={styles.regenerateText}>Generate New Tasks</Text>
+        <LinearGradient
+          colors={["rgba(59, 130, 246, 0.15)", "rgba(59, 130, 246, 0.08)", "rgba(59, 130, 246, 0.05)"]}
+          style={styles.buttonGradient}
+        >
+          <MaterialCommunityIcons name="refresh" size={22} color="#3B82F6" />
+          <Text style={styles.regenerateText}>Generate New Tasks</Text>
+        </LinearGradient>
       </TouchableOpacity>
     </Animated.View>
   );
@@ -42,29 +48,32 @@ const RegenerateButton: React.FC<RegenerateButtonProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    paddingVertical: 24,
+    paddingVertical: 32,
     paddingHorizontal: 24,
     alignItems: "center",
   },
   regenerateButton: {
+    borderRadius: 20,
+    overflow: "hidden",
+    borderWidth: 1,
+    borderColor: "rgba(59, 130, 246, 0.3)",
+    shadowColor: "#3B82F6",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.25,
+    shadowRadius: 12,
+    elevation: 8,
+  },
+  buttonGradient: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
-    paddingHorizontal: 24,
-    paddingVertical: 14,
-    borderRadius: 20,
-    borderWidth: 2,
-    borderColor: "#3B82F6",
-    backgroundColor: "rgba(59, 130, 246, 0.1)",
-    shadowColor: "#3B82F6",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    elevation: 6,
+    justifyContent: "center",
+    gap: 10,
+    paddingHorizontal: 28,
+    paddingVertical: 16,
   },
   regenerateText: {
     fontSize: 16,
-    fontFamily: "RethinkSans",
+    fontFamily: "Geologica",
     color: "#3B82F6",
     fontWeight: "700",
     letterSpacing: 0.3,

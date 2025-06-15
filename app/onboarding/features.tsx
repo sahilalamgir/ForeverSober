@@ -9,6 +9,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useRef, useState } from 'react';
 import * as Haptics from 'expo-haptics';
 import { StatusBar } from 'expo-status-bar';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const { width, height } = Dimensions.get('window');
 
@@ -135,18 +136,6 @@ const questions = [
   },
   {
     id: 11,
-    question: "How important is privacy in your recovery?",
-    emoji: "🔒",
-    options: [
-      { text: "Very important", icon: "lock" },
-      { text: "Somewhat important", icon: "lock-outline" },
-      { text: "Not very important", icon: "lock-open" },
-      { text: "I prefer sharing my journey", icon: "share" },
-      { text: "I'm undecided", icon: "help-circle" }
-    ]
-  },
-  {
-    id: 12,
     question: "What type of tracking appeals to you most?",
     emoji: "📈",
     options: [
@@ -158,7 +147,7 @@ const questions = [
     ]
   },
   {
-    id: 13,
+    id: 12,
     question: "How do you learn best?",
     emoji: "🧠",
     options: [
@@ -170,7 +159,7 @@ const questions = [
     ]
   },
   {
-    id: 14,
+    id: 13,
     question: "What's your biggest fear about quitting?",
     emoji: "😰",
     options: [
@@ -182,7 +171,7 @@ const questions = [
     ]
   },
   {
-    id: 15,
+    id: 14,
     question: "How committed are you to this journey?",
     emoji: "💪",
     options: [
@@ -360,6 +349,121 @@ export default function OnboardingQuestionsScreen() {
         setCurrentQuestion(prev => prev + 1);
       }, 150);
     } else {
+      // Save onboarding answers when completing the last question
+      try {
+        const onboardingAnswersData = questions.reduce((acc, question, index) => {
+          if (selectedAnswers[index] !== -1) {
+            const selectedOption = question.options[selectedAnswers[index]];
+            // Map to match interests page question IDs
+            const questionMapping: Record<number, string> = {
+              1: "motivation",
+              2: "drinking_duration", 
+              3: "drinking_frequency",
+              4: "triggers",
+              5: "quit_attempts",
+              6: "biggest_challenge",
+              7: "support_system",
+              8: "difficult_time",
+              9: "stress_coping",
+              10: "living_situation",
+              11: "tracking_preference",
+              12: "learning_style", 
+              13: "biggest_fear",
+              14: "commitment_level"
+            };
+            
+            const questionId = questionMapping[question.id];
+            if (questionId) {
+              // Create option value mapping based on option text
+              let optionValue = "";
+              switch(selectedOption.text) {
+                case "Better health": optionValue = "health"; break;
+                case "Family relationships": optionValue = "family"; break;
+                case "Career goals": optionValue = "career"; break;
+                case "Personal growth": optionValue = "growth"; break;
+                case "Financial reasons": optionValue = "financial"; break;
+                case "Less than 1 year": optionValue = "less_1"; break;
+                case "1-3 years": optionValue = "1_3"; break;
+                case "3-5 years": optionValue = "3_5"; break;
+                case "5-10 years": optionValue = "5_10"; break;
+                case "More than 10 years": optionValue = "10_plus"; break;
+                case "Daily": optionValue = "daily"; break;
+                case "Several times a week": optionValue = "several_week"; break;
+                case "Weekly": optionValue = "weekly"; break;
+                case "Occasionally": optionValue = "occasionally"; break;
+                case "Rarely": optionValue = "rarely"; break;
+                case "Stress": optionValue = "stress"; break;
+                case "Social situations": optionValue = "social"; break;
+                case "Boredom": optionValue = "boredom"; break;
+                case "Emotions": optionValue = "emotions"; break;
+                case "Habit/routine": optionValue = "habit"; break;
+                case "This is my first time": optionValue = "first_time"; break;
+                case "Once before": optionValue = "once"; break;
+                case "A few times": optionValue = "few_times"; break;
+                case "Many times": optionValue = "many_times"; break;
+                case "I've lost count": optionValue = "lost_count"; break;
+                case "Withdrawal symptoms": optionValue = "withdrawal"; break;
+                case "Social pressure": optionValue = "social_pressure"; break;
+                case "Cravings": optionValue = "cravings"; break;
+                case "Lack of support": optionValue = "lack_support"; break;
+                case "Breaking habits": optionValue = "breaking_habits"; break;
+                case "Very supportive": optionValue = "very_supportive"; break;
+                case "Somewhat supportive": optionValue = "somewhat_supportive"; break;
+                case "Neutral": optionValue = "neutral"; break;
+                case "Not very supportive": optionValue = "not_supportive"; break;
+                case "No support": optionValue = "no_support"; break;
+                case "Morning": optionValue = "morning"; break;
+                case "Afternoon": optionValue = "afternoon"; break;
+                case "Evening": optionValue = "evening"; break;
+                case "Night": optionValue = "night"; break;
+                case "It varies": optionValue = "varies"; break;
+                case "Exercise": optionValue = "exercise"; break;
+                case "Meditation": optionValue = "meditation"; break;
+                case "Talking to others": optionValue = "talking"; break;
+                case "Drinking (what I want to change)": optionValue = "drinking"; break;
+                case "I don't have healthy coping methods": optionValue = "no_methods"; break;
+                case "Live alone": optionValue = "alone"; break;
+                case "With family": optionValue = "family"; break;
+                case "With roommates": optionValue = "roommates"; break;
+                case "With partner": optionValue = "partner"; break;
+                case "Other": optionValue = "other"; break;
+                case "Daily check-ins": optionValue = "daily_checkins"; break;
+                case "Mood tracking": optionValue = "mood_tracking"; break;
+                case "Progress milestones": optionValue = "milestones"; break;
+                case "Health improvements": optionValue = "health"; break;
+                case "All of the above": optionValue = "all"; break;
+                case "Reading articles": optionValue = "reading"; break;
+                case "Watching videos": optionValue = "videos"; break;
+                case "Interactive exercises": optionValue = "interactive"; break;
+                case "Community discussions": optionValue = "community"; break;
+                case "One-on-one guidance": optionValue = "guidance"; break;
+                case "Social isolation": optionValue = "isolation"; break;
+                case "Not being able to cope": optionValue = "not_coping"; break;
+                case "Relapsing": optionValue = "relapsing"; break;
+                case "Missing out on fun": optionValue = "missing_fun"; break;
+                case "Facing my problems": optionValue = "facing_problems"; break;
+                case "100% committed": optionValue = "100_committed"; break;
+                case "Very committed": optionValue = "very_committed"; break;
+                case "Moderately committed": optionValue = "moderately_committed"; break;
+                case "Somewhat committed": optionValue = "somewhat_committed"; break;
+                case "Just exploring options": optionValue = "exploring"; break;
+                default: optionValue = selectedOption.text.toLowerCase().replace(/[^a-z0-9]/g, '_');
+              }
+              
+              acc[questionId] = optionValue;
+            }
+          }
+          return acc;
+        }, {} as Record<string, string>);
+
+        await AsyncStorage.setItem(
+          "onboardingAnswers",
+          JSON.stringify(onboardingAnswersData)
+        );
+      } catch (error) {
+        console.error("Error saving onboarding answers:", error);
+      }
+      
       router.push('/onboarding/loading');
     }
   };
