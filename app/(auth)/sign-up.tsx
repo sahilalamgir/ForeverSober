@@ -161,14 +161,20 @@ export default function SignUp() {
     try {
       console.log('Authentication successful for user:', user.email);
       
-      // Redirect to final page after successful sign-up
-      router.replace('/');
+      // Show paywall and get result
+      // COMMENTED OUT FOR TESTING - you can still manually trigger paywall but it won't block access
+      /*
+      const paywallResult = await showPaywall('SOBRD_paywall');
+      */
       
+      // FOR TESTING - directly navigate to app after auth
+      console.log('Navigating to app (subscription check disabled for testing)');
+      router.push('/');
     } catch (error) {
       console.error('Error after auth success:', error);
       Alert.alert(
         'Error',
-        'Something went wrong. Please try again.',
+        'Something went wrong with the subscription process. Please try again.',
         [
           {
             text: 'OK',
@@ -262,7 +268,7 @@ export default function SignUp() {
             </View>
 
             <ThemedText style={styles.title}>
-              Welcome to{'\n'}SOBR
+              Welcome to{'\n'}SOBRD
             </ThemedText>
             <ThemedText style={styles.subtitle}>
               Your journey to freedom starts here.{'\n'}Sign in to begin your recovery.
