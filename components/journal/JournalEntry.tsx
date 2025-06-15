@@ -46,7 +46,7 @@ const JournalEntry: React.FC<JournalEntryProps> = ({
           <MaterialCommunityIcons
             name="book-open-page-variant"
             size={48}
-            color="#6B7280"
+            color="rgba(255, 255, 255, 0.3)"
           />
           <Text style={styles.noEntryText}>
             You didn't write a journal entry on this day.
@@ -66,7 +66,7 @@ const JournalEntry: React.FC<JournalEntryProps> = ({
                 ? "How was your day? What happened? How did you handle challenges?"
                 : "This is what you wrote..."
             }
-            placeholderTextColor="#6B7280"
+            placeholderTextColor="rgba(255, 255, 255, 0.4)"
             multiline
             value={mainEntry}
             onChangeText={onTextChange}
@@ -81,76 +81,61 @@ const JournalEntry: React.FC<JournalEntryProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    marginBottom: 20,
-    backgroundColor: "rgba(0, 0, 0, 0.3)",
+    marginBottom: 24,
+    backgroundColor: "rgba(59, 130, 246, 0.05)",
     borderRadius: 24,
     padding: 24,
-    borderWidth: 2,
-    borderColor: "rgba(59, 130, 246, 0.4)",
-    shadowColor: "#3B82F6",
-    shadowOffset: { width: 0, height: 12 },
-    shadowOpacity: 0.3,
-    shadowRadius: 20,
-    elevation: 15,
-    backdropFilter: "blur(20px)",
+    borderWidth: 1,
+    borderColor: "rgba(59, 130, 246, 0.1)",
   },
   title: {
-    fontSize: 22,
-    fontFamily: "Geologica",
+    fontSize: 18,
+    fontFamily: "RethinkSans",
     color: "#FFFFFF",
-    fontWeight: "bold",
+    fontWeight: "600",
     marginBottom: 20,
-    textShadowColor: "rgba(0, 0, 0, 0.4)",
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 4,
-    letterSpacing: 0.5,
     textAlign: "center",
   },
   textInputContainer: {
-    backgroundColor: "rgba(255, 255, 255, 0.12)",
-    borderRadius: 20,
-    borderWidth: 2,
-    borderColor: "rgba(255, 255, 255, 0.2)",
+    backgroundColor: "rgba(255, 255, 255, 0.05)",
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.1)",
     overflow: "hidden",
-    shadowColor: "#000000",
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.2,
-    shadowRadius: 16,
-    elevation: 10,
   },
   textInput: {
     padding: 20,
     color: "#FFFFFF",
     fontSize: 16,
     fontFamily: "RethinkSans",
-    minHeight: 140,
+    minHeight: 120,
     textAlignVertical: "top",
     lineHeight: 24,
   },
   noEntryContainer: {
     alignItems: "center",
-    padding: 48,
+    padding: 40,
     backgroundColor: "rgba(255, 255, 255, 0.05)",
-    borderRadius: 24,
+    borderRadius: 16,
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.1)",
   },
   noEntryText: {
-    fontSize: 22,
-    fontFamily: "Geologica",
+    fontSize: 16,
+    fontFamily: "RethinkSans",
     color: "#FFFFFF",
     fontWeight: "600",
-    marginTop: 24,
+    marginTop: 16,
     textAlign: "center",
-    lineHeight: 28,
+    lineHeight: 24,
   },
   noEntrySubtext: {
-    fontSize: 17,
+    fontSize: 14,
     fontFamily: "RethinkSans",
-    color: "#9CA3AF",
+    color: "rgba(255, 255, 255, 0.6)",
     textAlign: "center",
-    marginTop: 16,
-    lineHeight: 24,
+    marginTop: 8,
+    lineHeight: 20,
   },
 });
 

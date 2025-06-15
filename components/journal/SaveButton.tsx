@@ -1,7 +1,7 @@
 import React from "react";
 import { TouchableOpacity, Text, StyleSheet, Animated } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
 
 interface SaveButtonProps {
@@ -18,8 +18,13 @@ const SaveButton: React.FC<SaveButtonProps> = ({
   onSave,
 }) => {
   if (!isToday) {
-    return null; // Don't show save button when viewing past days
+    return null;
   }
+
+  const handleSave = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    onSave();
+  };
 
   return (
     <Animated.View
@@ -33,16 +38,12 @@ const SaveButton: React.FC<SaveButtonProps> = ({
     >
       <TouchableOpacity
         style={styles.saveButton}
-        onPress={() => {
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-          onSave();
-        }}
+        onPress={handleSave}
+        activeOpacity={0.8}
       >
         <LinearGradient
-          colors={["#3B82F6", "#2563EB", "#1D4ED8"]}
-          style={styles.saveButtonGradient}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
+          colors={["rgba(59, 130, 246, 0.9)", "rgba(59, 130, 246, 0.7)"]}
+          style={styles.buttonGradient}
         >
           <MaterialCommunityIcons
             name="content-save"
@@ -58,34 +59,31 @@ const SaveButton: React.FC<SaveButtonProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    marginBottom: 40,
-    paddingHorizontal: 12,
+    marginBottom: -10,
+    alignItems: "center",
   },
   saveButton: {
-    borderRadius: 28,
+    borderRadius: 24,
     overflow: "hidden",
     shadowColor: "#3B82F6",
-    shadowOffset: { width: 0, height: 12 },
-    shadowOpacity: 0.5,
-    shadowRadius: 24,
-    elevation: 16,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.3,
+    shadowRadius: 16,
+    elevation: 8,
   },
-  saveButtonGradient: {
+  buttonGradient: {
     flexDirection: "row",
-    justifyContent: "center",
     alignItems: "center",
-    paddingVertical: 24,
-    gap: 16,
+    justifyContent: "center",
+    paddingVertical: 16,
+    paddingHorizontal: 32,
+    gap: 8,
   },
   saveButtonText: {
-    fontSize: 20,
-    fontFamily: "Geologica",
+    fontSize: 16,
+    fontFamily: "RethinkSans",
     color: "#FFFFFF",
-    fontWeight: "bold",
-    textShadowColor: "rgba(0, 0, 0, 0.3)",
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 4,
-    letterSpacing: 0.5,
+    fontWeight: "600",
   },
 });
 
