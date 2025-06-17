@@ -7,13 +7,15 @@ import {
   StyleSheet,
 } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { ThemedText } from "@/components/ThemedText";
+import { ThemedText } from "../ThemedText";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
-import { MotivationModal } from "@/components/MotivationModal";
+import { MotivationModal } from "../MotivationModal";
+import { useAlert } from "../AlertProvider";
 
 export const SobrietyTimer: React.FC = () => {
+  const { showAlert, hideAlert } = useAlert();
   const [sobrietyStartTime, setSobrietyStartTime] = useState<Date | null>(null);
   const [currentTime, setCurrentTime] = useState(new Date());
   const [isLoading, setIsLoading] = useState(true);
@@ -84,10 +86,11 @@ export const SobrietyTimer: React.FC = () => {
   const resetSobrietyTimer = async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
 
-    Alert.alert(
-      "🔄 Reset Timer",
-      "This will reset your sobriety timer. Your journey continues, and every step forward matters.",
-      [
+    showAlert({
+      title: "🔄 Reset Timer",
+      message: "This will reset your sobriety timer. Your journey continues, and every step forward matters.",
+      type: "confirm",
+      buttons: [
         {
           text: "Cancel",
           style: "cancel",
@@ -122,14 +125,22 @@ export const SobrietyTimer: React.FC = () => {
               Haptics.notificationAsync(
                 Haptics.NotificationFeedbackType.Success
               );
+
+              // Close the alert modal after successful reset
+              hideAlert?.();
             } catch (error) {
               console.error("Error resetting sobriety timer:", error);
-              Alert.alert("Error", "Failed to reset timer. Please try again.");
+              showAlert({
+                title: "Error",
+                message: "Failed to reset timer. Please try again.",
+                type: "error",
+                buttons: [{ text: "OK", style: "default" }],
+              });
             }
           },
         },
-      ]
-    );
+      ],
+    });
   };
 
   const handleMotivationPress = () => {

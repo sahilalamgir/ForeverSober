@@ -1,11 +1,12 @@
 import React, { createContext, useContext, useEffect, useState } from 'react'
 import { AuthService, AuthUser } from '../lib/auth'
-import { clearCache, clearUserCache, persistCache, restoreCache, emergencyCacheClear } from '../lib/queryClient'
+import AsyncStorage from '@react-native-async-storage/async-storage'
 
 interface AuthContextType {
   user: AuthUser | null
   loading: boolean
   signOut: () => Promise<void>
+  deleteAccount: () => Promise<void>
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
@@ -13,127 +14,154 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined)
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null)
   const [loading, setLoading] = useState(true)
-  const [isInitialized, setIsInitialized] = useState(false)
 
   useEffect(() => {
-    // Check if user is already signed in
-    const checkUser = async () => {
-      try {
-        const currentUser = await AuthService.getCurrentUser()
-        setUser(currentUser)
-        
-        // SECURITY FIX: Only restore cache after user is authenticated
-        if (currentUser?.id) {
-          console.log('User authenticated, restoring cache...')
-          await restoreCache(currentUser.id)
-        } else {
-          console.log('No authenticated user, clearing any cached data...')
-          await clearCache()
-        }
-      } catch (error) {
-        console.error('Error checking user:', error)
-        // On error, clear all cache for security
-        await clearCache()
-      } finally {
-        setLoading(false)
-        setIsInitialized(true)
-      }
-    }
-
-    checkUser()
-
-    // Listen for auth state changes
+    // Listen for auth state changes - this handles everything including initial state
+    console.log('[AuthContext] Setting up auth state listener...')
     const { data: { subscription } } = AuthService.onAuthStateChange(async (newUser) => {
-      const previousUser = user
+      console.log('[AuthContext] Auth state changed:', newUser?.email || 'Signed out')
       setUser(newUser)
       setLoading(false)
-      
-      // SECURITY FIX: Handle cache during user transitions
-      try {
-        if (newUser?.id) {
-          // User logged in
-          console.log('User logged in, managing cache transition...')
-          
-          // If switching users, clear previous user's cache first
-          if (previousUser?.id && previousUser.id !== newUser.id) {
-            console.log('Switching users, clearing previous cache...')
-            await clearUserCache(previousUser.id)
-          }
-          
-          // Restore new user's cache
-          await restoreCache(newUser.id)
-        } else {
-          // User logged out
-          console.log('User logged out, clearing cache...')
-          
-          // Clear the previous user's cache if we know who they were
-          if (previousUser?.id) {
-            await clearUserCache(previousUser.id)
-          } else {
-            // If we don't know the previous user, clear everything
-            await clearCache()
-          }
-        }
-      } catch (error) {
-        console.error('Error managing cache during auth change:', error)
-        // On error, emergency clear all cache
-        await emergencyCacheClear()
-      }
     })
 
     return () => {
+      console.log('[AuthContext] Cleaning up auth state listener')
       subscription?.unsubscribe()
     }
   }, [])
-
-  // SECURITY FIX: Persist cache when user data changes (but not on logout)
-  useEffect(() => {
-    if (user?.id && isInitialized) {
-      // Persist cache periodically for the current user
-      const persistInterval = setInterval(async () => {
-        try {
-          await persistCache(user.id)
-        } catch (error) {
-          console.error('Error persisting cache:', error)
-        }
-      }, 5 * 60 * 1000) // Every 5 minutes
-
-      return () => clearInterval(persistInterval)
-    }
-  }, [user?.id, isInitialized])
 
   const signOut = async () => {
     try {
       console.log('Starting sign out process...')
       
-      // Clear user-specific cache before signing out
-      if (user?.id) {
-        await clearUserCache(user.id)
-      }
-      
       // Sign out from auth service
       await AuthService.signOut()
       
+      // Clear all user-related cached data for privacy and security
+      const userId = user?.id
+      if (userId) {
+        console.log('Clearing user-specific cached data...')
+        
+        // Clear user-specific data
+        const userSpecificKeys = [
+          `journal_entries_${userId}`,
+          `tasks_last_generated_${userId}`,
+          `historical_tasks_${userId}`,
+        ]
+        
+        // Get all AsyncStorage keys to find user-specific entries
+        const allKeys = await AsyncStorage.getAllKeys()
+        const userKeys = allKeys.filter(key => 
+          key.includes(`_${userId}_`) || 
+          key.includes(`${userId}`)
+        )
+        
+        // Combine all keys to remove
+        const keysToRemove = [...userSpecificKeys, ...userKeys]
+        
+        if (keysToRemove.length > 0) {
+          await AsyncStorage.multiRemove(keysToRemove)
+          console.log(`Cleared ${keysToRemove.length} user-specific cache entries`)
+        }
+      }
+      
+      // Clear general app data that should reset on sign out
+      const generalKeysToRemove = [
+        'sobrietyStartTime',
+        'costPerDrink', 
+        'drinksPerDay',
+        'onboardingAnswers',
+        'personalInfo',
+        'emergencyContacts',
+        'privacySettings',
+        'notificationSettings', 
+        'recoverySettings',
+        'userInterests',
+        'hasCompletedOnboarding'
+      ]
+      
+      await AsyncStorage.multiRemove(generalKeysToRemove)
+      console.log('Cleared general app data')
+      
       // Clear user state
       setUser(null)
-      
-      // Emergency cache clear as final safety measure
-      await emergencyCacheClear()
       
       console.log('Sign out completed successfully')
     } catch (error) {
       console.error('Error during sign out:', error)
       
-      // Even if sign out fails, clear local state and cache
+      // Even if sign out fails, clear local state for security
       setUser(null)
-      await emergencyCacheClear()
+      
+      throw error
+    }
+  }
+
+  const deleteAccount = async () => {
+    try {
+      console.log('Starting account deletion from context...')
+      
+      // Call the AuthService deleteAccount method
+      await AuthService.deleteAccount()
+      
+      // Clear all cached data (same as sign out)
+      const userId = user?.id
+      if (userId) {
+        console.log('Clearing user-specific cached data...')
+        
+        const userSpecificKeys = [
+          `journal_entries_${userId}`,
+          `tasks_last_generated_${userId}`,
+          `historical_tasks_${userId}`,
+        ]
+        
+        const allKeys = await AsyncStorage.getAllKeys()
+        const userKeys = allKeys.filter(key => 
+          key.includes(`_${userId}_`) || 
+          key.includes(`${userId}`)
+        )
+        
+        const keysToRemove = [...userSpecificKeys, ...userKeys]
+        
+        if (keysToRemove.length > 0) {
+          await AsyncStorage.multiRemove(keysToRemove)
+          console.log(`Cleared ${keysToRemove.length} user-specific cache entries`)
+        }
+      }
+      
+      const generalKeysToRemove = [
+        'sobrietyStartTime',
+        'costPerDrink', 
+        'drinksPerDay',
+        'onboardingAnswers',
+        'personalInfo',
+        'emergencyContacts',
+        'privacySettings',
+        'notificationSettings', 
+        'recoverySettings',
+        'userInterests',
+        'hasCompletedOnboarding'
+      ]
+      
+      await AsyncStorage.multiRemove(generalKeysToRemove)
+      console.log('Cleared general app data')
+      
+      // Clear user state
+      setUser(null)
+      
+      console.log('Account deletion completed successfully')
+    } catch (error) {
+      console.error('Error during account deletion:', error)
+      
+      // Even if deletion fails, clear local state for security
+      setUser(null)
       
       throw error
     }
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, signOut }}>
+    <AuthContext.Provider value={{ user, loading, signOut, deleteAccount }}>
       {children}
     </AuthContext.Provider>
   )

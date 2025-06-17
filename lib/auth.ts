@@ -148,19 +148,76 @@ export class AuthService {
       throw error
     }
   }
+
+  // Delete account - permanently delete user account and all associated data
+  static async deleteAccount(): Promise<void> {
+    try {
+      console.log('Starting account deletion process...')
+      
+      // Get current session to send auth token
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession()
+      if (sessionError || !session?.access_token) {
+        throw new Error('No valid session found')
+      }
+      
+      // Call the Edge Function to securely delete the account
+      const { data, error } = await supabase.functions.invoke('delete-account', {
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+        },
+      })
+      
+      if (error) {
+        console.error('Edge function error:', error)
+        throw new Error(error.message || 'Failed to delete account')
+      }
+      
+      if (!data?.success) {
+        throw new Error(data?.error || 'Account deletion failed')
+      }
+      
+      console.log('Account deletion completed successfully')
+      
+      // The user will be automatically signed out when the account is deleted
+      // But we'll also call signOut to clean up local state
+      await this.signOut()
+      
+    } catch (error) {
+      console.error('Delete account error:', error)
+      throw error
+    }
+  }
+
   // Get current user
   static async getCurrentUser(): Promise<AuthUser | null> {
     try {
-      const { data: { user } } = await supabase.auth.getUser()
+      // First check if we have a valid session
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession()
       
-      if (!user) return null
-
-      return {
-        id: user.id,
-        email: user.email!,
-        name: user.user_metadata?.full_name || user.user_metadata?.name || 'User',
-        avatar: user.user_metadata?.avatar_url || user.user_metadata?.picture,
+      if (sessionError) {
+        console.error('Session error:', sessionError)
+        return null
       }
+      
+      if (!session?.user) {
+        console.log('No active session found')
+        return null
+      }
+      
+      // Use session data directly to avoid token issues
+      const user: AuthUser = {
+        id: session.user.id,
+        email: session.user.email!,
+        name: session.user.user_metadata?.full_name || 
+              session.user.user_metadata?.name || 
+              session.user.user_metadata?.display_name ||
+              'User',
+        avatar: session.user.user_metadata?.avatar_url || 
+                session.user.user_metadata?.picture,
+      }
+      
+      console.log('Current user retrieved:', user.email)
+      return user
     } catch (error) {
       console.error('Get current user error:', error)
       return null
@@ -192,10 +249,25 @@ export class AuthService {
   // Check auth state
   static onAuthStateChange(callback: (user: AuthUser | null) => void) {
     return supabase.auth.onAuthStateChange(async (event, session) => {
+      console.log('Auth state change event:', event, 'Session exists:', !!session)
+      
       if (session?.user) {
-        const user = await this.getCurrentUser()
+        // Use the session data directly instead of calling getCurrentUser()
+        // This ensures we're using fresh, non-expired token data
+        const user: AuthUser = {
+          id: session.user.id,
+          email: session.user.email!,
+          name: session.user.user_metadata?.full_name || 
+                session.user.user_metadata?.name || 
+                session.user.user_metadata?.display_name ||
+                'User',
+          avatar: session.user.user_metadata?.avatar_url || 
+                  session.user.user_metadata?.picture,
+        }
+        console.log('Auth state: User authenticated', user.email)
         callback(user)
       } else {
+        console.log('Auth state: User signed out')
         callback(null)
       }
     })

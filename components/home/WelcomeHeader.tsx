@@ -20,7 +20,7 @@ interface WelcomeHeaderProps {
 
 export const WelcomeHeader: React.FC<WelcomeHeaderProps> = ({ userName }) => {
   const router = useRouter();
-  const { signOut } = useAuth();
+  const { signOut, deleteAccount } = useAuth();
 
   const handleSignOut = async () => {
     try {
@@ -57,20 +57,20 @@ export const WelcomeHeader: React.FC<WelcomeHeaderProps> = ({ userName }) => {
             case 2:
               Alert.alert(
                 "Delete Account",
-                "Are you sure you want to delete your account? This action cannot be undone.",
+                "Are you sure you want to permanently delete your account? This action cannot be undone and will remove all your data including journal entries, progress, and settings.",
                 [
                   { text: "Cancel", style: "cancel" },
                   {
-                    text: "Delete",
+                    text: "Delete Account",
                     style: "destructive",
                     onPress: async () => {
                       try {
-                        await signOut();
-                        router.replace("/");
+                        await deleteAccount();
+                        router.replace("/(auth)/sign-up");
                       } catch (error) {
                         Alert.alert(
                           "Error",
-                          "Failed to delete account. Please try again."
+                          "Failed to delete account. Please try again or contact support."
                         );
                       }
                     },
@@ -96,20 +96,20 @@ export const WelcomeHeader: React.FC<WelcomeHeaderProps> = ({ userName }) => {
           onPress: () => {
             Alert.alert(
               "Delete Account",
-              "Are you sure you want to delete your account? This action cannot be undone.",
+              "Are you sure you want to permanently delete your account? This action cannot be undone and will remove all your data including journal entries, progress, and settings.",
               [
                 { text: "Cancel", style: "cancel" },
                 {
-                  text: "Delete",
+                  text: "Delete Account",
                   style: "destructive",
                   onPress: async () => {
                     try {
-                      await signOut();
-                      router.replace("/");
+                      await deleteAccount();
+                      router.replace("/(auth)/sign-up");
                     } catch (error) {
                       Alert.alert(
                         "Error",
-                        "Failed to delete account. Please try again."
+                        "Failed to delete account. Please try again or contact support."
                       );
                     }
                   },
@@ -133,29 +133,50 @@ export const WelcomeHeader: React.FC<WelcomeHeaderProps> = ({ userName }) => {
 
   return (
     <View style={styles.header}>
-      <View style={styles.headerLeft}>
-        <ThemedText style={styles.welcomeText}>Welcome back</ThemedText>
-        <ThemedText style={styles.userText}>
-          {userName || "Ready for freedom?"}
-        </ThemedText>
+      <View style={styles.appNameContainer}>
+        <ThemedText style={styles.appName}>SOBR</ThemedText>
       </View>
-      <TouchableOpacity style={styles.settingsButton} onPress={handleSettings}>
-        <MaterialCommunityIcons name="cog" size={24} color="#E5E7EB" />
-      </TouchableOpacity>
+      <View style={styles.headerContent}>
+        <View style={styles.headerLeft}>
+          <ThemedText style={styles.welcomeText}>Welcome back</ThemedText>
+          <ThemedText style={styles.userText}>
+            {userName || "Ready for freedom?"}
+          </ThemedText>
+        </View>
+        <TouchableOpacity style={styles.settingsButton} onPress={handleSettings}>
+          <MaterialCommunityIcons name="cog" size={24} color="#E5E7EB" />
+        </TouchableOpacity>
+      </View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   header: {
+    paddingTop: 24,
+    paddingBottom: 24,
+  },
+  appNameContainer: {
+    alignItems: "center",
+    marginBottom: 16,
+  },
+  headerContent: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingTop: 16,
-    paddingBottom: 24,
   },
   headerLeft: {
     flex: 1,
+  },
+  appName: {
+    fontSize: 25,
+    fontFamily: "Geologica",
+    color: "#FFFFFF",
+    fontWeight: "900",
+    letterSpacing: 2,
+    textShadowColor: "rgba(255, 255, 255, 0.1)",
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 2,
   },
   welcomeText: {
     fontSize: 16,

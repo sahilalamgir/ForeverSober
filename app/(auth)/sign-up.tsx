@@ -11,6 +11,7 @@ import { AuthService, AuthUser } from '@/lib/auth';
 import { useAuth } from '@/contexts/AuthContext';
 import Animated, { FadeInDown, FadeInUp, useSharedValue, useAnimatedStyle, withRepeat, withTiming, withSequence } from 'react-native-reanimated';
 import { StatusBar } from 'expo-status-bar';
+import { useAlert } from '@/components/AlertProvider';
 
 const { height, width } = Dimensions.get('window');
 
@@ -92,9 +93,10 @@ const FloatingParticle = ({ delay = 0 }: { delay?: number }) => {
 
 export default function SignUp() {
   const { showPaywall, isSubscribed, checkSubscription } = useSuperwall();
+  const router = useRouter();
+  const { showAlert } = useAlert();
   const [loading, setLoading] = useState<'apple' | 'google' | null>(null);
   const { user } = useAuth();
-  const router = useRouter();
 
   // Animated values for the main icon
   const scale = useSharedValue(1);
@@ -146,48 +148,46 @@ export default function SignUp() {
     };
   });
 
-  // Automatically show paywall if user is signed in but not subscribed
-  // COMMENTED OUT FOR TESTING - allows bypassing subscription check
-  /*
+  // Check if user is already subscribed and redirect accordingly
   useEffect(() => {
-    if (user && !isSubscribed) {
-      console.log('User is signed in but not subscribed, showing paywall...');
-      handleAuthSuccess(user);
+    if (user && isSubscribed) {
+      console.log('User is already subscribed, redirecting to main app');
+      router.replace('/');
     }
   }, [user, isSubscribed]);
-  */
 
   const handleAuthSuccess = async (user: AuthUser) => {
     try {
       console.log('Authentication successful for user:', user.email);
       
-      // Show paywall and get result
-      // COMMENTED OUT FOR TESTING - you can still manually trigger paywall but it won't block access
-      /*
-      const paywallResult = await showPaywall('SOBRD_paywall');
-      */
-      
-      // FOR TESTING - directly navigate to app after auth
-      console.log('Navigating to app (subscription check disabled for testing)');
-      router.push('/');
+      // After successful authentication, redirect to onboarding loading
+      console.log('Redirecting to onboarding loading page');
+      router.push('/onboarding/loading');
     } catch (error) {
       console.error('Error after auth success:', error);
-      Alert.alert(
-        'Error',
-        'Something went wrong with the subscription process. Please try again.',
-        [
+      showAlert({
+        title: 'Error',
+        message: 'Something went wrong. Please try again.',
+        type: 'error',
+        buttons: [
           {
             text: 'OK',
             onPress: () => console.log('User acknowledged error'),
+            style: 'default',
           }
-        ]
-      );
+        ],
+      });
     }
   };
 
   const handleAppleSignIn = async () => {
     if (Platform.OS !== 'ios') {
-      Alert.alert('Not Available', 'Apple Sign-In is only available on iOS devices');
+      showAlert({
+        title: 'Not Available',
+        message: 'Apple Sign-In is only available on iOS devices',
+        type: 'warning',
+        buttons: [{ text: 'OK', style: 'default' }],
+      });
       return;
     }
 
@@ -198,7 +198,12 @@ export default function SignUp() {
         await handleAuthSuccess(user);
       }
     } catch (error: any) {
-      Alert.alert('Sign-In Failed', error.message || 'Apple Sign-In failed');
+      showAlert({
+        title: 'Sign-In Failed',
+        message: error.message || 'Apple Sign-In failed',
+        type: 'error',
+        buttons: [{ text: 'OK', style: 'default' }],
+      });
     } finally {
       setLoading(null);
     }
@@ -212,7 +217,12 @@ export default function SignUp() {
         await handleAuthSuccess(user);
       }
     } catch (error: any) {
-      Alert.alert('Sign-In Failed', error.message || 'Google Sign-In failed');
+      showAlert({
+        title: 'Sign-In Failed',
+        message: error.message || 'Google Sign-In failed',
+        type: 'error',
+        buttons: [{ text: 'OK', style: 'default' }],
+      });
     } finally {
       setLoading(null);
     }
@@ -268,7 +278,7 @@ export default function SignUp() {
             </View>
 
             <ThemedText style={styles.title}>
-              Welcome to{'\n'}SOBRD
+              Welcome to{'\n'}SOBR
             </ThemedText>
             <ThemedText style={styles.subtitle}>
               Your journey to freedom starts here.{'\n'}Sign in to begin your recovery.

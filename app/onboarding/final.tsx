@@ -1,4 +1,4 @@
-import { StyleSheet, View, Dimensions, Vibration, Animated as RNAnimated } from 'react-native';
+import { StyleSheet, View, Dimensions, Vibration, Animated as RNAnimated, Alert } from 'react-native';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { useOnboarding } from '@/contexts/OnboardingContext';
@@ -12,8 +12,14 @@ import * as Haptics from 'expo-haptics';
 import { TouchableOpacity } from 'react-native';
 import { useState, useEffect, useRef } from 'react';
 import { StatusBar } from 'expo-status-bar';
+import { useSuperwall } from '@/hooks/useSuperwall';
+import { useAuth } from '@/contexts/AuthContext';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const { height, width } = Dimensions.get('window');
+
+// Testing configuration
+const TEST_USER_EMAIL = 'unreachableslabs.testuser@gmail.com';
 
 // Enhanced floating particle component for recovery theme
 const FloatingParticle = ({ delay = 0 }: { delay?: number }) => {
@@ -107,8 +113,13 @@ const FloatingParticle = ({ delay = 0 }: { delay?: number }) => {
 
 export default function FinalScreen() {
   const { setIsOnboarded } = useOnboarding();
+  const { showPaywall, isSubscribed, checkSubscription } = useSuperwall();
+  const { user } = useAuth();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
+  
+  // Check if current user is the test user
+  const isTestUser = user?.email === TEST_USER_EMAIL;
   
   // Animated values for the main icon
   const scale = useSharedValue(1);
@@ -175,20 +186,112 @@ export default function FinalScreen() {
     if (isLoading) return;
     
     try {
-      setIsLoading(true);
-      
       // Add vibration feedback
       Vibration.vibrate(100);
       await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       
-      await setIsOnboarded(true);
-      router.replace('/(auth)/sign-up');
+      // Show the paywall with the specified ID (don't show loading yet)
+      console.log('Showing SOBRD_paywall paywall...');
+      const paywallResult = await showPaywall('SOBRD_paywall');
+      console.log('Paywall result:', paywallResult);
+      
+      if (paywallResult === 'purchased') {
+        // User purchased subscription, show loading while redirecting
+        setIsLoading(true);
+        console.log('User purchased subscription, redirecting to main app');
+        await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        router.replace('/');
+        // Don't reset loading here since we're navigating away
+      } else if (paywallResult === 'dismissed') {
+        // Check if this is the test user
+        if (isTestUser) {
+          // Test user can proceed even after dismissing paywall
+          setIsLoading(true);
+          console.log('Test user dismissed paywall, allowing access to main app');
+          await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+          router.replace('/');
+        } else {
+          // Regular user dismissed paywall, show subscription required message
+          console.log('User dismissed paywall, staying on final page');
+          
+          Alert.alert(
+            'Subscription Required',
+            'A subscription is required to access SOBR. Please subscribe to continue your recovery journey.',
+            [
+              {
+                text: 'Try Again',
+                onPress: () => console.log('User will try paywall again'),
+              }
+            ]
+          );
+        }
+      } else {
+        // Handle any other unexpected result
+        console.log('Unexpected paywall result:', paywallResult);
+        
+        Alert.alert(
+          'Something went wrong',
+          'Please try again.',
+          [
+            {
+              text: 'OK',
+              onPress: () => console.log('User acknowledged unexpected result'),
+            }
+          ]
+        );
+      }
     } catch (error) {
       console.error('Error in handleComplete:', error);
+      setIsLoading(false); // Reset loading state on error
+      
       Vibration.vibrate([0, 100, 50, 100]);
       await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-    } finally {
-      setIsLoading(false);
+      
+      Alert.alert(
+        'Error',
+        'Something went wrong. Please try again.',
+        [
+          {
+            text: 'OK',
+            onPress: () => console.log('User acknowledged error'),
+          }
+        ]
+      );
+    }
+  };
+
+  const handleDevReset = async () => {
+    try {
+      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      
+      Alert.alert(
+        'Dev Reset',
+        'This will reset your onboarding status and restart the onboarding flow. Are you sure?',
+        [
+          { text: 'Cancel', style: 'cancel' },
+          {
+            text: 'Reset',
+            style: 'destructive',
+            onPress: async () => {
+              try {
+                // Clear onboarding status
+                await AsyncStorage.removeItem('hasCompletedOnboarding');
+                console.log('[DEV] Onboarding status cleared');
+                
+                // Redirect to onboarding start
+                router.replace('/onboarding');
+                
+                await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+              } catch (error) {
+                console.error('[DEV] Error resetting onboarding:', error);
+                Alert.alert('Error', 'Failed to reset onboarding status');
+              }
+            },
+          },
+        ]
+      );
+    } catch (error) {
+      console.error('[DEV] Error in dev reset:', error);
     }
   };
 
@@ -234,6 +337,21 @@ export default function FinalScreen() {
       </View>
 
       <SafeAreaView style={styles.safeArea}>
+        {/* Dev Reset Button - Always visible */}
+        <Animated.View 
+          entering={FadeInUp.delay(100).springify()}
+          style={styles.devButtonContainer}
+        >
+          <TouchableOpacity
+            style={styles.devButton}
+            onPress={handleDevReset}
+            activeOpacity={0.7}
+          >
+            <MaterialCommunityIcons name="refresh" size={16} color="#EF4444" />
+            <ThemedText style={styles.devButtonText}>DEV RESET</ThemedText>
+          </TouchableOpacity>
+        </Animated.View>
+
         <View style={styles.content}>
           {/* Enhanced Header Section - Moved Higher */}
           <Animated.View 
@@ -241,7 +359,7 @@ export default function FinalScreen() {
             entering={FadeInUp.delay(200).springify().damping(15)}
           >
             <ThemedText style={styles.title}>
-              🎉 Welcome to SOBRD!
+              🎉 Welcome to SOBR!
             </ThemedText>
             <ThemedText style={styles.subtitle}>
               Your journey to freedom starts now.{'\n'}Every step forward is a victory worth celebrating.
@@ -307,7 +425,7 @@ export default function FinalScreen() {
                 ) : (
                   <View style={styles.buttonContent}>
                     <ThemedText style={styles.buttonText}>
-                      Begin My Recovery Journey
+                      Get SOBR Premium
                     </ThemedText>
                     <MaterialCommunityIcons name="arrow-right" size={22} color="#FFFFFF" />
                   </View>
@@ -316,7 +434,7 @@ export default function FinalScreen() {
             </TouchableOpacity>
             
             <ThemedText style={styles.disclaimer}>
-              Take the first step towards a healthier, happier you.{'\n'}Your future self will thank you.
+              Subscribe to unlock your complete recovery toolkit.{'\n'}Your journey to freedom starts with SOBR Premium.
             </ThemedText>
           </Animated.View>
         </View>
@@ -539,5 +657,34 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     fontWeight: '500',
     opacity: 0.8,
+  },
+  devButtonContainer: {
+    position: 'absolute',
+    top: 120,
+    right: 16,
+    zIndex: 10,
+  },
+  devButton: {
+    backgroundColor: 'rgba(239, 68, 68, 0.15)',
+    borderRadius: 16,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    borderWidth: 1,
+    borderColor: 'rgba(239, 68, 68, 0.3)',
+    shadowColor: '#EF4444',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 4,
+  },
+  devButtonText: {
+    color: '#EF4444',
+    fontSize: 12,
+    fontFamily: 'Geologica',
+    fontWeight: 'bold',
+    letterSpacing: 0.5,
   },
 });

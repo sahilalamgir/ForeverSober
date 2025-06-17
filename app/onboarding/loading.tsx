@@ -140,8 +140,8 @@ export default function LoadingScreen() {
     const timer = setTimeout(async () => {
       // Set user as onboarded first
       await setIsOnboarded(true);
-      // Then redirect to sign-up
-      router.replace("/(auth)/sign-up");
+      // Then redirect to final onboarding page
+      router.replace("/onboarding/final");
     }, LOADING_DURATION);
 
     return () => {

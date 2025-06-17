@@ -1,8 +1,8 @@
 import { Platform } from 'react-native';
-import Superwall, { SubscriptionStatus, SuperwallDelegate } from '@superwall/react-native-superwall';
+import Superwall, { SubscriptionStatus } from '@superwall/react-native-superwall';
 import { createSuperwallConfig } from '@/config/superwall';
 
-class SuperwallService implements SuperwallDelegate {
+class SuperwallService {
   private static instance: SuperwallService;
   private initialized = false;
   private paywallCallbacks: Map<string, (result: 'purchased' | 'dismissed') => void> = new Map();
@@ -34,9 +34,6 @@ class SuperwallService implements SuperwallDelegate {
       const options = createSuperwallConfig();
       Superwall.configure(apiKey, options);
       
-      // Set this service as the delegate to receive events
-      Superwall.shared.setDelegate(this);
-      
       this.initialized = true;
       console.log('[Superwall] Initialized successfully');
     } catch (error) {
@@ -44,33 +41,31 @@ class SuperwallService implements SuperwallDelegate {
     }
   }
 
-  // Superwall delegate methods
-  subscriptionStatusDidChange(newValue: SubscriptionStatus) {
-    console.log('[Superwall] Subscription status changed to:', newValue);
-    // You can emit events here if needed
+  async identifyUser(userId: string): Promise<void> {
+    if (!this.initialized) {
+      console.warn('[Superwall] Cannot identify user - not initialized');
+      return;
+    }
+
+    try {
+      console.log('[Superwall] Identifying user:', userId);
+      await Superwall.shared.identify(userId);
+    } catch (error) {
+      console.error('[Superwall] Failed to identify user:', error);
+    }
   }
 
-  handleSuperwallEvent(eventName: string, params: any) {
-    console.log('[Superwall] Event:', eventName, params);
-    
-    // Handle purchase completion
-    if (eventName === 'transaction_complete' || eventName === 'subscription_start') {
-      const triggerId = params?.triggerId || 'unknown';
-      const callback = this.paywallCallbacks.get(triggerId);
-      if (callback) {
-        callback('purchased');
-        this.paywallCallbacks.delete(triggerId);
-      }
+  async resetUser(): Promise<void> {
+    if (!this.initialized) {
+      console.warn('[Superwall] Cannot reset user - not initialized');
+      return;
     }
-    
-    // Handle paywall dismissal
-    if (eventName === 'paywall_close' || eventName === 'paywall_decline') {
-      const triggerId = params?.triggerId || 'unknown';
-      const callback = this.paywallCallbacks.get(triggerId);
-      if (callback) {
-        callback('dismissed');
-        this.paywallCallbacks.delete(triggerId);
-      }
+
+    try {
+      console.log('[Superwall] Resetting user identity');
+      await Superwall.shared.reset();
+    } catch (error) {
+      console.error('[Superwall] Failed to reset user:', error);
     }
   }
 
@@ -127,11 +122,11 @@ class SuperwallService implements SuperwallDelegate {
   async getSubscriptionStatus(): Promise<SubscriptionStatus> {
     try {
       const status = await Superwall.shared.getSubscriptionStatus();
-      console.log('[Superwall] Subscription status:', status);
+      console.log('[Superwall] Current subscription status:', status);
       return status;
     } catch (error) {
       console.error('[Superwall] Failed to get subscription status:', error);
-      throw error;
+      return SubscriptionStatus.UNKNOWN;
     }
   }
 }

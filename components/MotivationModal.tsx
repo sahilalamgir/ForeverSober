@@ -109,19 +109,32 @@ export const MotivationModal = ({ visible, onClose }: MotivationModalProps) => {
   return (
     <Modal visible={visible} transparent animationType="fade">
       <View style={styles.modalOverlay}>
-        <SafeAreaView style={styles.modalSafeArea} edges={["top"]}>
+        <SafeAreaView style={styles.modalSafeArea} edges={["top", "bottom"]}>
           <View style={styles.modalContent}>
             <ScrollView
               contentContainerStyle={styles.scrollContainer}
               showsVerticalScrollIndicator={false}
             >
+              {/* Close button */}
+              <TouchableOpacity
+                style={styles.closeButtonTop}
+                onPress={handleClose}
+                activeOpacity={0.7}
+              >
+                <MaterialCommunityIcons
+                  name="close"
+                  size={24}
+                  color="#FFFFFF"
+                />
+              </TouchableOpacity>
+
               {/* Header */}
               <View style={styles.modalHeader}>
                 <Animated.View
                   style={[styles.modalIcon, { opacity: glowOpacity }]}
                 >
                   <LinearGradient
-                    colors={["#10B981", "#059669", "#047857"]}
+                    colors={['#3B82F6', '#2563EB']}
                     style={styles.iconGradient}
                   >
                     <MaterialCommunityIcons
@@ -133,7 +146,7 @@ export const MotivationModal = ({ visible, onClose }: MotivationModalProps) => {
                 </Animated.View>
 
                 <ThemedText style={styles.modalTitle}>
-                  Daily Encouragement
+                  Daily Motivation
                 </ThemedText>
 
                 <ThemedText style={styles.modalSubtitle}>
@@ -143,7 +156,19 @@ export const MotivationModal = ({ visible, onClose }: MotivationModalProps) => {
 
               {/* Motivational Message */}
               <View style={styles.messageContainer}>
+                <MaterialCommunityIcons
+                  name="format-quote-open"
+                  size={20}
+                  color="#3B82F6"
+                  style={styles.quoteIcon}
+                />
                 <ThemedText style={styles.message}>{currentMessage}</ThemedText>
+                <MaterialCommunityIcons
+                  name="format-quote-close"
+                  size={20}
+                  color="#3B82F6"
+                  style={styles.quoteIconEnd}
+                />
               </View>
 
               {/* Action Buttons */}
@@ -154,7 +179,7 @@ export const MotivationModal = ({ visible, onClose }: MotivationModalProps) => {
                   activeOpacity={0.8}
                 >
                   <LinearGradient
-                    colors={["#8B5CF6", "#7C3AED"]}
+                    colors={['#8B5CF6', '#7C3AED']}
                     style={styles.newMessageGradient}
                   >
                     <MaterialCommunityIcons
@@ -174,11 +199,11 @@ export const MotivationModal = ({ visible, onClose }: MotivationModalProps) => {
                   activeOpacity={0.8}
                 >
                   <LinearGradient
-                    colors={["#10B981", "#059669"]}
+                    colors={['#3B82F6', '#2563EB']}
                     style={styles.closeGradient}
                   >
                     <MaterialCommunityIcons
-                      name="heart-outline"
+                      name="heart"
                       size={20}
                       color="#FFFFFF"
                     />
@@ -189,9 +214,16 @@ export const MotivationModal = ({ visible, onClose }: MotivationModalProps) => {
 
               {/* Affirmation Section */}
               <View style={styles.affirmationSection}>
-                <ThemedText style={styles.affirmationTitle}>
-                  Today's Affirmation
-                </ThemedText>
+                <View style={styles.affirmationHeader}>
+                  <MaterialCommunityIcons
+                    name="star-outline"
+                    size={20}
+                    color="#10B981"
+                  />
+                  <ThemedText style={styles.affirmationTitle}>
+                    Today's Affirmation
+                  </ThemedText>
+                </View>
                 <ThemedText style={styles.affirmationText}>
                   "I am worthy of peace, love, and a life free from addiction.
                   Every step I take in sobriety is a step toward the person I
@@ -209,7 +241,7 @@ export const MotivationModal = ({ visible, onClose }: MotivationModalProps) => {
 const styles = StyleSheet.create({
   modalOverlay: {
     flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.75)",
+    backgroundColor: "rgba(0, 0, 0, 0.85)",
     justifyContent: "center",
     alignItems: "center",
     padding: 20,
@@ -226,31 +258,45 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: 400,
     maxHeight: "85%",
-    shadowColor: "#000000",
+    shadowColor: "#3B82F6",
     shadowOffset: { width: 0, height: 20 },
-    shadowOpacity: 0.4,
+    shadowOpacity: 0.3,
     shadowRadius: 30,
     elevation: 20,
     borderWidth: 1,
-    borderColor: "rgba(16, 185, 129, 0.2)",
+    borderColor: "rgba(59, 130, 246, 0.3)",
   },
   scrollContainer: {
-    padding: 32,
-    paddingBottom: 40,
+    padding: 28,
+    paddingBottom: 32,
+  },
+  closeButtonTop: {
+    position: 'absolute',
+    top: 16,
+    right: 16,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 10,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.2)',
   },
   modalHeader: {
     alignItems: "center",
-    marginBottom: 32,
-    paddingTop: 8,
+    marginBottom: 28,
+    paddingTop: 20,
   },
   modalIcon: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
+    width: 90,
+    height: 90,
+    borderRadius: 45,
     marginBottom: 16,
     justifyContent: "center",
     alignItems: "center",
-    shadowColor: "#10B981",
+    shadowColor: "#3B82F6",
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.4,
     shadowRadius: 16,
@@ -260,18 +306,20 @@ const styles = StyleSheet.create({
     flex: 1,
     width: "100%",
     height: "100%",
-    borderRadius: 40,
+    borderRadius: 45,
     justifyContent: "center",
     alignItems: "center",
+    borderWidth: 2,
+    borderColor: "rgba(59, 130, 246, 0.4)",
   },
   modalTitle: {
     fontSize: 26,
     fontFamily: "Geologica",
     color: "#FFFFFF",
-    fontWeight: "700",
+    fontWeight: "800",
     marginBottom: 8,
     textAlign: "center",
-    lineHeight: 32,
+    letterSpacing: 0.5,
   },
   modalSubtitle: {
     fontSize: 16,
@@ -282,12 +330,23 @@ const styles = StyleSheet.create({
     lineHeight: 24,
   },
   messageContainer: {
-    backgroundColor: "rgba(16, 185, 129, 0.1)",
+    backgroundColor: "rgba(59, 130, 246, 0.1)",
     borderRadius: 20,
     padding: 24,
-    marginBottom: 32,
+    marginBottom: 28,
     borderWidth: 1,
-    borderColor: "rgba(16, 185, 129, 0.2)",
+    borderColor: "rgba(59, 130, 246, 0.3)",
+    position: 'relative',
+  },
+  quoteIcon: {
+    position: 'absolute',
+    top: 12,
+    left: 12,
+  },
+  quoteIconEnd: {
+    position: 'absolute',
+    bottom: 12,
+    right: 12,
   },
   message: {
     fontSize: 18,
@@ -296,6 +355,8 @@ const styles = StyleSheet.create({
     fontWeight: "500",
     textAlign: "center",
     lineHeight: 26,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
   },
   modalActions: {
     flexDirection: "row",
@@ -310,7 +371,7 @@ const styles = StyleSheet.create({
     shadowColor: "#8B5CF6",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
-    shadowRadius: 8,
+    shadowRadius: 12,
     elevation: 8,
   },
   newMessageGradient: {
@@ -332,10 +393,10 @@ const styles = StyleSheet.create({
     height: 56,
     borderRadius: 28,
     overflow: "hidden",
-    shadowColor: "#10B981",
+    shadowColor: "#3B82F6",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
-    shadowRadius: 8,
+    shadowRadius: 12,
     elevation: 8,
   },
   closeGradient: {
@@ -352,18 +413,24 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   affirmationSection: {
-    backgroundColor: "rgba(139, 92, 246, 0.1)",
-    borderRadius: 16,
+    backgroundColor: "rgba(16, 185, 129, 0.1)",
+    borderRadius: 18,
     padding: 20,
     borderWidth: 1,
-    borderColor: "rgba(139, 92, 246, 0.2)",
+    borderColor: "rgba(16, 185, 129, 0.3)",
+  },
+  affirmationHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 12,
+    gap: 8,
   },
   affirmationTitle: {
     fontSize: 18,
     fontFamily: "Geologica",
-    color: "#FFFFFF",
+    color: "#10B981",
     fontWeight: "700",
-    marginBottom: 12,
     textAlign: "center",
   },
   affirmationText: {

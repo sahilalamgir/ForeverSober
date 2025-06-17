@@ -18,6 +18,7 @@ import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { useAuth } from "@/contexts/AuthContext";
 import { FloatingParticles } from "@/components/home/FloatingParticles";
+import { useAlert } from "@/components/AlertProvider";
 
 const { width, height } = Dimensions.get("window");
 
@@ -74,7 +75,8 @@ const ProfileSection: React.FC<ProfileSectionProps> = ({
 };
 
 export default function ProfileScreen() {
-  const { user, signOut } = useAuth();
+  const { user, signOut, deleteAccount } = useAuth();
+  const { showAlert } = useAlert();
   const router = useRouter();
   const [showStatsModal, setShowStatsModal] = useState(false);
 
@@ -82,10 +84,11 @@ export default function ProfileScreen() {
     try {
       await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
 
-      Alert.alert(
-        "Sign Out",
-        "Are you sure you want to sign out? Your progress will be saved.",
-        [
+      showAlert({
+        title: "Sign Out",
+        message: "Are you sure you want to sign out? Your progress will be saved.",
+        type: "confirm",
+        buttons: [
           { text: "Cancel", style: "cancel" },
           {
             text: "Sign Out",
@@ -95,12 +98,17 @@ export default function ProfileScreen() {
                 await signOut();
                 router.replace("/(auth)/sign-up");
               } catch (error) {
-                Alert.alert("Error", "Failed to sign out. Please try again.");
+                showAlert({
+                  title: "Error",
+                  message: "Failed to sign out. Please try again.",
+                  type: "error",
+                  buttons: [{ text: "OK", style: "default" }],
+                });
               }
             },
           },
-        ]
-      );
+        ],
+      });
     } catch (error) {
       console.error("Error in sign out:", error);
     }
@@ -113,11 +121,14 @@ export default function ProfileScreen() {
 
   const handleSupport = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    Alert.alert("Support & Help", "Need help? We're here for you 24/7.", [
-      { text: "Contact Support", onPress: () => {} },
-      { text: "Crisis Hotline", onPress: () => {} },
-      { text: "Cancel", style: "cancel" },
-    ]);
+    showAlert({
+      title: "Contact Support",
+      message: "Please email getsobrapp@gmail.com to get in touch with our team.",
+      type: "info",
+      buttons: [
+        { text: "OK", style: "default" },
+      ],
+    });
   };
 
   return (
@@ -186,7 +197,7 @@ export default function ProfileScreen() {
                   <ThemedText style={styles.userName}>
                     {user?.name || "Recovery Warrior"}
                   </ThemedText>
-                  <ThemedText style={styles.userEmail}>
+                  <ThemedText style={styles.userEmail} numberOfLines={1} ellipsizeMode="tail">
                     {user?.email}
                   </ThemedText>
                 </View>
@@ -225,11 +236,12 @@ export default function ProfileScreen() {
               description="Learn more about our mission and team"
               onPress={() => {
                 Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                Alert.alert(
-                  "About SOBR",
-                  "SOBR is a comprehensive recovery companion app designed to support individuals on their journey to sobriety. Our mission is to provide personalized tools, resources, and community support to help you build and maintain a healthy, sober lifestyle.\n\nVersion 1.0\nBuilt with ❤️ for recovery warriors",
-                  [{ text: "Close" }]
-                );
+                showAlert({
+                  title: "About SOBR",
+                  message: "SOBR is a comprehensive recovery companion app designed to support individuals on their journey to sobriety. Our mission is to provide personalized tools, resources, and community support to help you build and maintain a healthy, sober lifestyle.\n\nVersion 1.0\nBuilt with ❤️ for recovery warriors",
+                  type: "info",
+                  buttons: [{ text: "Close", style: "default" }],
+                });
               }}
             />
           </View>
@@ -242,11 +254,31 @@ export default function ProfileScreen() {
               style={styles.deleteAccountButton}
               onPress={() => {
                 Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                Alert.alert(
-                  "Delete Account",
-                  "This feature will be available soon. Contact support if you need immediate account deletion.",
-                  [{ text: "OK" }]
-                );
+                showAlert({
+                  title: "Delete Account",
+                  message: "Are you sure you want to permanently delete your account? This action cannot be undone and will remove all your data including journal entries, progress, and settings.",
+                  type: "confirm",
+                  buttons: [
+                    { text: "Cancel", style: "cancel" },
+                    {
+                      text: "Delete Account",
+                      style: "destructive",
+                      onPress: async () => {
+                        try {
+                          await deleteAccount();
+                          router.replace("/(auth)/sign-up");
+                        } catch (error) {
+                          showAlert({
+                            title: "Error",
+                            message: "Failed to delete account. Please try again or contact support.",
+                            type: "error",
+                            buttons: [{ text: "OK", style: "default" }],
+                          });
+                        }
+                      },
+                    },
+                  ],
+                });
               }}
               activeOpacity={0.8}
             >
@@ -396,6 +428,7 @@ const styles = StyleSheet.create({
     fontFamily: "RethinkSans",
     color: "#9CA3AF",
     marginBottom: 2,
+    flexShrink: 1,
   },
   section: {
     marginBottom: 32,

@@ -20,6 +20,7 @@ interface JournalHeaderProps {
   onNavigateDay: (direction: number) => void;
   onEmergencyPress: () => void;
   onViewModeChange: () => void;
+  onBackToToday?: () => void;
 }
 
 const JournalHeader: React.FC<JournalHeaderProps> = ({
@@ -33,6 +34,7 @@ const JournalHeader: React.FC<JournalHeaderProps> = ({
   onNavigateDay,
   onEmergencyPress,
   onViewModeChange,
+  onBackToToday,
 }) => {
   return (
     <Animated.View
@@ -114,6 +116,25 @@ const JournalHeader: React.FC<JournalHeaderProps> = ({
                 />
               </TouchableOpacity>
             </View>
+          )}
+
+          {/* Back to Today Button - only show when viewing past entries */}
+          {viewMode === "today" && !isToday && onBackToToday && (
+            <TouchableOpacity
+              style={styles.backToTodayButton}
+              onPress={() => {
+                onBackToToday();
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+              }}
+              activeOpacity={0.7}
+            >
+              <MaterialCommunityIcons
+                name="calendar-today"
+                size={16}
+                color="#3B82F6"
+              />
+              <Text style={styles.backToTodayText}>Back to Today</Text>
+            </TouchableOpacity>
           )}
         </View>
 
@@ -200,7 +221,28 @@ const styles = StyleSheet.create({
     height: 4,
     borderRadius: 2,
     backgroundColor: "#3B82F6",
-    marginTop: 2,
+    position: "absolute",
+    bottom: -8,
+    alignSelf: "center",
+  },
+  backToTodayButton: {
+    marginTop: 12,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 12,
+    backgroundColor: "rgba(59, 130, 246, 0.1)",
+    borderWidth: 1,
+    borderColor: "rgba(59, 130, 246, 0.2)",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+  },
+  backToTodayText: {
+    fontSize: 12,
+    fontFamily: "RethinkSans",
+    color: "#3B82F6",
+    fontWeight: "600",
   },
 });
 

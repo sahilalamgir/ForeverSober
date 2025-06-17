@@ -21,6 +21,7 @@ import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { FloatingParticles } from "@/components/home/FloatingParticles";
 import { useAuth } from "@/contexts/AuthContext";
+import { useAlert } from "@/components/AlertProvider";
 
 interface PersonalInfo {
   name: string;
@@ -92,8 +93,9 @@ const InputField: React.FC<InputFieldProps> = ({
 };
 
 export default function PersonalInfoScreen() {
-  const router = useRouter();
   const { user } = useAuth();
+  const { showAlert } = useAlert();
+  const router = useRouter();
   const [isLoading, setIsLoading] = useState(true);
   const [hasChanges, setHasChanges] = useState(false);
   const [personalInfo, setPersonalInfo] = useState<PersonalInfo>({
@@ -134,13 +136,20 @@ export default function PersonalInfoScreen() {
       await AsyncStorage.setItem("personalInfo", JSON.stringify(personalInfo));
       await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       setHasChanges(false);
-      Alert.alert("Success", "Your personal information has been updated.");
+      showAlert({
+        title: "Success",
+        message: "Your personal information has been updated.",
+        type: "success",
+        buttons: [{ text: "OK", style: "default" }],
+      });
     } catch (error) {
       console.error("Error saving personal info:", error);
-      Alert.alert(
-        "Error",
-        "Failed to save your information. Please try again."
-      );
+      showAlert({
+        title: "Error",
+        message: "Failed to save your information. Please try again.",
+        type: "error",
+        buttons: [{ text: "OK", style: "default" }],
+      });
     }
   };
 
@@ -151,19 +160,34 @@ export default function PersonalInfoScreen() {
 
   const handleSave = () => {
     if (!personalInfo.name.trim()) {
-      Alert.alert("Validation Error", "Name is required.");
+      showAlert({
+        title: "Validation Error",
+        message: "Name is required.",
+        type: "warning",
+        buttons: [{ text: "OK", style: "default" }],
+      });
       return;
     }
 
     if (!personalInfo.email.trim()) {
-      Alert.alert("Validation Error", "Email is required.");
+      showAlert({
+        title: "Validation Error",
+        message: "Email is required.",
+        type: "warning",
+        buttons: [{ text: "OK", style: "default" }],
+      });
       return;
     }
 
     // Basic email validation
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(personalInfo.email)) {
-      Alert.alert("Validation Error", "Please enter a valid email address.");
+      showAlert({
+        title: "Validation Error",
+        message: "Please enter a valid email address.",
+        type: "warning",
+        buttons: [{ text: "OK", style: "default" }],
+      });
       return;
     }
 
@@ -171,10 +195,11 @@ export default function PersonalInfoScreen() {
   };
 
   const handleDiscardChanges = () => {
-    Alert.alert(
-      "Discard Changes",
-      "Are you sure you want to discard your changes?",
-      [
+    showAlert({
+      title: "Discard Changes",
+      message: "Are you sure you want to discard your changes?",
+      type: "confirm",
+      buttons: [
         { text: "Cancel", style: "cancel" },
         {
           text: "Discard",
@@ -184,8 +209,8 @@ export default function PersonalInfoScreen() {
             setHasChanges(false);
           },
         },
-      ]
-    );
+      ],
+    });
   };
 
   if (isLoading) {

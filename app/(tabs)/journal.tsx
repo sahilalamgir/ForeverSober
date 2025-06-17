@@ -15,6 +15,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ThemedView } from "@/components/ThemedView";
 import { useAuth } from "@/contexts/AuthContext";
 import { FloatingParticles } from "@/components/home/FloatingParticles";
+import { useAlert } from "../../components/AlertProvider";
 
 // Import modular components
 import JournalHeader from "@/components/journal/JournalHeader";
@@ -55,6 +56,7 @@ interface Stats {
 
 export default function JournalScreen() {
   const { user } = useAuth();
+  const { showAlert } = useAlert();
   const [mood, setMood] = useState<number>(3);
   const [cravingLevel, setCravingLevel] = useState<number>(0);
   const [journalText, setJournalText] = useState<string>("");
@@ -217,36 +219,39 @@ export default function JournalScreen() {
   };
 
   const saveEntry = async () => {
+    if (!user?.id) return;
+
     try {
-      const entryId = `${currentDate.toDateString()}_${Date.now()}`;
-      const fullEntry: JournalEntry = {
-        id: entryId,
+      const entry: JournalEntry = {
+        id: Date.now().toString(),
         date: currentDate.toDateString(),
         mood,
         cravingLevel,
-        dayRating: 3,
+        dayRating: 0,
         mainEntry: journalText,
         gratitude: gratitudeItems,
         triggers: [],
         copingStrategies: [],
-        supportUsed: progressNotes,
+        supportUsed: "",
         achievements: [],
-        energy: 3,
-        sleep: 3,
-        thoughts: progressNotes,
+        energy: 0,
+        sleep: 0,
+        thoughts: "",
       };
 
-      // Save entry for current date
-      await AsyncStorage.setItem(
-        `journal_entry_${user?.id}_${currentDate.toDateString()}`,
-        JSON.stringify(fullEntry)
+      const existingEntries = await AsyncStorage.getItem(
+        `journal_entries_${user?.id}`
       );
+      const entries: JournalEntry[] = existingEntries
+        ? JSON.parse(existingEntries)
+        : [];
 
-      // Update past entries
-      const updatedEntries = pastEntries.filter(
+      // Remove existing entry for this date if it exists
+      const updatedEntries = entries.filter(
         (e) => e.date !== currentDate.toDateString()
       );
-      updatedEntries.unshift(fullEntry);
+      updatedEntries.push(entry);
+
       await AsyncStorage.setItem(
         `journal_entries_${user?.id}`,
         JSON.stringify(updatedEntries)
@@ -255,10 +260,20 @@ export default function JournalScreen() {
       setPastEntries(updatedEntries);
       calculateStats();
 
-      Alert.alert("Saved", "Your journal entry has been saved successfully!");
+      showAlert({
+        title: "Saved",
+        message: "Your journal entry has been saved successfully!",
+        type: "success",
+        buttons: [{ text: "OK", style: "default" }],
+      });
     } catch (error) {
       console.error("Error saving entry:", error);
-      Alert.alert("Error", "Failed to save your entry. Please try again.");
+      showAlert({
+        title: "Error",
+        message: "Failed to save your entry. Please try again.",
+        type: "error",
+        buttons: [{ text: "OK", style: "default" }],
+      });
     }
   };
 

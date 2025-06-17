@@ -11,13 +11,12 @@ import { useEffect } from "react";
 import { Platform } from "react-native";
 import "react-native-reanimated";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { QueryClientProvider } from "@tanstack/react-query";
 import { superwallService } from "@/services/superwall";
 import { useColorScheme } from "@/hooks/useColorScheme";
 import { OnboardingProvider } from "@/contexts/OnboardingContext";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { TabVisibilityProvider } from "@/contexts/TabVisibilityContext";
-import { queryClient } from "@/lib/queryClient";
+import { AlertProvider } from "@/components/AlertProvider";
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
@@ -34,9 +33,6 @@ export default function RootLayout() {
     }
   }, []);
 
-  // SECURITY FIX: Removed unsafe cache restoration
-  // Cache restoration now happens securely in AuthProvider after user authentication
-
   useEffect(() => {
     if (loaded) {
       SplashScreen.hideAsync();
@@ -46,9 +42,9 @@ export default function RootLayout() {
   if (!loaded) return null;
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <TabVisibilityProvider>
+    <AuthProvider>
+      <TabVisibilityProvider>
+        <AlertProvider>
           <GestureHandlerRootView style={{ flex: 1 }}>
             <OnboardingProvider>
               <ThemeProvider
@@ -59,8 +55,8 @@ export default function RootLayout() {
               </ThemeProvider>
             </OnboardingProvider>
           </GestureHandlerRootView>
-        </TabVisibilityProvider>
-      </AuthProvider>
-    </QueryClientProvider>
+        </AlertProvider>
+      </TabVisibilityProvider>
+    </AuthProvider>
   );
 }

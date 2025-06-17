@@ -6,18 +6,21 @@ import {
   Animated,
   ScrollView,
   Alert,
+  TouchableOpacity,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
 import * as Haptics from "expo-haptics";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTabVisibility } from "@/contexts/TabVisibilityContext";
 import { useTaskGeneration } from "@/hooks/useTaskGeneration";
+import { useAlert } from "@/components/AlertProvider";
 
 // Import modular components
 import TaskHeader from "@/components/tasks/TaskHeader";
@@ -288,22 +291,43 @@ export default function TasksScreen() {
   const { user } = useAuth();
   const { setTabBarVisible } = useTabVisibility();
   const { generateAITasks, isGenerating, error: aiError } = useTaskGeneration();
+  const { showAlert, hideAlert } = useAlert();
 
   const [todayTasks, setTodayTasks] = useState<Task[]>([]);
   const [hasGeneratedToday, setHasGeneratedToday] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [isGeneratingTasks, setIsGeneratingTasks] = useState(false);
+  const [currentStatusIndex, setCurrentStatusIndex] = useState(0);
   const [showCompleted, setShowCompleted] = useState(false);
   const [historicalTasks, setHistoricalTasks] = useState<{
     [key: string]: Task[];
   }>({});
   const [showHistory, setShowHistory] = useState(false);
 
+  // Development state
+  const [showDevReset, setShowDevReset] = useState(__DEV__); // Only show in development
+
   // Animations
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const progressAnimation = useRef(new Animated.Value(0)).current;
   const buttonScale = useRef(new Animated.Value(1)).current;
+  const loadingPulse = useRef(new Animated.Value(1)).current;
+  
+  // Loading dots animations
+  const dot1Anim = useRef(new Animated.Value(0)).current;
+  const dot2Anim = useRef(new Animated.Value(0)).current;
+  const dot3Anim = useRef(new Animated.Value(0)).current;
 
   const today = new Date().toDateString();
+
+  // Status messages for task generation
+  const statusMessages = [
+    "Analyzing your preferences...",
+    "Personalizing your recovery journey...",
+    "Creating meaningful tasks...",
+    "Tailoring to your goals...",
+    "Almost ready...",
+  ];
 
   useEffect(() => {
     checkTodayGeneration();
@@ -316,6 +340,66 @@ export default function TasksScreen() {
       useNativeDriver: true,
     }).start();
 
+    // Loading pulse animation
+    if (isLoading || isGenerating || isGeneratingTasks) {
+      Animated.loop(
+        Animated.sequence([
+          Animated.timing(loadingPulse, {
+            toValue: 1.2,
+            duration: 1000,
+            useNativeDriver: true,
+          }),
+          Animated.timing(loadingPulse, {
+            toValue: 1,
+            duration: 1000,
+            useNativeDriver: true,
+          }),
+        ])
+      ).start();
+
+      // Animated loading dots
+      const animateDots = () => {
+        Animated.loop(
+          Animated.sequence([
+            Animated.timing(dot1Anim, {
+              toValue: 1,
+              duration: 400,
+              useNativeDriver: true,
+            }),
+            Animated.timing(dot2Anim, {
+              toValue: 1,
+              duration: 400,
+              useNativeDriver: true,
+            }),
+            Animated.timing(dot3Anim, {
+              toValue: 1,
+              duration: 400,
+              useNativeDriver: true,
+            }),
+            Animated.parallel([
+              Animated.timing(dot1Anim, {
+                toValue: 0,
+                duration: 400,
+                useNativeDriver: true,
+              }),
+              Animated.timing(dot2Anim, {
+                toValue: 0,
+                duration: 400,
+                useNativeDriver: true,
+              }),
+              Animated.timing(dot3Anim, {
+                toValue: 0,
+                duration: 400,
+                useNativeDriver: true,
+              }),
+            ]),
+          ])
+        ).start();
+      };
+
+      animateDots();
+    }
+
     // Keep tab bar visible always
     setTabBarVisible(true);
 
@@ -323,7 +407,26 @@ export default function TasksScreen() {
     return () => {
       setTabBarVisible(true);
     };
-  }, [setTabBarVisible]);
+  }, [setTabBarVisible, isLoading, isGenerating, isGeneratingTasks]);
+
+  // Rotate status messages during task generation
+  useEffect(() => {
+    let statusInterval: NodeJS.Timeout;
+    
+    if (isGeneratingTasks) {
+      statusInterval = setInterval(() => {
+        setCurrentStatusIndex((prevIndex) => 
+          (prevIndex + 1) % statusMessages.length
+        );
+      }, 1500); // Change message every 1.5 seconds
+    }
+
+    return () => {
+      if (statusInterval) {
+        clearInterval(statusInterval);
+      }
+    };
+  }, [isGeneratingTasks, statusMessages.length]);
 
   // Keep tab bar visible always - remove conditional hiding
   useEffect(() => {
@@ -381,7 +484,7 @@ export default function TasksScreen() {
   };
 
   const generateTasks = async () => {
-    if (isGenerating) return; // Prevent multiple simultaneous generations
+    if (isGenerating || isGeneratingTasks) return; // Prevent multiple simultaneous generations
 
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
 
@@ -400,8 +503,8 @@ export default function TasksScreen() {
     ]).start();
 
     try {
-      // Show loading state
-      setIsLoading(true);
+      // Show task generation loading state
+      setIsGeneratingTasks(true);
 
       // Generate AI tasks based on onboarding answers
       const aiTasks = await generateAITasks();
@@ -427,28 +530,40 @@ export default function TasksScreen() {
       console.error("Error generating AI tasks:", error);
 
       // Show error alert and fall back to manual generation if needed
-      Alert.alert(
-        "Task Generation Failed",
-        "We couldn't generate personalized tasks right now. Would you like to try again or use standard tasks?",
-        [
+      showAlert({
+        title: "Task Generation Failed",
+        message: "We couldn't generate personalized tasks right now. Would you like to try again or use standard tasks?",
+        type: "error",
+        buttons: [
           {
             text: "Try Again",
-            onPress: () => generateTasks(),
+            onPress: () => {
+              hideAlert();
+              generateTasks();
+            },
+            style: "default",
           },
           {
             text: "Use Standard Tasks",
-            onPress: () => generateFallbackTasks(),
+            onPress: () => {
+              hideAlert();
+              generateFallbackTasks();
+            },
+            style: "default",
           },
-        ]
-      );
+        ],
+      });
     } finally {
-      setIsLoading(false);
+      setIsGeneratingTasks(false);
     }
   };
 
   // Fallback function for when AI generation fails
   const generateFallbackTasks = async () => {
     try {
+      // Show task generation loading state for fallback too
+      setIsGeneratingTasks(true);
+
       // Load user interests from AsyncStorage for fallback
       const userInterestsData = await AsyncStorage.getItem("userInterests");
       let userInterests: Record<string, boolean> = {};
@@ -537,7 +652,14 @@ export default function TasksScreen() {
       setHasGeneratedToday(true);
     } catch (error) {
       console.error("Error generating fallback tasks:", error);
-      Alert.alert("Error", "Unable to generate tasks. Please try again later.");
+      showAlert({
+        title: "Error",
+        message: "Unable to generate tasks. Please try again later.",
+        type: "error",
+        buttons: [{ text: "OK", style: "default" }],
+      });
+    } finally {
+      setIsGeneratingTasks(false);
     }
   };
 
@@ -574,14 +696,256 @@ export default function TasksScreen() {
 
   const completedCount = todayTasks.filter((task) => task.completed).length;
 
+  // Development function to reset task generation
+  const resetTaskGeneration = async () => {
+    try {
+      const userId = user?.id || "guest";
+      
+      // Clear all task-related AsyncStorage data
+      await AsyncStorage.multiRemove([
+        `tasks_last_generated_${userId}`,
+        `tasks_today_${userId}_${today}`,
+        `daily_tasks_${userId}_${today}`,
+      ]);
+      
+      // Reset state
+      setHasGeneratedToday(false);
+      setTodayTasks([]);
+      
+      // Show success feedback
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      showAlert({
+        title: "Development Reset",
+        message: "Task generation has been reset. You can now generate new tasks.",
+        type: "success",
+        buttons: [{ text: "OK", style: "default" }],
+      });
+    } catch (error) {
+      console.error("Error resetting task generation:", error);
+      showAlert({
+        title: "Error",
+        message: "Failed to reset task generation.",
+        type: "error",
+        buttons: [{ text: "OK", style: "default" }],
+      });
+    }
+  };
+
+  // Show task generation loading screen
+  if (isGeneratingTasks) {
+    return (
+      <ThemedView style={styles.container}>
+        <StatusBar style="light" />
+
+        {/* Premium Layered Background - matching main screen */}
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: "#000000" }]} />
+
+        {/* Base Gradient Layer */}
+        <LinearGradient
+          colors={["#0A0F1C", "#0F172A", "#1E293B", "#000000"]}
+          locations={[0, 0.3, 0.7, 1]}
+          style={StyleSheet.absoluteFill}
+        />
+
+        {/* Blue Accent Gradient */}
+        <LinearGradient
+          colors={[
+            "rgba(59, 130, 246, 0.15)",
+            "rgba(59, 130, 246, 0.05)",
+            "rgba(79, 70, 229, 0.08)",
+            "rgba(59, 130, 246, 0.03)",
+            "transparent",
+          ]}
+          locations={[0, 0.2, 0.5, 0.8, 1]}
+          style={StyleSheet.absoluteFill}
+        />
+
+        {/* Radial Light Effect */}
+        <LinearGradient
+          colors={[
+            "rgba(59, 130, 246, 0.08)",
+            "rgba(59, 130, 246, 0.04)",
+            "transparent",
+          ]}
+          style={[
+            StyleSheet.absoluteFill,
+            {
+              transform: [{ scale: 1.5 }],
+            },
+          ]}
+        />
+
+        <FloatingParticles />
+
+        <SafeAreaView style={styles.safeArea}>
+          <View style={styles.taskGenerationContainer}>
+            <View style={styles.taskGenerationContent}>
+
+              {/* Title Section with Better Typography */}
+              <View style={styles.titleSection}>
+                <View style={styles.subtitleContainer}>
+                  <ThemedText style={styles.taskGenerationSubtitle}>
+                    Creating personalized tasks for your{" "}
+                    <ThemedText style={styles.taskGenerationHighlight}>
+                      recovery journey
+                    </ThemedText>
+                  </ThemedText>
+                </View>
+              </View>
+
+              {/* Modern Progress Indicator */}
+              <View style={styles.progressSection}>
+                <View style={styles.progressTrack}>
+                  <Animated.View 
+                    style={[
+                      styles.progressIndicator,
+                      {
+                        transform: [{
+                          scaleX: loadingPulse.interpolate({
+                            inputRange: [1, 1.2],
+                            outputRange: [0.3, 0.8],
+                          })
+                        }]
+                      }
+                    ]}
+                  >
+                    <LinearGradient
+                      colors={["#60A5FA", "#3B82F6", "#2563EB"]}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 1, y: 0 }}
+                      style={styles.progressGradient}
+                    />
+                  </Animated.View>
+                </View>
+              </View>
+
+              {/* Elegant Loading Dots */}
+              <View style={styles.dotsContainer}>
+                <Animated.View style={[
+                  styles.modernDot,
+                  {
+                    opacity: dot1Anim,
+                    transform: [{
+                      scale: dot1Anim.interpolate({
+                        inputRange: [0, 1],
+                        outputRange: [0.4, 1],
+                      })
+                    }]
+                  }
+                ]} />
+                <Animated.View style={[
+                  styles.modernDot,
+                  {
+                    opacity: dot2Anim,
+                    transform: [{
+                      scale: dot2Anim.interpolate({
+                        inputRange: [0, 1],
+                        outputRange: [0.4, 1],
+                      })
+                    }]
+                  }
+                ]} />
+                <Animated.View style={[
+                  styles.modernDot,
+                  {
+                    opacity: dot3Anim,
+                    transform: [{
+                      scale: dot3Anim.interpolate({
+                        inputRange: [0, 1],
+                        outputRange: [0.4, 1],
+                      })
+                    }]
+                  }
+                ]} />
+              </View>
+
+              {/* Status Text with Better Styling */}
+              <View style={styles.statusSection}>
+                <ThemedText style={styles.statusText}>
+                  {statusMessages[currentStatusIndex]}
+                </ThemedText>
+              </View>
+
+              {/* Subtle Bottom Accent */}
+              <View style={styles.bottomAccent}>
+                <LinearGradient
+                  colors={["transparent", "rgba(59, 130, 246, 0.1)", "transparent"]}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 0 }}
+                  style={styles.accentLine}
+                />
+              </View>
+
+            </View>
+          </View>
+        </SafeAreaView>
+      </ThemedView>
+    );
+  }
+
   if (isLoading) {
     return (
       <ThemedView style={styles.container}>
+        <StatusBar style="light" />
+
+        {/* Premium Layered Background - matching main screen */}
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: "#000000" }]} />
+
+        {/* Base Gradient Layer */}
+        <LinearGradient
+          colors={["#0A0F1C", "#0F172A", "#1E293B", "#000000"]}
+          locations={[0, 0.3, 0.7, 1]}
+          style={StyleSheet.absoluteFill}
+        />
+
+        {/* Blue Accent Gradient */}
+        <LinearGradient
+          colors={[
+            "rgba(59, 130, 246, 0.15)",
+            "rgba(59, 130, 246, 0.05)",
+            "rgba(79, 70, 229, 0.08)",
+            "rgba(59, 130, 246, 0.03)",
+            "transparent",
+          ]}
+          locations={[0, 0.2, 0.5, 0.8, 1]}
+          style={StyleSheet.absoluteFill}
+        />
+
+        {/* Radial Light Effect */}
+        <LinearGradient
+          colors={[
+            "rgba(59, 130, 246, 0.08)",
+            "rgba(59, 130, 246, 0.04)",
+            "transparent",
+          ]}
+          style={[
+            StyleSheet.absoluteFill,
+            {
+              transform: [{ scale: 1.5 }],
+            },
+          ]}
+        />
+
+        <FloatingParticles />
+
         <SafeAreaView style={styles.safeArea}>
           <View style={styles.loadingContainer}>
-            <ThemedText style={styles.loadingText}>
-              Loading your tasks...
-            </ThemedText>
+            <View style={styles.loadingContent}>
+              <Animated.View style={{ transform: [{ scale: loadingPulse }] }}>
+                <MaterialCommunityIcons 
+                  name="auto-fix" 
+                  size={48} 
+                  color="#3B82F6" 
+                  style={styles.loadingIcon}
+                />
+              </Animated.View>
+              <ThemedText style={styles.loadingTitle}>
+                {isGenerating ? "Creating Your Tasks" : "Loading Tasks"}
+              </ThemedText>
+              <ThemedText style={styles.loadingText}>
+                {isGenerating ? "Generating personalized tasks based on your preferences..." : "Loading your tasks..."}
+              </ThemedText>
+            </View>
           </View>
         </SafeAreaView>
       </ThemedView>
@@ -739,6 +1103,20 @@ export default function TasksScreen() {
         </ScrollView>
       </SafeAreaView>
 
+      {/* Development Reset Button */}
+      {showDevReset && (
+        <View style={styles.devResetContainer}>
+          <TouchableOpacity
+            style={styles.devResetButton}
+            onPress={resetTaskGeneration}
+            activeOpacity={0.8}
+          >
+            <MaterialCommunityIcons name="refresh" size={20} color="#EF4444" />
+            <ThemedText style={styles.devResetText}>DEV RESET</ThemedText>
+          </TouchableOpacity>
+        </View>
+      )}
+
       <TaskHistoryModal
         visible={showHistory}
         onClose={() => setShowHistory(false)}
@@ -761,6 +1139,18 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
+  loadingContent: {
+    alignItems: "center",
+  },
+  loadingIcon: {
+    marginBottom: 16,
+  },
+  loadingTitle: {
+    fontSize: 24,
+    fontWeight: "bold",
+    color: "#FFFFFF",
+    marginBottom: 8,
+  },
   loadingText: {
     fontSize: 18,
     color: "#FFFFFF",
@@ -771,5 +1161,151 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingBottom: 120,
+  },
+  devResetContainer: {
+    position: "absolute",
+    top: 60,
+    right: 20,
+    zIndex: 1000,
+  },
+  devResetButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "rgba(239, 68, 68, 0.15)",
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: "rgba(239, 68, 68, 0.3)",
+  },
+  devResetText: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: "#EF4444",
+    marginLeft: 5,
+    letterSpacing: 0.5,
+  },
+  taskGenerationContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: 40,
+  },
+  taskGenerationContent: {
+    alignItems: "center",
+    width: "100%",
+  },
+  titleSection: {
+    marginBottom: 40,
+    alignItems: "center",
+  },
+  subtitleContainer: {
+    alignItems: "center",
+    paddingHorizontal: 20,
+  },
+  taskGenerationTitle: {
+    fontSize: 36,
+    fontWeight: "900",
+    color: "#FFFFFF",
+    marginBottom: 20,
+    textAlign: "center",
+    fontFamily: "RethinkSans",
+    letterSpacing: 1.2,
+    textShadowColor: "rgba(0, 0, 0, 0.8)",
+    textShadowOffset: { width: 0, height: 3 },
+    textShadowRadius: 10,
+  },
+  taskGenerationSubtitle: {
+    fontSize: 20,
+    color: "#F3F4F6",
+    fontFamily: "RethinkSans",
+    textAlign: "center",
+    lineHeight: 28,
+    letterSpacing: 0.8,
+    textShadowColor: "rgba(0, 0, 0, 0.6)",
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 6,
+  },
+  taskGenerationHighlight: {
+    fontSize: 20,
+    color: "#60A5FA",
+    fontWeight: "800",
+    fontFamily: "RethinkSans",
+    textShadowColor: "rgba(0, 0, 0, 0.8)",
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 8,
+  },
+  progressSection: {
+    marginBottom: 40,
+    alignItems: "center",
+    width: "100%",
+  },
+  progressTrack: {
+    width: 280,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: "rgba(255, 255, 255, 0.08)",
+    marginBottom: 30,
+    overflow: "hidden",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.05)",
+  },
+  progressIndicator: {
+    height: 8,
+    borderRadius: 4,
+    overflow: "hidden",
+    shadowColor: "#3B82F6",
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.6,
+    shadowRadius: 8,
+  },
+  progressGradient: {
+    flex: 1,
+    borderRadius: 4,
+  },
+  dotsContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 30,
+  },
+  modernDot: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    backgroundColor: "#60A5FA",
+    marginHorizontal: 8,
+    shadowColor: "#60A5FA",
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.8,
+    shadowRadius: 6,
+  },
+  statusSection: {
+    marginBottom: 40,
+    paddingHorizontal: 40,
+    alignItems: "center",
+  },
+  statusText: {
+    fontSize: 18,
+    color: "#D1D5DB",
+    fontFamily: "RethinkSans",
+    textAlign: "center",
+    fontWeight: "600",
+    letterSpacing: 0.8,
+    lineHeight: 24,
+    textShadowColor: "rgba(0, 0, 0, 0.7)",
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 6,
+  },
+  bottomAccent: {
+    marginTop: 20,
+    width: "100%",
+    height: 2,
+    alignItems: "center",
+  },
+  accentLine: {
+    width: 120,
+    height: 2,
+    borderRadius: 1,
   },
 });

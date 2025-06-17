@@ -2,11 +2,19 @@ import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import { SubscriptionStatus } from '@superwall/react-native-superwall';
 import { superwallService } from '@/services/superwall';
+import { useAuth } from '@/contexts/AuthContext';
+
+// Testing configuration
+const TEST_USER_EMAIL = 'unreachableslabs.testuser@gmail.com';
 
 export function useSuperwall() {
   const [isSubscribed, setIsSubscribed] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [paywallResult, setPaywallResult] = useState<'purchased' | 'dismissed' | null>(null);
+  const { user } = useAuth();
+
+  // Check if current user is the test user
+  const isTestUser = user?.email === TEST_USER_EMAIL;
 
   useEffect(() => {
     if (Platform.OS === 'web') {
@@ -15,27 +23,33 @@ export function useSuperwall() {
     }
 
     superwallService.initialize();
+    
+    // Identify user with Superwall if authenticated
+    if (user?.id) {
+      superwallService.identifyUser(user.id);
+    }
+    
     checkSubscription();
-  }, []);
+  }, [user?.id]);
 
   const checkSubscription = async (): Promise<boolean> => {
     try {
+      // For test user, always return true (subscribed)
+      if (isTestUser) {
+        console.log('[Superwall] Test user detected, bypassing subscription check');
+        setIsSubscribed(true);
+        return true;
+      }
+
       const status = await superwallService.getSubscriptionStatus();
       const isActive = status === SubscriptionStatus.ACTIVE;
       
-      // FOR TESTING - always return true to bypass subscription checks
-      // Comment out the line below and uncomment the next line to re-enable subscription checks
-      setIsSubscribed(true); // Always set to true for testing
-      // setIsSubscribed(isActive); // Uncomment this line to re-enable real subscription checks
-      
-      return true; // Always return true for testing
-      // return isActive; // Uncomment this line to re-enable real subscription checks
+      setIsSubscribed(isActive);
+      return isActive;
     } catch (error) {
       console.error('[Superwall] Hook subscription check failed:', error);
-      setIsSubscribed(true); // Set to true even on error for testing
-      // setIsSubscribed(false); // Uncomment this line to re-enable real subscription checks
-      return true; // Return true even on error for testing
-      // return false; // Uncomment this line to re-enable real subscription checks
+      setIsSubscribed(false);
+      return false;
     } finally {
       setIsLoading(false);
     }
@@ -43,6 +57,15 @@ export function useSuperwall() {
 
   const showPaywall = async (triggerId: string): Promise<'purchased' | 'dismissed'> => {
     if (isLoading || Platform.OS === 'web') return 'dismissed';
+    
+    // For test user, simulate dismissing paywall but still allow access
+    if (isTestUser) {
+      console.log('[Superwall] Test user detected, simulating paywall dismissal but allowing access');
+      setPaywallResult('dismissed');
+      // Set subscribed to true for test user even when dismissed
+      setIsSubscribed(true);
+      return 'dismissed';
+    }
     
     try {
       setPaywallResult(null); // Reset result
