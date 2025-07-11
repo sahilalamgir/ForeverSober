@@ -32,15 +32,20 @@ interface UseTaskGenerationReturn {
   generateAITasks: (onboardingAnswers?: OnboardingAnswers) => Promise<Task[]>;
   isGenerating: boolean;
   error: string | null;
+  errorType: 'subscription' | 'rate_limit' | 'general' | null;
+  generationsRemaining?: number;
 }
 
 export const useTaskGeneration = (): UseTaskGenerationReturn => {
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [errorType, setErrorType] = useState<'subscription' | 'rate_limit' | 'general' | null>(null);
+  const [generationsRemaining, setGenerationsRemaining] = useState<number>();
 
   const generateAITasks = async (providedAnswers?: OnboardingAnswers): Promise<Task[]> => {
     setIsGenerating(true);
     setError(null);
+    setErrorType(null);
 
     try {
       // Get onboarding answers from AsyncStorage if not provided
@@ -71,11 +76,34 @@ export const useTaskGeneration = (): UseTaskGenerationReturn => {
 
       if (functionError) {
         console.error('Function error:', functionError);
-        throw new Error(functionError.message || 'Failed to generate tasks');
+        
+        // Handle specific error types based on status code or message
+        if (functionError.message?.includes('Active subscription required') || 
+            data?.error === 'Active subscription required') {
+          setErrorType('subscription');
+          throw new Error(data?.message || 'You need an active subscription to generate personalized tasks.');
+        } else if (functionError.message?.includes('Rate limit exceeded') || 
+                   data?.error === 'Rate limit exceeded') {
+          setErrorType('rate_limit');
+          throw new Error(data?.message || 'You have reached the maximum number of task generations for today.');
+        } else {
+          setErrorType('general');
+          throw new Error(functionError.message || 'Failed to generate tasks');
+        }
       }
 
       if (!data?.success || !data?.tasks) {
-        throw new Error(data?.error || 'Invalid response from task generation service');
+        // Check for specific error responses
+        if (data?.error === 'Active subscription required') {
+          setErrorType('subscription');
+          throw new Error(data?.message || 'You need an active subscription to generate personalized tasks.');
+        } else if (data?.error === 'Rate limit exceeded') {
+          setErrorType('rate_limit');
+          throw new Error(data?.message || 'You have reached the maximum number of task generations for today.');
+        } else {
+          setErrorType('general');
+          throw new Error(data?.error || 'Invalid response from task generation service');
+        }
       }
 
       // Validate the returned tasks
@@ -92,6 +120,11 @@ export const useTaskGeneration = (): UseTaskGenerationReturn => {
         }
       });
 
+      // Update generations remaining if provided
+      if (typeof data.generationsRemaining === 'number') {
+        setGenerationsRemaining(data.generationsRemaining);
+      }
+
       return tasks;
 
     } catch (err) {
@@ -107,6 +140,8 @@ export const useTaskGeneration = (): UseTaskGenerationReturn => {
   return {
     generateAITasks,
     isGenerating,
-    error
+    error,
+    errorType,
+    generationsRemaining
   };
 }; 

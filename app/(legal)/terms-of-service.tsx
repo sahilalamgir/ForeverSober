@@ -43,7 +43,7 @@ export default function TermsOfServiceScreen() {
         </View>
 
         <ScrollView style={styles.scrollView} contentContainerStyle={styles.content}>
-          <ThemedText style={styles.lastUpdated}>Last updated: December 2024</ThemedText>
+          <ThemedText style={styles.lastUpdated}>Last updated: June 2025</ThemedText>
 
           <ThemedText style={styles.sectionTitle}>1. Acceptance of Terms</ThemedText>
           <ThemedText style={styles.text}>
@@ -57,7 +57,9 @@ export default function TermsOfServiceScreen() {
 
           <ThemedText style={styles.sectionTitle}>3. Medical Disclaimer</ThemedText>
           <ThemedText style={styles.text}>
-            SOBR IS NOT A SUBSTITUTE FOR PROFESSIONAL MEDICAL TREATMENT, THERAPY, OR EMERGENCY SERVICES. The App is designed for informational and motivational purposes only. If you are experiencing a medical emergency or mental health crisis, please contact emergency services immediately or call 988 (Suicide & Crisis Lifeline).
+            SOBR IS NOT A SUBSTITUTE FOR PROFESSIONAL MEDICAL TREATMENT, DIAGNOSIS, THERAPY, OR CLINICAL CARE. The App is designed solely for informational and motivational purposes to support users in their sobriety journey.
+            {'\n\n'}You understand and agree that use of this App does not constitute medical or mental health advice and that any decisions regarding treatment, recovery, or health must be made in consultation with a licensed healthcare provider.
+            {'\n\n'}SOBR does not assume responsibility or liability for any physical, mental, emotional, or situational consequences that may arise from reliance on the content, features, or tools provided in the App. Use of the App is at your own risk.
           </ThemedText>
 
           <ThemedText style={styles.sectionTitle}>4. User Responsibilities</ThemedText>
@@ -102,7 +104,7 @@ export default function TermsOfServiceScreen() {
 
           <ThemedText style={styles.sectionTitle}>10. Limitation of Liability</ThemedText>
           <ThemedText style={styles.text}>
-            TO THE MAXIMUM EXTENT PERMITTED BY LAW, SOBR SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES ARISING OUT OF YOUR USE OF THE APP, INCLUDING BUT NOT LIMITED TO RELAPSE, HEALTH ISSUES, OR DATA LOSS.
+            TO THE MAXIMUM EXTENT PERMITTED BY LAW, SOBR SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES ARISING OUT OF OR RELATED TO YOUR USE OF THE APP, INCLUDING BUT NOT LIMITED TO RELAPSE, PERSONAL INJURY, EMOTIONAL DISTRESS, LOST PROFITS, OR DATA LOSS.
           </ThemedText>
 
           <ThemedText style={styles.sectionTitle}>11. Modifications to Terms</ThemedText>
@@ -122,12 +124,14 @@ export default function TermsOfServiceScreen() {
 
           <ThemedText style={styles.sectionTitle}>14. Contact Information</ThemedText>
           <ThemedText style={styles.text}>
-            If you have any questions about these Terms, please contact us through the App's support feature or at our official support channels.
+            If you have any questions about these Terms, please contact us through the App's support feature or via email at:
+            {'\n'}📧 getsobrapp@gmail.com
           </ThemedText>
 
           <View style={styles.footer}>
             <ThemedText style={styles.footerText}>
-              By using SOBR, you acknowledge that you have read, understood, and agree to be bound by these Terms of Service.
+              Acknowledgment
+              {'\n\n'}By using SOBR, you acknowledge that you have read, understood, and agree to be bound by these Terms of Service.
             </ThemedText>
           </View>
         </ScrollView>

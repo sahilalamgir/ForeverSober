@@ -10,8 +10,6 @@ const TEST_USER_EMAIL = 'unreachableslabs.testuser@gmail.com';
 type OnboardingContextType = {
   isOnboarded: boolean;
   setIsOnboarded: (value: boolean) => void;
-  hasActiveSubscription: boolean;
-  checkSubscriptionStatus: () => Promise<boolean>;
 };
 
 const OnboardingContext = createContext<OnboardingContextType | undefined>(undefined);
@@ -20,19 +18,34 @@ const STORAGE_KEY = 'hasCompletedOnboarding';
 
 export function OnboardingProvider({ children }: { children: React.ReactNode }) {
   const [isOnboarded, setIsOnboarded] = useState<boolean | null>(null);
-  const [hasActiveSubscription, setHasActiveSubscription] = useState<boolean>(false);
   const segments = useSegments();
   const router = useRouter();
   const { user } = useAuth();
-  const { isSubscribed, checkSubscription } = useSuperwall();
+  const { isSubscribed } = useSuperwall();
+
+  console.log('[OnboardingContext] 🔍 Rendering with state:')
+  console.log('[OnboardingContext] 📚 isOnboarded:', isOnboarded)
+  console.log('[OnboardingContext] 👤 user:', user?.email || 'null')
+  console.log('[OnboardingContext] 💳 isSubscribed (from Superwall):', isSubscribed)
+  console.log('[OnboardingContext] 🛣️ segments:', segments)
 
   useEffect(() => {
+    console.log('[OnboardingContext] 🚀 Initial setup - checking onboarding status')
     checkOnboardingStatus();
-    checkSubscriptionStatus();
   }, []);
 
   useEffect(() => {
-    if (isOnboarded === null) return;
+    console.log('[OnboardingContext] 🔄 Navigation effect triggered')
+    console.log('[OnboardingContext] 📊 Current state:')
+    console.log('[OnboardingContext] 📚 isOnboarded:', isOnboarded)
+    console.log('[OnboardingContext] 👤 user:', user?.email || 'null')
+    console.log('[OnboardingContext] 💳 isSubscribed (from Superwall):', isSubscribed)
+    console.log('[OnboardingContext] 🛣️ segments:', segments)
+    
+    if (isOnboarded === null) {
+      console.log('[OnboardingContext] ⏳ Waiting for onboarding status to load')
+      return;
+    }
 
     const inOnboardingGroup = segments[0] === 'onboarding';
     const inAuthGroup = segments[0] === '(auth)';
@@ -44,93 +57,71 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
 
     // Check if current user is the test user
     const isTestUser = user?.email === TEST_USER_EMAIL;
-    const effectiveSubscriptionStatus = isTestUser || hasActiveSubscription;
+    // SINGLE SOURCE OF TRUTH: Only use Superwall's subscription status
+    const effectiveSubscriptionStatus = isTestUser || isSubscribed;
 
-    console.log('Navigation check:', { 
-      isOnboarded, 
-      isSignedIn: !!user,
-      hasActiveSubscription,
-      isSubscribed,
-      isTestUser,
-      effectiveSubscriptionStatus,
-      inOnboardingGroup, 
-      inAuthGroup, 
-      inHomeGroup,
-      inLegalGroup,
-      isSpecialRoute,
-      segments 
-    });
+    console.log('[OnboardingContext] 🎯 Navigation decision factors:')
+    console.log('[OnboardingContext] 📚 isOnboarded:', isOnboarded)
+    console.log('[OnboardingContext] 🔐 isSignedIn:', !!user)
+    console.log('[OnboardingContext] 💳 isSubscribed (Superwall):', isSubscribed)
+    console.log('[OnboardingContext] 🧪 isTestUser:', isTestUser)
+    console.log('[OnboardingContext] ✅ effectiveSubscriptionStatus:', effectiveSubscriptionStatus)
+    console.log('[OnboardingContext] 🏠 inOnboardingGroup:', inOnboardingGroup)
+    console.log('[OnboardingContext] 🔐 inAuthGroup:', inAuthGroup)
+    console.log('[OnboardingContext] 🏡 inHomeGroup:', inHomeGroup)
+    console.log('[OnboardingContext] 📄 inLegalGroup:', inLegalGroup)
+    console.log('[OnboardingContext] ⭐ isSpecialRoute:', isSpecialRoute)
 
     // Allow special routes to proceed without redirection
     if (isSpecialRoute) {
+      console.log('[OnboardingContext] 📄 Special route detected - allowing access')
       return;
     }
 
     // Not onboarded users should always be in onboarding
     if (!isOnboarded && !inOnboardingGroup) {
-      console.log('Redirecting to onboarding - not onboarded');
+      console.log('[OnboardingContext] 🚀 REDIRECTING to /onboarding - user not onboarded');
       router.replace('/onboarding');
       return;
     }
 
     // Onboarded but not signed in users should be in auth
     if (isOnboarded && !user && !inAuthGroup) {
-      console.log('Redirecting to sign-up - not signed in');
+      console.log('[OnboardingContext] 🔐 REDIRECTING to /(auth)/sign-up - onboarded but not signed in');
       router.replace('/(auth)/sign-up');
       return;
     }
 
-    // Signed in users who haven't completed the paywall flow should go to final onboarding
-    // Exception: test user can bypass this requirement
-    if (isOnboarded && user && !effectiveSubscriptionStatus && !inAuthGroup && segments[0] !== 'onboarding') {
-      console.log('Redirecting to final onboarding - signed in but not subscribed (or test user)');
-      router.replace('/onboarding/final');
+    // REMOVED: Subscription-based redirect logic completely
+    // The final onboarding page will handle subscription flow and redirect appropriately
+    
+    // Don't override navigation if user is already on the final onboarding page
+    if (segments[0] === 'onboarding' && segments[1] === 'final') {
+      console.log('[OnboardingContext] 🎯 User is on final onboarding page - letting final page handle navigation');
       return;
     }
 
     // Only subscribed users (or test user) can access the main app
-    if (isOnboarded && user && effectiveSubscriptionStatus && !inHomeGroup && !inOnboardingGroup && !inAuthGroup) {
-      console.log('Redirecting to main app - onboarded, signed in, and subscribed (or test user)');
+    if (isOnboarded && user && effectiveSubscriptionStatus && !inHomeGroup) {
+      console.log('[OnboardingContext] 🏠 REDIRECTING to / - fully authenticated and subscribed');
       router.replace('/');
       return;
     }
-  }, [isOnboarded, user, hasActiveSubscription, isSubscribed, segments]);
+
+    console.log('[OnboardingContext] ✋ No navigation action taken - staying on current route');
+  }, [isOnboarded, user, isSubscribed, segments]);
 
   const checkOnboardingStatus = async () => {
+    console.log('[OnboardingContext] 📚 Checking onboarding status from AsyncStorage')
     try {
       const value = await AsyncStorage.getItem(STORAGE_KEY);
-      setIsOnboarded(value === 'true');
+      console.log('[OnboardingContext] 📚 Raw onboarding value from storage:', value)
+      const onboardedStatus = value === 'true';
+      console.log('[OnboardingContext] 📚 Parsed onboarding status:', onboardedStatus)
+      setIsOnboarded(onboardedStatus);
     } catch (error) {
-      console.error('Error checking onboarding status:', error);
+      console.error('[OnboardingContext] ❌ Error checking onboarding status:', error);
       setIsOnboarded(false);
-    }
-  };
-
-  const checkSubscriptionStatus = async () => {
-    try {
-      console.log('[OnboardingContext] Checking subscription status...');
-      
-      // Check if current user is the test user
-      const isTestUser = user?.email === TEST_USER_EMAIL;
-      
-      if (isTestUser) {
-        console.log('[OnboardingContext] Test user detected, treating as subscribed');
-        setHasActiveSubscription(true);
-        return true;
-      }
-      
-      // Call checkSubscription and get the fresh status directly from the return value
-      const freshSubscriptionStatus = await checkSubscription();
-      
-      console.log('[OnboardingContext] Fresh subscription status:', freshSubscriptionStatus);
-      console.log('[OnboardingContext] Previous isSubscribed state:', isSubscribed);
-      
-      setHasActiveSubscription(freshSubscriptionStatus);
-      return freshSubscriptionStatus;
-    } catch (error) {
-      console.error('Error checking subscription status:', error);
-      setHasActiveSubscription(false);
-      return false;
     }
   };
 
@@ -148,8 +139,6 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
       value={{
         isOnboarded: isOnboarded ?? false,
         setIsOnboarded: handleSetIsOnboarded,
-        hasActiveSubscription,
-        checkSubscriptionStatus,
       }}>
       {children}
     </OnboardingContext.Provider>

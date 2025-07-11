@@ -16,12 +16,16 @@
         "CFBundleURLTypes": [
           {
             "CFBundleURLName": "google",
-            "CFBundleURLSchemes": ["com.googleusercontent.apps.948765596283-pf6a9jvs5q9c0jjnk42va9jlk9mc6vio"]
+            "CFBundleURLSchemes": [
+              "com.googleusercontent.apps.948765596283-pf6a9jvs5q9c0jjnk42va9jlk9mc6vio"
+            ]
           }
         ]
       },
       "entitlements": {
-        "com.apple.developer.applesignin": ["Default"]
+        "com.apple.developer.applesignin": [
+          "Default"
+        ]
       }
     },
     "android": {
@@ -41,7 +45,7 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/splash-icon.png",
+          "image": "./assets/images/icon.png",
           "imageWidth": 200,
           "resizeMode": "contain",
           "backgroundColor": "#ffffff"
@@ -58,8 +62,9 @@
         "origin": false
       },
       "eas": {
-        "projectId": "e55fcdea-13e2-4c3b-a4c3-59c174184eb5"
+        "projectId": "6086727e-6522-4c99-bd05-d96b944904b7"
       }
-    }
+    },
+    "owner": "unreachablelabs"
   }
 }

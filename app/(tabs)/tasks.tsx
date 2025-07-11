@@ -290,7 +290,7 @@ const TASK_CATEGORIES = {
 export default function TasksScreen() {
   const { user } = useAuth();
   const { setTabBarVisible } = useTabVisibility();
-  const { generateAITasks, isGenerating, error: aiError } = useTaskGeneration();
+  const { generateAITasks, isGenerating, error: aiError, errorType, generationsRemaining } = useTaskGeneration();
   const { showAlert, hideAlert } = useAlert();
 
   const [todayTasks, setTodayTasks] = useState<Task[]>([]);
@@ -303,9 +303,6 @@ export default function TasksScreen() {
     [key: string]: Task[];
   }>({});
   const [showHistory, setShowHistory] = useState(false);
-
-  // Development state
-  const [showDevReset, setShowDevReset] = useState(__DEV__); // Only show in development
 
   // Animations
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -529,30 +526,79 @@ export default function TasksScreen() {
     } catch (error) {
       console.error("Error generating AI tasks:", error);
 
-      // Show error alert and fall back to manual generation if needed
-      showAlert({
-        title: "Task Generation Failed",
-        message: "We couldn't generate personalized tasks right now. Would you like to try again or use standard tasks?",
-        type: "error",
-        buttons: [
-          {
-            text: "Try Again",
-            onPress: () => {
-              hideAlert();
-              generateTasks();
+      // Handle different error types with specific messages and buttons
+      if (errorType === 'subscription') {
+        showAlert({
+          title: "Subscription Required",
+          message: "You need an active subscription to generate personalized AI tasks. Would you like to upgrade or use standard tasks?",
+          type: "error",
+          buttons: [
+            {
+              text: "Upgrade Now",
+              onPress: () => {
+                hideAlert();
+                // TODO: Navigate to subscription/upgrade screen
+                console.log("Navigate to upgrade screen");
+              },
+              style: "default",
             },
-            style: "default",
-          },
-          {
-            text: "Use Standard Tasks",
-            onPress: () => {
-              hideAlert();
-              generateFallbackTasks();
+            {
+              text: "Use Standard Tasks",
+              onPress: () => {
+                hideAlert();
+                generateFallbackTasks();
+              },
+              style: "default",
             },
-            style: "default",
-          },
-        ],
-      });
+          ],
+        });
+      } else if (errorType === 'rate_limit') {
+        showAlert({
+          title: "Daily Limit Reached",
+          message: "You've reached your daily limit of 3 AI task generations. You can try again tomorrow or use standard tasks.",
+          type: "error",
+          buttons: [
+            {
+              text: "Use Standard Tasks",
+              onPress: () => {
+                hideAlert();
+                generateFallbackTasks();
+              },
+              style: "default",
+            },
+            {
+              text: "OK",
+              onPress: () => hideAlert(),
+              style: "cancel",
+            },
+          ],
+        });
+      } else {
+        // General error handling
+        showAlert({
+          title: "Task Generation Failed",
+          message: "We couldn't generate personalized tasks right now. Would you like to try again or use standard tasks?",
+          type: "error",
+          buttons: [
+            {
+              text: "Try Again",
+              onPress: () => {
+                hideAlert();
+                generateTasks();
+              },
+              style: "default",
+            },
+            {
+              text: "Use Standard Tasks",
+              onPress: () => {
+                hideAlert();
+                generateFallbackTasks();
+              },
+              style: "default",
+            },
+          ],
+        });
+      }
     } finally {
       setIsGeneratingTasks(false);
     }
@@ -695,41 +741,6 @@ export default function TasksScreen() {
   };
 
   const completedCount = todayTasks.filter((task) => task.completed).length;
-
-  // Development function to reset task generation
-  const resetTaskGeneration = async () => {
-    try {
-      const userId = user?.id || "guest";
-      
-      // Clear all task-related AsyncStorage data
-      await AsyncStorage.multiRemove([
-        `tasks_last_generated_${userId}`,
-        `tasks_today_${userId}_${today}`,
-        `daily_tasks_${userId}_${today}`,
-      ]);
-      
-      // Reset state
-      setHasGeneratedToday(false);
-      setTodayTasks([]);
-      
-      // Show success feedback
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      showAlert({
-        title: "Development Reset",
-        message: "Task generation has been reset. You can now generate new tasks.",
-        type: "success",
-        buttons: [{ text: "OK", style: "default" }],
-      });
-    } catch (error) {
-      console.error("Error resetting task generation:", error);
-      showAlert({
-        title: "Error",
-        message: "Failed to reset task generation.",
-        type: "error",
-        buttons: [{ text: "OK", style: "default" }],
-      });
-    }
-  };
 
   // Show task generation loading screen
   if (isGeneratingTasks) {
@@ -1103,20 +1114,6 @@ export default function TasksScreen() {
         </ScrollView>
       </SafeAreaView>
 
-      {/* Development Reset Button */}
-      {showDevReset && (
-        <View style={styles.devResetContainer}>
-          <TouchableOpacity
-            style={styles.devResetButton}
-            onPress={resetTaskGeneration}
-            activeOpacity={0.8}
-          >
-            <MaterialCommunityIcons name="refresh" size={20} color="#EF4444" />
-            <ThemedText style={styles.devResetText}>DEV RESET</ThemedText>
-          </TouchableOpacity>
-        </View>
-      )}
-
       <TaskHistoryModal
         visible={showHistory}
         onClose={() => setShowHistory(false)}
@@ -1161,29 +1158,6 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingBottom: 120,
-  },
-  devResetContainer: {
-    position: "absolute",
-    top: 60,
-    right: 20,
-    zIndex: 1000,
-  },
-  devResetButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "rgba(239, 68, 68, 0.15)",
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: "rgba(239, 68, 68, 0.3)",
-  },
-  devResetText: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: "#EF4444",
-    marginLeft: 5,
-    letterSpacing: 0.5,
   },
   taskGenerationContainer: {
     flex: 1,

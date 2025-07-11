@@ -100,7 +100,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const deleteAccount = async () => {
     try {
       console.log('Starting account deletion from context...')
-      
+            
       // Call the AuthService deleteAccount method
       await AuthService.deleteAccount()
       

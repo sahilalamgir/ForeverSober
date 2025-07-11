@@ -43,131 +43,122 @@ export default function PrivacyPolicyScreen() {
         </View>
 
         <ScrollView style={styles.scrollView} contentContainerStyle={styles.content}>
-          <ThemedText style={styles.lastUpdated}>Last updated: December 2024</ThemedText>
+          <ThemedText style={styles.lastUpdated}>Last updated: June 2025</ThemedText>
 
           <ThemedText style={styles.sectionTitle}>1. Introduction</ThemedText>
           <ThemedText style={styles.text}>
-            SOBR ("we," "our," or "us") is committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our mobile application and services.
+            At SOBR, we respect your privacy and are committed to protecting your personal information. This Privacy Policy outlines how we collect, use, and safeguard data when you use our mobile application designed to support individuals in achieving and maintaining sobriety.
           </ThemedText>
 
           <ThemedText style={styles.sectionTitle}>2. Information We Collect</ThemedText>
           
-          <ThemedText style={styles.subsectionTitle}>Personal Information</ThemedText>
+          <ThemedText style={styles.subsectionTitle}>Personal Information You Provide</ThemedText>
           <ThemedText style={styles.text}>
-            • Account Information: Name, email address from authentication providers (Google, Apple)
-            {'\n'}• Recovery Information: Sobriety start date, recovery goals, interests, and preferences
-            {'\n'}• Onboarding Responses: Answers to questions about recovery motivations, challenges, and preferences
-            {'\n'}• Usage Data: App interactions, feature usage, task completion status
+            We may collect the following information during your use of the app:
+            {'\n\n'}• Account Information: Such as your name and email address used for login
+            {'\n'}• Recovery Profile: Sobriety start date, recovery goals, and personal motivations
+            {'\n'}• Onboarding Responses: Answers provided during app setup to help tailor support
+            {'\n'}• App Activity: Interactions within the app, including completed tasks and features used
           </ThemedText>
 
           <ThemedText style={styles.subsectionTitle}>Automatically Collected Information</ThemedText>
           <ThemedText style={styles.text}>
-            • Device Information: Device type, operating system, app version
-            {'\n'}• Log Data: Error logs, crash reports, performance data
-            {'\n'}• Analytics Data: Feature usage, session duration, user engagement metrics
+            We also gather limited technical data to ensure smooth functionality and improve the experience:
+            {'\n\n'}• Device and App Metadata: Device type, operating system, app version
+            {'\n'}• Engagement Trends: General statistics like feature usage and session durations
           </ThemedText>
 
           <ThemedText style={styles.sectionTitle}>3. How We Use Your Information</ThemedText>
           <ThemedText style={styles.text}>
-            We use your information to:
-            {'\n'}• Provide personalized recovery support and daily tasks
-            {'\n'}• Generate AI-powered content tailored to your recovery journey
-            {'\n'}• Track your sobriety progress and savings calculations
-            {'\n'}• Provide panic button and emergency support features
-            {'\n'}• Improve app functionality and user experience
-            {'\n'}• Send important notifications about your recovery journey
-            {'\n'}• Process subscription payments and manage your account
+            Your information is used solely to personalize your experience and support your recovery journey. Specifically, we may:
+            {'\n\n'}• Generate daily recovery tasks and motivational content
+            {'\n'}• Provide personalized suggestions and feedback based on your onboarding input
+            {'\n'}• Help track progress and engagement
+            {'\n'}• Improve application design and functionality
+            {'\n\n'}All onboarding responses and related inputs are processed only at the time of API requests. No data is stored on external servers—your information is never saved remotely or retained beyond what is necessary for real-time feature delivery.
           </ThemedText>
 
           <ThemedText style={styles.sectionTitle}>4. Data Storage and Security</ThemedText>
           <ThemedText style={styles.text}>
-            • Local Storage: Some data is stored locally on your device using encrypted storage
-            {'\n'}• Cloud Storage: Account and recovery data is securely stored using Supabase with encryption
-            {'\n'}• Authentication: Secure authentication through trusted providers (Clerk, Google, Apple)
-            {'\n'}• Security Measures: We implement industry-standard security measures to protect your data
+            SOBR does not store any personal data on external servers. Your data remains on your device and is only transmitted briefly when required for generating personalized content via secure API calls. These interactions are encrypted during transmission and are not saved afterward.
+            {'\n\n'}We follow modern best practices to protect your information during these brief exchanges. However, no method of digital transmission or storage is completely secure. While we strive to maintain a high standard of privacy and security, we cannot guarantee absolute protection against all potential threats.
           </ThemedText>
 
-          <ThemedText style={styles.sectionTitle}>5. Third-Party Services</ThemedText>
+          <ThemedText style={styles.sectionTitle}>5. AI Personalization</ThemedText>
           <ThemedText style={styles.text}>
-            We integrate with the following third-party services:
-            {'\n'}• Authentication: Google Sign-In, Apple Sign-In, Clerk
-            {'\n'}• Database: Supabase for secure data storage
-            {'\n'}• Payments: App Store and Google Play Store for subscriptions
-            {'\n'}• AI Services: For generating personalized recovery content
-            {'\n'}• Analytics: For improving app performance and user experience
+            SOBR uses artificial intelligence to enhance your experience by:
+            {'\n\n'}• Creating daily tasks aligned with your goals and progress
+            {'\n'}• Delivering motivational messages based on your input
+            {'\n'}• Adapting recommendations over time to support long-term recovery
+            {'\n\n'}AI-generated responses are tailored to your current state and context. However, this content is intended for support purposes only and should not replace professional medical or mental health advice.
           </ThemedText>
 
-          <ThemedText style={styles.sectionTitle}>6. AI and Personalization</ThemedText>
+          <ThemedText style={styles.sectionTitle}>6. Data Sharing and Disclosure</ThemedText>
           <ThemedText style={styles.text}>
-            Our AI features use your onboarding responses and app usage to:
-            {'\n'}• Generate personalized daily recovery tasks
-            {'\n'}• Provide relevant motivational content
-            {'\n'}• Suggest appropriate resources and activities
-            {'\n'}• Adapt recommendations based on your progress
-            {'\n'}
-            {'\n'}AI-generated content is created specifically for your recovery journey but should not replace professional medical advice.
+            We do not sell, rent, or trade your personal information under any circumstances. Data may only be disclosed under the following limited conditions:
+            {'\n\n'}• With your explicit, informed consent
+            {'\n'}• To comply with applicable legal requirements or court orders
+            {'\n'}• To prevent misuse, fraud, or harm to users
+            {'\n'}• With trusted partners strictly for operating core app features, under confidentiality obligations
+            {'\n'}• In urgent situations where disclosure is necessary to prevent imminent harm
           </ThemedText>
 
-          <ThemedText style={styles.sectionTitle}>7. Data Sharing and Disclosure</ThemedText>
+          <ThemedText style={styles.sectionTitle}>7. Your Privacy Rights</ThemedText>
           <ThemedText style={styles.text}>
-            We do not sell, trade, or rent your personal information. We may share your information only in the following circumstances:
-            {'\n'}• With your explicit consent
-            {'\n'}• To comply with legal obligations
-            {'\n'}• To protect our rights and prevent fraud
-            {'\n'}• With service providers who assist in app operation (under strict confidentiality agreements)
-            {'\n'}• In case of emergency situations where disclosure may prevent harm
+            As a user, you have the right to:
+            {'\n\n'}• Access your personal data
+            {'\n'}• Request corrections to inaccurate data
+            {'\n'}• Delete your account and all associated information
+            {'\n'}• Withdraw consent to optional data use features
+            {'\n'}• Request a portable copy of the information you have provided
+            {'\n\n'}We are committed to supporting these rights and will respond to any related requests in a timely and respectful manner.
           </ThemedText>
 
-          <ThemedText style={styles.sectionTitle}>8. Your Privacy Rights</ThemedText>
+          <ThemedText style={styles.sectionTitle}>8. Data Retention</ThemedText>
           <ThemedText style={styles.text}>
-            You have the right to:
-            {'\n'}• Access your personal information
-            {'\n'}• Correct inaccurate information
-            {'\n'}• Delete your account and associated data
-            {'\n'}• Opt-out of certain data collection
-            {'\n'}• Request data portability
-            {'\n'}• Withdraw consent for data processing
+            SOBR does not store personal data on external systems. All API-related data is processed in real time and discarded after the request is completed. If you delete your account or uninstall the app, all your data is removed from your device and is no longer accessible to us.
           </ThemedText>
 
-          <ThemedText style={styles.sectionTitle}>9. Data Retention</ThemedText>
+          <ThemedText style={styles.sectionTitle}>9. Children's Privacy</ThemedText>
           <ThemedText style={styles.text}>
-            We retain your information for as long as necessary to provide our services and comply with legal obligations. When you delete your account, we will permanently delete your personal information within 30 days, except where retention is required by law.
+            SOBR is not intended for individuals under the age of 18. We do not knowingly collect or process any personal information from minors. If we become aware of such data, it will be promptly deleted.
           </ThemedText>
 
-          <ThemedText style={styles.sectionTitle}>10. Children's Privacy</ThemedText>
+          <ThemedText style={styles.sectionTitle}>10. International Use</ThemedText>
           <ThemedText style={styles.text}>
-            SOBR is not intended for use by children under 18 years of age. We do not knowingly collect personal information from children under 18. If we become aware of such collection, we will take steps to delete the information immediately.
+            Your data may be transmitted to secure servers outside of your country only during live API requests. We take steps to ensure that all transmissions follow data protection standards appropriate for international use.
           </ThemedText>
 
-          <ThemedText style={styles.sectionTitle}>11. International Data Transfers</ThemedText>
+          <ThemedText style={styles.sectionTitle}>11. Notifications and Communication</ThemedText>
           <ThemedText style={styles.text}>
-            Your information may be processed and stored in countries other than your own. We ensure appropriate safeguards are in place to protect your information in accordance with this Privacy Policy.
-          </ThemedText>
-
-          <ThemedText style={styles.sectionTitle}>12. Notifications and Communications</ThemedText>
-          <ThemedText style={styles.text}>
-            We may send you:
-            {'\n'}• Recovery milestone notifications
+            We may contact you to support your recovery journey through:
+            {'\n\n'}• Milestone achievements
             {'\n'}• Daily task reminders
-            {'\n'}• Important account updates
-            {'\n'}• Emergency support information
-            {'\n'}
-            {'\n'}You can control notification preferences in your device settings.
+            {'\n'}• Account notifications
+            {'\n'}• Safety and support communications
+            {'\n\n'}Notification preferences can be managed through your device settings at any time.
           </ThemedText>
 
-          <ThemedText style={styles.sectionTitle}>13. Changes to This Policy</ThemedText>
+          <ThemedText style={styles.sectionTitle}>12. Changes to This Policy</ThemedText>
           <ThemedText style={styles.text}>
-            We may update this Privacy Policy from time to time. We will notify you of any material changes by posting the new Privacy Policy in the app and updating the "Last updated" date.
+            This Privacy Policy may be updated to reflect app improvements, legal changes, or new features. All updates will be posted in the application, and the "Last Updated" date will be amended accordingly. Significant changes will be clearly communicated to users.
+          </ThemedText>
+
+          <ThemedText style={styles.sectionTitle}>13. Limitation of Liability</ThemedText>
+          <ThemedText style={styles.text}>
+            Although we are committed to protecting your data and follow industry best practices, you acknowledge and agree that SOBR cannot be held liable for any unauthorized access, data loss, or other unforeseen circumstances related to your use of the app. You accept that use of the app is at your own discretion and risk.
           </ThemedText>
 
           <ThemedText style={styles.sectionTitle}>14. Contact Us</ThemedText>
           <ThemedText style={styles.text}>
-            If you have questions about this Privacy Policy or our data practices, please contact us through the app's support feature or at our official support channels.
+            If you have any questions, concerns, or requests regarding this Privacy Policy, please contact us at:
+            {'\n\n'}📧 getsobrapp@gmail.com
+            {'\n\n'}We are here to support you on your recovery journey.
           </ThemedText>
 
           <View style={styles.footer}>
             <ThemedText style={styles.footerText}>
-              Your privacy is important to us. We are committed to maintaining the confidentiality and security of your recovery journey data.
+              Your trust is deeply valued. SOBR is committed to respecting your privacy and helping you take back control—one day at a time.
             </ThemedText>
           </View>
         </ScrollView>

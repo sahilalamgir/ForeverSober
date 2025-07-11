@@ -190,17 +190,18 @@ export class AuthService {
 
   // Get current user
   static async getCurrentUser(): Promise<AuthUser | null> {
+    console.log('[AuthService] 🔍 Getting current user...')
     try {
       // First check if we have a valid session
       const { data: { session }, error: sessionError } = await supabase.auth.getSession()
       
       if (sessionError) {
-        console.error('Session error:', sessionError)
+        console.error('[AuthService] ❌ Session error:', sessionError)
         return null
       }
       
       if (!session?.user) {
-        console.log('No active session found')
+        console.log('[AuthService] 🚫 No active session found')
         return null
       }
       
@@ -216,10 +217,10 @@ export class AuthService {
                 session.user.user_metadata?.picture,
       }
       
-      console.log('Current user retrieved:', user.email)
+      console.log('[AuthService] ✅ Current user retrieved:', user.email)
       return user
     } catch (error) {
-      console.error('Get current user error:', error)
+      console.error('[AuthService] ❌ Get current user error:', error)
       return null
     }
   }
@@ -248,8 +249,12 @@ export class AuthService {
 
   // Check auth state
   static onAuthStateChange(callback: (user: AuthUser | null) => void) {
+    console.log('[AuthService] 🔄 Setting up auth state change listener')
+    
     return supabase.auth.onAuthStateChange(async (event, session) => {
-      console.log('Auth state change event:', event, 'Session exists:', !!session)
+      console.log('[AuthService] 🎯 Auth state change event:', event)
+      console.log('[AuthService] 📊 Session exists:', !!session)
+      console.log('[AuthService] 👤 Session user:', session?.user?.email || 'null')
       
       if (session?.user) {
         // Use the session data directly instead of calling getCurrentUser()
@@ -264,10 +269,10 @@ export class AuthService {
           avatar: session.user.user_metadata?.avatar_url || 
                   session.user.user_metadata?.picture,
         }
-        console.log('Auth state: User authenticated', user.email)
+        console.log('[AuthService] ✅ Auth state: User authenticated -', user.email)
         callback(user)
       } else {
-        console.log('Auth state: User signed out')
+        console.log('[AuthService] 🚪 Auth state: User signed out')
         callback(null)
       }
     })

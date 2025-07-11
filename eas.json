@@ -11,22 +11,28 @@
         "simulator": true
       },
       "env": {
-        "EXPO_PUBLIC_SUPERWALL_API_KEY_IOS": "your_ios_api_key",
-        "EXPO_PUBLIC_SUPERWALL_API_KEY_ANDROID": "your_android_key_here"
+        "EXPO_PUBLIC_SUPERWALL_API_KEY_IOS": "pk_856f8f5dbe9ea98fe1b49d1ef086892a00da9cbd57d39020",
+        "EXPO_PUBLIC_SUPERWALL_API_KEY_ANDROID": "pk_856f8f5dbe9ea98fe1b49d1ef086892a00da9cbd57d39020",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://qmokrqrifnlrnmuirvpq.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFtb2tycXJpZm5scm5tdWlydnBxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg1NjU0MTAsImV4cCI6MjA2NDE0MTQxMH0.h7hip9cMtm0cyaGHNBIl8WrL2eeCnEEiXW7cEWzdfM8"
       }
     },
     "preview": {
       "distribution": "internal",
       "env": {
-        "EXPO_PUBLIC_SUPERWALL_API_KEY_IOS": "your_ios_api_key",
-        "EXPO_PUBLIC_SUPERWALL_API_KEY_ANDROID": "your_android_key_here"
+        "EXPO_PUBLIC_SUPERWALL_API_KEY_IOS": "pk_856f8f5dbe9ea98fe1b49d1ef086892a00da9cbd57d39020",
+        "EXPO_PUBLIC_SUPERWALL_API_KEY_ANDROID": "pk_856f8f5dbe9ea98fe1b49d1ef086892a00da9cbd57d39020",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://qmokrqrifnlrnmuirvpq.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFtb2tycXJpZm5scm5tdWlydnBxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg1NjU0MTAsImV4cCI6MjA2NDE0MTQxMH0.h7hip9cMtm0cyaGHNBIl8WrL2eeCnEEiXW7cEWzdfM8"
       }
     },
     "production": {
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_SUPERWALL_API_KEY_IOS": "your_ios_api_key",
-        "EXPO_PUBLIC_SUPERWALL_API_KEY_ANDROID": "your_android_key_here"
+        "EXPO_PUBLIC_SUPERWALL_API_KEY_IOS": "pk_856f8f5dbe9ea98fe1b49d1ef086892a00da9cbd57d39020",
+        "EXPO_PUBLIC_SUPERWALL_API_KEY_ANDROID": "pk_856f8f5dbe9ea98fe1b49d1ef086892a00da9cbd57d39020",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://qmokrqrifnlrnmuirvpq.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFtb2tycXJpZm5scm5tdWlydnBxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg1NjU0MTAsImV4cCI6MjA2NDE0MTQxMH0.h7hip9cMtm0cyaGHNBIl8WrL2eeCnEEiXW7cEWzdfM8"
       }
     }
   },

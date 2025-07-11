@@ -21,12 +21,11 @@ const { height, width } = Dimensions.get('window');
 // Testing configuration
 const TEST_USER_EMAIL = 'unreachableslabs.testuser@gmail.com';
 
-// Enhanced floating particle component for recovery theme
+// Cleaner floating particle component
 const FloatingParticle = ({ delay = 0 }: { delay?: number }) => {
   const animValue = useRef(new RNAnimated.Value(0)).current;
   const translateX = useRef(new RNAnimated.Value(0)).current;
   const scale = useRef(new RNAnimated.Value(0)).current;
-  const rotation = useRef(new RNAnimated.Value(0)).current;
 
   useEffect(() => {
     const startAnimation = () => {
@@ -35,28 +34,23 @@ const FloatingParticle = ({ delay = 0 }: { delay?: number }) => {
           RNAnimated.parallel([
             RNAnimated.timing(animValue, {
               toValue: 1,
-              duration: 12000 + Math.random() * 6000,
+              duration: 15000 + Math.random() * 5000,
               useNativeDriver: true,
             }),
             RNAnimated.timing(translateX, {
-              toValue: (Math.random() - 0.5) * 100,
-              duration: 12000 + Math.random() * 6000,
-              useNativeDriver: true,
-            }),
-            RNAnimated.timing(rotation, {
-              toValue: 360,
-              duration: 8000 + Math.random() * 4000,
+              toValue: (Math.random() - 0.5) * 60,
+              duration: 15000 + Math.random() * 5000,
               useNativeDriver: true,
             }),
             RNAnimated.sequence([
               RNAnimated.timing(scale, {
                 toValue: 1,
-                duration: 3000,
+                duration: 4000,
                 useNativeDriver: true,
               }),
               RNAnimated.timing(scale, {
-                toValue: 0.3,
-                duration: 3000,
+                toValue: 0.2,
+                duration: 4000,
                 useNativeDriver: true,
               }),
             ]),
@@ -81,7 +75,7 @@ const FloatingParticle = ({ delay = 0 }: { delay?: number }) => {
 
   const opacity = animValue.interpolate({
     inputRange: [0, 0.1, 0.9, 1],
-    outputRange: [0, 0.9, 0.9, 0],
+    outputRange: [0, 0.6, 0.6, 0],
   });
 
   return (
@@ -89,24 +83,13 @@ const FloatingParticle = ({ delay = 0 }: { delay?: number }) => {
       style={[
         styles.particle,
         {
-          transform: [
-            { translateY }, 
-            { translateX }, 
-            { scale },
-            { rotate: rotation.interpolate({
-              inputRange: [0, 360],
-              outputRange: ['0deg', '360deg']
-            })}
-          ],
+          transform: [{ translateY }, { translateX }, { scale }],
           opacity,
           left: Math.random() * width,
         },
       ]}
     >
-      <LinearGradient
-        colors={['rgba(59, 130, 246, 0.7)', 'rgba(59, 130, 246, 0.4)', 'rgba(59, 130, 246, 0.2)']}
-        style={styles.particleGradient}
-      />
+      <View style={styles.particleCircle} />
     </RNAnimated.View>
   );
 };
@@ -121,177 +104,84 @@ export default function FinalScreen() {
   // Check if current user is the test user
   const isTestUser = user?.email === TEST_USER_EMAIL;
   
-  // Animated values for the main icon
-  const scale = useSharedValue(1);
-  const rotation = useSharedValue(0);
-  const glowIntensity = useSharedValue(0.5);
-  const pulseScale = useSharedValue(1);
-
+  // SINGLE SOURCE OF TRUTH: Only use Superwall's subscription status
+  const effectiveSubscriptionStatus = isTestUser || isSubscribed;
+  
   useEffect(() => {
-    // Enhanced breathing animation
-    scale.value = withRepeat(
-      withSequence(
-        withTiming(1.15, { duration: 3000 }),
-        withTiming(1, { duration: 3000 })
-      ),
-      -1,
-      true
-    );
-
-    // Slow rotation
-    rotation.value = withRepeat(
-      withTiming(360, { duration: 30000 }),
-      -1,
-      false
-    );
-
-    // Enhanced glow pulsing
-    glowIntensity.value = withRepeat(
-      withSequence(
-        withTiming(0.9, { duration: 2500 }),
-        withTiming(0.5, { duration: 2500 })
-      ),
-      -1,
-      true
-    );
-
-    // Pulse animation
-    pulseScale.value = withRepeat(
-      withSequence(
-        withTiming(1.1, { duration: 1500 }),
-        withTiming(1, { duration: 1500 })
-      ),
-      -1,
-      true
-    );
-  }, []);
-
-  const animatedIconStyle = useAnimatedStyle(() => {
-    return {
-      transform: [
-        { scale: scale.value },
-        { rotate: `${rotation.value}deg` }
-      ],
-    };
-  });
-
-  const glowStyle = useAnimatedStyle(() => {
-    return {
-      opacity: glowIntensity.value,
-      transform: [{ scale: pulseScale.value * (1 + glowIntensity.value * 0.4) }],
-    };
-  });
+    // Redirect if user is already subscribed
+    if (user && effectiveSubscriptionStatus) {
+      console.log('User is already subscribed, redirecting to main app');
+      console.log('- isTestUser:', isTestUser);
+      console.log('- isSubscribed (Superwall):', isSubscribed);
+      // Small delay to prevent white screen flash
+      setTimeout(() => {
+        router.replace('/');
+      }, 100);
+    }
+  }, [user, effectiveSubscriptionStatus, isTestUser, isSubscribed]);
 
   const handleComplete = async () => {
     if (isLoading) return;
     
     try {
-      // Add vibration feedback
-      Vibration.vibrate(100);
-      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       
-      // Show the paywall with the specified ID (don't show loading yet)
+      // For test user, bypass paywall flow entirely
+      if (isTestUser) {
+        setIsLoading(true);
+        console.log('Test user detected - redirecting to main app');
+        setTimeout(() => {
+          router.replace('/');
+        }, 100);
+        return;
+      }
+      
       console.log('Showing SOBRD_paywall paywall...');
       const paywallResult = await showPaywall('SOBRD_paywall');
       console.log('Paywall result:', paywallResult);
       
+      // If user purchased, wait for Superwall to update and redirect
       if (paywallResult === 'purchased') {
-        // User purchased subscription, show loading while redirecting
         setIsLoading(true);
-        console.log('User purchased subscription, redirecting to main app');
-        await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        router.replace('/');
-        // Don't reset loading here since we're navigating away
-      } else if (paywallResult === 'dismissed') {
-        // Check if this is the test user
-        if (isTestUser) {
-          // Test user can proceed even after dismissing paywall
-          setIsLoading(true);
-          console.log('Test user dismissed paywall, allowing access to main app');
-          await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-          router.replace('/');
-        } else {
-          // Regular user dismissed paywall, show subscription required message
-          console.log('User dismissed paywall, staying on final page');
-          
-          Alert.alert(
-            'Subscription Required',
-            'A subscription is required to access SOBR. Please subscribe to continue your recovery journey.',
-            [
-              {
-                text: 'Try Again',
-                onPress: () => console.log('User will try paywall again'),
-              }
-            ]
-          );
-        }
-      } else {
-        // Handle any other unexpected result
-        console.log('Unexpected paywall result:', paywallResult);
+        console.log('User purchased subscription - waiting for Superwall update...');
         
+        // Give Superwall a moment to update its internal state
+        setTimeout(async () => {
+          const updatedSubscriptionStatus = await checkSubscription();
+          console.log('Updated subscription status:', updatedSubscriptionStatus);
+          
+          if (updatedSubscriptionStatus) {
+            console.log('Subscription confirmed - redirecting to main app');
+            router.replace('/');
+          } else {
+            console.log('Subscription not confirmed - staying on page');
+            setIsLoading(false);
+          }
+        }, 500); // Brief delay to allow Superwall to update
+        return;
+      }
+      
+      // If paywall was dismissed
+      if (paywallResult === 'dismissed') {
+        console.log('User dismissed paywall, staying on final page');
+      } else {
+        console.log('Unexpected paywall result:', paywallResult);
         Alert.alert(
           'Something went wrong',
           'Please try again.',
-          [
-            {
-              text: 'OK',
-              onPress: () => console.log('User acknowledged unexpected result'),
-            }
-          ]
+          [{ text: 'OK', onPress: () => console.log('User acknowledged unexpected result') }]
         );
       }
     } catch (error) {
       console.error('Error in handleComplete:', error);
-      setIsLoading(false); // Reset loading state on error
+      setIsLoading(false);
       
-      Vibration.vibrate([0, 100, 50, 100]);
-      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      
+      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       Alert.alert(
         'Error',
         'Something went wrong. Please try again.',
-        [
-          {
-            text: 'OK',
-            onPress: () => console.log('User acknowledged error'),
-          }
-        ]
+        [{ text: 'OK', onPress: () => console.log('User acknowledged error') }]
       );
-    }
-  };
-
-  const handleDevReset = async () => {
-    try {
-      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-      
-      Alert.alert(
-        'Dev Reset',
-        'This will reset your onboarding status and restart the onboarding flow. Are you sure?',
-        [
-          { text: 'Cancel', style: 'cancel' },
-          {
-            text: 'Reset',
-            style: 'destructive',
-            onPress: async () => {
-              try {
-                // Clear onboarding status
-                await AsyncStorage.removeItem('hasCompletedOnboarding');
-                console.log('[DEV] Onboarding status cleared');
-                
-                // Redirect to onboarding start
-                router.replace('/onboarding');
-                
-                await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-              } catch (error) {
-                console.error('[DEV] Error resetting onboarding:', error);
-                Alert.alert('Error', 'Failed to reset onboarding status');
-              }
-            },
-          },
-        ]
-      );
-    } catch (error) {
-      console.error('[DEV] Error in dev reset:', error);
     }
   };
 
@@ -299,142 +189,115 @@ export default function FinalScreen() {
     <ThemedView style={styles.container}>
       <StatusBar style="light" />
       
-      {/* Enhanced Background with cleaner blue gradients */}
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: '#000000' }]} />
+      {/* Clean gradient background */}
       <LinearGradient
         colors={[
-          'rgba(59, 130, 246, 0.18)',
-          'rgba(0, 0, 0, 0.88)',
-          'rgba(59, 130, 246, 0.12)',
-          'rgba(0, 0, 0, 0.92)',
-          'rgba(59, 130, 246, 0.08)',
-          'rgba(0, 0, 0, 0.96)',
-          'rgba(59, 130, 246, 0.04)',
-          'rgba(0, 0, 0, 1)'
+          '#0F172A',
+          '#1E293B',
+          '#0F172A',
         ]}
-        locations={[0, 0.2, 0.35, 0.5, 0.65, 0.8, 0.9, 1]}
+        locations={[0, 0.5, 1]}
         style={StyleSheet.absoluteFill}
       />
 
-      {/* Subtle radial gradient overlay */}
-      <LinearGradient
-        colors={[
-          'rgba(59, 130, 246, 0.12)',
-          'transparent',
-          'rgba(59, 130, 246, 0.06)',
-          'transparent'
-        ]}
-        start={{ x: 0.5, y: 0 }}
-        end={{ x: 0.5, y: 1 }}
-        style={StyleSheet.absoluteFill}
-      />
-
-      {/* Enhanced floating particles */}
+      {/* Subtle floating particles */}
       <View style={StyleSheet.absoluteFill}>
-        {Array.from({ length: 12 }).map((_, index) => (
-          <FloatingParticle key={index} delay={index * 700} />
+        {Array.from({ length: 8 }).map((_, index) => (
+          <FloatingParticle key={index} delay={index * 1000} />
         ))}
       </View>
 
       <SafeAreaView style={styles.safeArea}>
-        {/* Dev Reset Button - Always visible */}
-        <Animated.View 
-          entering={FadeInUp.delay(100).springify()}
-          style={styles.devButtonContainer}
-        >
-          <TouchableOpacity
-            style={styles.devButton}
-            onPress={handleDevReset}
-            activeOpacity={0.7}
-          >
-            <MaterialCommunityIcons name="refresh" size={16} color="#EF4444" />
-            <ThemedText style={styles.devButtonText}>DEV RESET</ThemedText>
-          </TouchableOpacity>
-        </Animated.View>
-
         <View style={styles.content}>
-          {/* Enhanced Header Section - Moved Higher */}
+          {/* Header Section */}
           <Animated.View 
             style={styles.header}
-            entering={FadeInUp.delay(200).springify().damping(15)}
+            entering={FadeInUp.delay(200).springify()}
           >
+            <View style={styles.logoContainer}>
+              <LinearGradient
+                colors={['#3B82F6', '#1D4ED8']}
+                style={styles.logoGradient}
+              >
+                <MaterialCommunityIcons name="heart-pulse" size={32} color="#FFFFFF" />
+              </LinearGradient>
+            </View>
+            
             <ThemedText style={styles.title}>
-              🎉 Welcome to SOBR!
+              Welcome to SOBR
             </ThemedText>
+            
             <ThemedText style={styles.subtitle}>
-              Your journey to freedom starts now.{'\n'}Every step forward is a victory worth celebrating.
+              Your personalized recovery companion is ready to support your journey to freedom.
             </ThemedText>
           </Animated.View>
 
-          {/* Enhanced Feature Cards Section */}
-          <View style={styles.featuresSection}>
-            <Animated.View 
-              entering={FadeInUp.delay(300).springify()}
-              style={styles.sectionHeader}
-            >
-              <ThemedText style={styles.sectionTitle}>What awaits you</ThemedText>
-            </Animated.View>
+          {/* Features Grid */}
+          <Animated.View 
+            style={styles.featuresContainer}
+            entering={FadeInUp.delay(400).springify()}
+          >
+            <ThemedText style={styles.featuresTitle}>What's included</ThemedText>
             
-            <View style={styles.features}>
-              <FeatureCard
-                icon="chart-timeline-variant"
-                title="Savings Tracker"
-                description="See how much money you're saving by staying sober"
-                delay={400}
-              />
-              <FeatureCard
-                icon="hand-heart"
-                title="Support System"
-                description="Access to resources and guidance when you need it most"
+            <View style={styles.featuresGrid}>
+              <FeatureItem
+                icon="chart-line"
+                title="Progress Tracking"
+                description="Monitor your journey"
                 delay={500}
               />
-              <FeatureCard
-                icon="heart-pulse"
-                title="Wellness Journey"
-                description="Track your physical and mental health improvements"
+              <FeatureItem
+                icon="brain"
+                title="AI Tasks"
+                description="Personalized daily goals"
                 delay={600}
               />
+              <FeatureItem
+                icon="account-heart"
+                title="Support System"
+                description="Resources"
+                delay={700}
+              />
+              <FeatureItem
+                icon="dumbbell"
+                title="Craving Exercises"
+                description="Overcome urges"
+                delay={800}
+              />
             </View>
-          </View>
+          </Animated.View>
 
-          {/* Enhanced Call to Action */}
+          {/* CTA Section */}
           <Animated.View 
-            entering={FadeInUp.delay(700).springify().damping(15)}
-            style={styles.ctaSection}
+            style={styles.ctaContainer}
+            entering={FadeInUp.delay(900).springify()}
           >
             <TouchableOpacity 
-              style={[styles.button, isLoading && styles.buttonDisabled]} 
+              style={styles.primaryButton} 
               onPress={handleComplete}
               activeOpacity={0.9}
               disabled={isLoading}
             >
               <LinearGradient
-                colors={isLoading 
-                  ? ['rgba(59, 130, 246, 0.5)', 'rgba(59, 130, 246, 0.4)'] 
-                  : ['#3B82F6', '#2563EB', '#1D4ED8']
-                }
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
+                colors={isLoading ? ['#6B7280', '#4B5563'] : ['#3B82F6', '#1D4ED8']}
                 style={styles.buttonGradient}
               >
                 {isLoading ? (
-                  <View style={styles.loadingContainer}>
-                    <MaterialCommunityIcons name="loading" size={22} color="#FFFFFF" />
-                    <ThemedText style={styles.buttonText}>Setting up your journey...</ThemedText>
+                  <View style={styles.loadingContent}>
+                    <MaterialCommunityIcons name="loading" size={20} color="#FFFFFF" />
+                    <ThemedText style={styles.buttonText}>Setting up...</ThemedText>
                   </View>
                 ) : (
                   <View style={styles.buttonContent}>
-                    <ThemedText style={styles.buttonText}>
-                      Get SOBR Premium
-                    </ThemedText>
-                    <MaterialCommunityIcons name="arrow-right" size={22} color="#FFFFFF" />
+                    <ThemedText style={styles.buttonText}>Get Started</ThemedText>
+                    <MaterialCommunityIcons name="arrow-right" size={20} color="#FFFFFF" />
                   </View>
                 )}
               </LinearGradient>
             </TouchableOpacity>
             
             <ThemedText style={styles.disclaimer}>
-              Subscribe to unlock your complete recovery toolkit.{'\n'}Your journey to freedom starts with SOBR Premium.
+              Start your recovery journey with SOBR Premium
             </ThemedText>
           </Animated.View>
         </View>
@@ -443,7 +306,7 @@ export default function FinalScreen() {
   );
 }
 
-function FeatureCard({ icon, title, description, delay }: { 
+function FeatureItem({ icon, title, description, delay }: { 
   icon: keyof typeof IconType.glyphMap;
   title: string;
   description: string;
@@ -451,29 +314,14 @@ function FeatureCard({ icon, title, description, delay }: {
 }) {
   return (
     <Animated.View 
-      entering={FadeInDown.delay(delay).springify().damping(15)}
-      style={styles.featureCard}
+      entering={FadeInDown.delay(delay).springify()}
+      style={styles.featureItem}
     >
-      <LinearGradient
-        colors={['rgba(255, 255, 255, 0.08)', 'rgba(255, 255, 255, 0.04)']}
-        style={styles.featureCardGradient}
-      >
-        <View style={styles.featureIconContainer}>
-          <LinearGradient
-            colors={['rgba(59, 130, 246, 0.3)', 'rgba(99, 102, 241, 0.2)']}
-            style={styles.featureIconGradient}
-          >
-            <MaterialCommunityIcons name={icon} size={28} color="#3B82F6" />
-          </LinearGradient>
-        </View>
-        <View style={styles.featureContent}>
-          <ThemedText style={styles.featureTitle}>{title}</ThemedText>
-          <ThemedText style={styles.featureDescription}>{description}</ThemedText>
-        </View>
-        <View style={styles.featureArrow}>
-          <MaterialCommunityIcons name="chevron-right" size={20} color="rgba(59, 130, 246, 0.5)" />
-        </View>
-      </LinearGradient>
+      <View style={styles.featureIconContainer}>
+        <MaterialCommunityIcons name={icon} size={20} color="#3B82F6" />
+      </View>
+      <ThemedText style={styles.featureItemTitle}>{title}</ThemedText>
+      <ThemedText style={styles.featureItemDescription}>{description}</ThemedText>
     </Animated.View>
   );
 }
@@ -481,210 +329,159 @@ function FeatureCard({ icon, title, description, delay }: {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: '#0F172A',
   },
   safeArea: {
     flex: 1,
   },
   content: {
     flex: 1,
-    paddingHorizontal: 32,
-    paddingTop: height * 0.04,
-    paddingBottom: height * 0.02,
-    justifyContent: 'space-between',
+    paddingHorizontal: 24,
+    paddingTop: 40,
+    paddingBottom: 40,
   },
   particle: {
     position: 'absolute',
-    width: 8,
-    height: 8,
-    borderRadius: 4,
+    width: 4,
+    height: 4,
   },
-  particleGradient: {
-    flex: 1,
-    borderRadius: 4,
+  particleCircle: {
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: 'rgba(59, 130, 246, 0.4)',
   },
   header: {
     alignItems: 'center',
     gap: 16,
-    paddingHorizontal: 16,
-    paddingTop: 0,
+    marginBottom: 40,
   },
-  title: {
-    fontSize: 32,
-    fontFamily: 'Geologica',
-    color: '#FFFFFF',
-    textAlign: 'center',
-    fontWeight: 'bold',
-    lineHeight: 38,
-    letterSpacing: 0.5,
-    textShadowColor: 'rgba(59, 130, 246, 0.3)',
-    textShadowOffset: { width: 0, height: 4 },
-    textShadowRadius: 8,
+  logoContainer: {
+    marginBottom: 16,
   },
-  subtitle: {
-    fontSize: 16,
-    fontFamily: 'RethinkSans',
-    color: '#E5E7EB',
-    textAlign: 'center',
-    lineHeight: 24,
-    opacity: 0.9,
-    paddingHorizontal: 8,
-    fontWeight: '500',
-  },
-  featuresSection: {
-    gap: 20,
-    paddingTop: 12,
-  },
-  sectionHeader: {
+  logoGradient: {
+    width: 70,
+    height: 70,
+    borderRadius: 35,
+    justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 6,
-  },
-  sectionTitle: {
-    fontSize: 18,
-    fontFamily: 'Geologica',
-    color: '#FFFFFF',
-    fontWeight: 'bold',
-    letterSpacing: 0.3,
-    opacity: 0.9,
-  },
-  features: {
-    gap: 16,
-  },
-  featureCard: {
-    borderRadius: 24,
-    overflow: 'hidden',
     shadowColor: '#3B82F6',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.15,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.3,
     shadowRadius: 16,
     elevation: 8,
   },
-  featureCardGradient: {
+  title: {
+    fontSize: 25,
+    fontFamily: 'Geologica',
+    color: '#FFFFFF',
+    textAlign: 'center',
+    fontWeight: '700',
+    letterSpacing: -0.5,
+  },
+  subtitle: {
+    fontSize: 15,
+    fontFamily: 'RethinkSans',
+    color: '#94A3B8',
+    textAlign: 'center',
+    lineHeight: 22,
+    paddingHorizontal: 20,
+    fontWeight: '400',
+  },
+  featuresContainer: {
+    marginBottom: 50,
+  },
+  featuresTitle: {
+    fontSize: 18,
+    fontFamily: 'Geologica',
+    color: '#FFFFFF',
+    textAlign: 'center',
+    fontWeight: '600',
+    marginBottom: 24,
+  },
+  featuresGrid: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  featureItem: {
+    width: (width - 72) / 2,
+    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    borderRadius: 12,
+    padding: 16,
     alignItems: 'center',
-    padding: 20,
+    gap: 8,
+    borderWidth: 1,
+    borderColor: 'rgba(59, 130, 246, 0.1)',
+    minHeight: 120,
+  },
+  featureIconContainer: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+    justifyContent: 'center',
+    alignItems: 'center',
     borderWidth: 1,
     borderColor: 'rgba(59, 130, 246, 0.2)',
   },
-  featureIconContainer: {
-    marginRight: 16,
-  },
-  featureIconGradient: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 1.5,
-    borderColor: 'rgba(59, 130, 246, 0.3)',
-    shadowColor: '#3B82F6',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    elevation: 4,
-  },
-  featureContent: {
-    flex: 1,
-    gap: 4,
-  },
-  featureTitle: {
-    fontSize: 16,
+  featureItemTitle: {
+    fontSize: 13,
     fontFamily: 'Geologica',
     color: '#FFFFFF',
-    fontWeight: 'bold',
-    letterSpacing: 0.3,
+    fontWeight: '600',
+    textAlign: 'center',
   },
-  featureDescription: {
-    fontSize: 14,
+  featureItemDescription: {
+    fontSize: 11,
     fontFamily: 'RethinkSans',
-    color: '#9CA3AF',
-    lineHeight: 20,
-    fontWeight: '500',
+    color: '#94A3B8',
+    textAlign: 'center',
+    lineHeight: 14,
   },
-  featureArrow: {
-    marginLeft: 16,
+  ctaContainer: {
+    gap: 12,
+    alignItems: 'center',
   },
-  ctaSection: {
-    gap: 20,
-    paddingTop: 8,
-    paddingBottom: 8,
-  },
-  button: {
-    borderRadius: 32,
+  primaryButton: {
+    width: '100%',
+    borderRadius: 16,
     overflow: 'hidden',
     shadowColor: '#3B82F6',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.4,
-    shadowRadius: 16,
-    elevation: 12,
-  },
-  buttonDisabled: {
-    shadowOpacity: 0.2,
-    elevation: 6,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
+    elevation: 8,
   },
   buttonGradient: {
-    height: 60,
+    height: 56,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 32,
+    paddingHorizontal: 24,
   },
   buttonContent: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
+    gap: 8,
   },
-  loadingContainer: {
+  loadingContent: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
+    gap: 12,
   },
   buttonText: {
     color: '#FFFFFF',
-    fontSize: 18,
+    fontSize: 16,
     fontFamily: 'Geologica',
-    fontWeight: 'bold',
+    fontWeight: '600',
     letterSpacing: 0.5,
-    textShadowColor: 'rgba(0, 0, 0, 0.3)',
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 4,
   },
   disclaimer: {
     fontSize: 14,
     fontFamily: 'RethinkSans',
-    color: '#9CA3AF',
+    color: '#64748B',
     textAlign: 'center',
-    lineHeight: 20,
-    paddingHorizontal: 16,
-    fontWeight: '500',
-    opacity: 0.8,
-  },
-  devButtonContainer: {
-    position: 'absolute',
-    top: 120,
-    right: 16,
-    zIndex: 10,
-  },
-  devButton: {
-    backgroundColor: 'rgba(239, 68, 68, 0.15)',
-    borderRadius: 16,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    borderWidth: 1,
-    borderColor: 'rgba(239, 68, 68, 0.3)',
-    shadowColor: '#EF4444',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
-    elevation: 4,
-  },
-  devButtonText: {
-    color: '#EF4444',
-    fontSize: 12,
-    fontFamily: 'Geologica',
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
+    fontWeight: '400',
   },
 });

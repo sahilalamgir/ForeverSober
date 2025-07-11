@@ -532,9 +532,6 @@ export default function OnboardingQuestionsScreen() {
                 ]} 
               />
             </View>
-            <ThemedText style={styles.progressText}>
-              {currentQuestion + 1} of {questions.length}
-            </ThemedText>
           </View>
         </View>
 
