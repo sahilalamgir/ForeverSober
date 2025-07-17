@@ -148,14 +148,14 @@ const questions = [
   },
   {
     id: 12,
-    question: "How do you learn best?",
-    emoji: "🧠",
+    question: "How do you prefer to learn about recovery?",
+    emoji: "📚",
     options: [
-      { text: "Reading articles", icon: "book-open" },
-      { text: "Watching videos", icon: "play-circle" },
-      { text: "Interactive exercises", icon: "puzzle" },
-      { text: "Community discussions", icon: "forum" },
-      { text: "One-on-one guidance", icon: "account-supervisor" }
+      { text: "Reading expert guides & articles", icon: "book-open" },
+      { text: "Watching educational videos", icon: "play-circle" },
+      { text: "Interactive exercises & tools", icon: "puzzle" },
+      { text: "Community discussions & stories", icon: "forum" },
+      { text: "All types of resources", icon: "library" }
     ]
   },
   {
@@ -432,11 +432,11 @@ export default function OnboardingQuestionsScreen() {
                 case "Progress milestones": optionValue = "milestones"; break;
                 case "Health improvements": optionValue = "health"; break;
                 case "All of the above": optionValue = "all"; break;
-                case "Reading articles": optionValue = "reading"; break;
-                case "Watching videos": optionValue = "videos"; break;
-                case "Interactive exercises": optionValue = "interactive"; break;
-                case "Community discussions": optionValue = "community"; break;
-                case "One-on-one guidance": optionValue = "guidance"; break;
+                case "Reading expert guides & articles": optionValue = "reading_guides"; break;
+                case "Watching educational videos": optionValue = "watching_videos"; break;
+                case "Interactive exercises & tools": optionValue = "interactive_tools"; break;
+                case "Community discussions & stories": optionValue = "community_discussions"; break;
+                case "All types of resources": optionValue = "all_resources"; break;
                 case "Social isolation": optionValue = "isolation"; break;
                 case "Not being able to cope": optionValue = "not_coping"; break;
                 case "Relapsing": optionValue = "relapsing"; break;

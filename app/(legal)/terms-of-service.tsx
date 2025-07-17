@@ -47,19 +47,19 @@ export default function TermsOfServiceScreen() {
 
           <ThemedText style={styles.sectionTitle}>1. Acceptance of Terms</ThemedText>
           <ThemedText style={styles.text}>
-            By downloading, installing, or using the SOBR mobile application ("App"), you agree to be bound by these Terms of Service ("Terms"). If you do not agree to these Terms, do not use the App.
+            By downloading, installing, or using the ForeverSober mobile application ("App"), you agree to be bound by these Terms of Service ("Terms"). If you do not agree to these Terms, do not use the App.
           </ThemedText>
 
           <ThemedText style={styles.sectionTitle}>2. Description of Service</ThemedText>
           <ThemedText style={styles.text}>
-            SOBR is a recovery companion application designed to support individuals on their journey to sobriety. The App provides personalized daily tasks, sobriety tracking, savings calculations, panic support features, and AI-powered content to assist in addiction recovery.
+            ForeverSober is a recovery companion application designed to support individuals on their journey to sobriety. The App provides personalized daily tasks, sobriety tracking, savings calculations, panic support features, and AI-powered content to assist in addiction recovery.
           </ThemedText>
 
           <ThemedText style={styles.sectionTitle}>3. Medical Disclaimer</ThemedText>
           <ThemedText style={styles.text}>
-            SOBR IS NOT A SUBSTITUTE FOR PROFESSIONAL MEDICAL TREATMENT, DIAGNOSIS, THERAPY, OR CLINICAL CARE. The App is designed solely for informational and motivational purposes to support users in their sobriety journey.
+            ForeverSober IS NOT A SUBSTITUTE FOR PROFESSIONAL MEDICAL TREATMENT, DIAGNOSIS, THERAPY, OR CLINICAL CARE. The App is designed solely for informational and motivational purposes to support users in their sobriety journey.
             {'\n\n'}You understand and agree that use of this App does not constitute medical or mental health advice and that any decisions regarding treatment, recovery, or health must be made in consultation with a licensed healthcare provider.
-            {'\n\n'}SOBR does not assume responsibility or liability for any physical, mental, emotional, or situational consequences that may arise from reliance on the content, features, or tools provided in the App. Use of the App is at your own risk.
+            {'\n\n'}ForeverSober does not assume responsibility or liability for any physical, mental, emotional, or situational consequences that may arise from reliance on the content, features, or tools provided in the App. Use of the App is at your own risk.
           </ThemedText>
 
           <ThemedText style={styles.sectionTitle}>4. User Responsibilities</ThemedText>
@@ -74,7 +74,7 @@ export default function TermsOfServiceScreen() {
 
           <ThemedText style={styles.sectionTitle}>5. Subscription and Payment</ThemedText>
           <ThemedText style={styles.text}>
-            SOBR offers premium features through paid subscriptions. Subscriptions are processed through the App Store or Google Play Store. You may cancel your subscription at any time through your device's settings. Refunds are handled according to the respective app store's policies.
+            ForeverSober offers premium features through paid subscriptions. Subscriptions are processed through the App Store or Google Play Store
           </ThemedText>
 
           <ThemedText style={styles.sectionTitle}>6. AI-Generated Content</ThemedText>

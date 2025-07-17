@@ -134,7 +134,7 @@ export const WelcomeHeader: React.FC<WelcomeHeaderProps> = ({ userName }) => {
   return (
     <View style={styles.header}>
       <View style={styles.appNameContainer}>
-        <ThemedText style={styles.appName}>SOBR</ThemedText>
+        <ThemedText style={styles.appName}>ForeverSober</ThemedText>
       </View>
       <View style={styles.headerContent}>
         <View style={styles.headerLeft}>

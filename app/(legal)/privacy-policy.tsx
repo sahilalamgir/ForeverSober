@@ -47,7 +47,7 @@ export default function PrivacyPolicyScreen() {
 
           <ThemedText style={styles.sectionTitle}>1. Introduction</ThemedText>
           <ThemedText style={styles.text}>
-            At SOBR, we respect your privacy and are committed to protecting your personal information. This Privacy Policy outlines how we collect, use, and safeguard data when you use our mobile application designed to support individuals in achieving and maintaining sobriety.
+            At ForeverSober, we respect your privacy and are committed to protecting your personal information. This Privacy Policy outlines how we collect, use, and safeguard data when you use our mobile application designed to support individuals in achieving and maintaining sobriety.
           </ThemedText>
 
           <ThemedText style={styles.sectionTitle}>2. Information We Collect</ThemedText>
@@ -80,13 +80,13 @@ export default function PrivacyPolicyScreen() {
 
           <ThemedText style={styles.sectionTitle}>4. Data Storage and Security</ThemedText>
           <ThemedText style={styles.text}>
-            SOBR does not store any personal data on external servers. Your data remains on your device and is only transmitted briefly when required for generating personalized content via secure API calls. These interactions are encrypted during transmission and are not saved afterward.
+            ForeverSober does not store any personal data on external servers. Your data remains on your device and is only transmitted briefly when required for generating personalized content via secure API calls. These interactions are encrypted during transmission and are not saved afterward.
             {'\n\n'}We follow modern best practices to protect your information during these brief exchanges. However, no method of digital transmission or storage is completely secure. While we strive to maintain a high standard of privacy and security, we cannot guarantee absolute protection against all potential threats.
           </ThemedText>
 
           <ThemedText style={styles.sectionTitle}>5. AI Personalization</ThemedText>
           <ThemedText style={styles.text}>
-            SOBR uses artificial intelligence to enhance your experience by:
+            ForeverSober uses artificial intelligence to enhance your experience by:
             {'\n\n'}• Creating daily tasks aligned with your goals and progress
             {'\n'}• Delivering motivational messages based on your input
             {'\n'}• Adapting recommendations over time to support long-term recovery
@@ -116,12 +116,12 @@ export default function PrivacyPolicyScreen() {
 
           <ThemedText style={styles.sectionTitle}>8. Data Retention</ThemedText>
           <ThemedText style={styles.text}>
-            SOBR does not store personal data on external systems. All API-related data is processed in real time and discarded after the request is completed. If you delete your account or uninstall the app, all your data is removed from your device and is no longer accessible to us.
+            ForeverSober does not store personal data on external systems. All API-related data is processed in real time and discarded after the request is completed. If you delete your account or uninstall the app, all your data is removed from your device and is no longer accessible to us.
           </ThemedText>
 
           <ThemedText style={styles.sectionTitle}>9. Children's Privacy</ThemedText>
           <ThemedText style={styles.text}>
-            SOBR is not intended for individuals under the age of 18. We do not knowingly collect or process any personal information from minors. If we become aware of such data, it will be promptly deleted.
+            ForeverSober is not intended for individuals under the age of 18. We do not knowingly collect or process any personal information from minors. If we become aware of such data, it will be promptly deleted.
           </ThemedText>
 
           <ThemedText style={styles.sectionTitle}>10. International Use</ThemedText>
@@ -146,7 +146,7 @@ export default function PrivacyPolicyScreen() {
 
           <ThemedText style={styles.sectionTitle}>13. Limitation of Liability</ThemedText>
           <ThemedText style={styles.text}>
-            Although we are committed to protecting your data and follow industry best practices, you acknowledge and agree that SOBR cannot be held liable for any unauthorized access, data loss, or other unforeseen circumstances related to your use of the app. You accept that use of the app is at your own discretion and risk.
+            Although we are committed to protecting your data and follow industry best practices, you acknowledge and agree that ForeverSober cannot be held liable for any unauthorized access, data loss, or other unforeseen circumstances related to your use of the app. You accept that use of the app is at your own discretion and risk.
           </ThemedText>
 
           <ThemedText style={styles.sectionTitle}>14. Contact Us</ThemedText>
@@ -158,7 +158,7 @@ export default function PrivacyPolicyScreen() {
 
           <View style={styles.footer}>
             <ThemedText style={styles.footerText}>
-              Your trust is deeply valued. SOBR is committed to respecting your privacy and helping you take back control—one day at a time.
+              Your trust is deeply valued. ForeverSober is committed to respecting your privacy and helping you take back control—one day at a time.
             </ThemedText>
           </View>
         </ScrollView>

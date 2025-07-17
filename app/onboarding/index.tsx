@@ -258,10 +258,10 @@ export default function WelcomeScreen() {
                 />
               </View>
               <View style={styles.icon}>
-                <MaterialCommunityIcons
-                  name="glass-cocktail-off"
-                  size={80}
-                  color="#3B82F6"
+                <Image
+                  source={require("@/assets/images/image.png")}
+                  style={styles.logoImage}
+                  resizeMode="contain"
                 />
               </View>
             </Animated.View>
@@ -278,7 +278,7 @@ export default function WelcomeScreen() {
             >
               <View style={styles.titleWrapper}>
                 <View style={styles.titleShimmerContainer}>
-                  <ThemedText style={styles.title}>SOBR</ThemedText>
+                  <ThemedText style={styles.title}>ForeverSober</ThemedText>
                   <Animated.View
                     style={[
                       styles.shimmerOverlay,
@@ -330,7 +330,15 @@ export default function WelcomeScreen() {
                     size={16}
                     color="#3B82F6"
                   />
-                  <ThemedText style={styles.featureText}>Savings</ThemedText>
+                  <ThemedText style={styles.featureText}>Progress</ThemedText>
+                </View>
+                <View style={styles.featureItem}>
+                  <MaterialCommunityIcons
+                    name="library"
+                    size={16}
+                    color="#3B82F6"
+                  />
+                  <ThemedText style={styles.featureText}>Resources</ThemedText>
                 </View>
                 <View style={styles.featureItem}>
                   <MaterialCommunityIcons
@@ -339,14 +347,6 @@ export default function WelcomeScreen() {
                     color="#3B82F6"
                   />
                   <ThemedText style={styles.featureText}>Support</ThemedText>
-                </View>
-                <View style={styles.featureItem}>
-                  <MaterialCommunityIcons
-                    name="heart-pulse"
-                    size={16}
-                    color="#3B82F6"
-                  />
-                  <ThemedText style={styles.featureText}>Wellness</ThemedText>
                 </View>
               </View>
             </Animated.View>
@@ -447,11 +447,15 @@ const styles = StyleSheet.create({
   icon: {
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(59, 130, 246, 0.1)",
-    borderRadius: 85,
-    padding: 35,
-    borderWidth: 2,
-    borderColor: "rgba(59, 130, 246, 0.3)",
+    backgroundColor: "transparent",
+    borderRadius: 0,
+    padding: 0,
+    borderWidth: 0,
+    borderColor: "transparent",
+    width: 170,
+    height: 170,
+  },
+  logoImage: {
     width: 170,
     height: 170,
   },
@@ -471,7 +475,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   title: {
-    fontSize: 52,
+    fontSize: 42,
     fontFamily: "Geologica",
     color: "#FFFFFF",
     textAlign: "center",
