@@ -12,7 +12,7 @@ import { StatusBar } from 'expo-status-bar';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const { width, height } = Dimensions.get('window');
-
+// id: 1,2,3,4,5,6,9,13
 const questions = [
   {
     id: 1,
