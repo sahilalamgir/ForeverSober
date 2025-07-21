@@ -5,7 +5,7 @@ import {
 } from "@react-navigation/native";
 import { useFonts } from "expo-font";
 import { Jost_700Bold } from "@expo-google-fonts/jost";
-import { Hind_400Regular } from "@expo-google-fonts/hind";
+import { Hind_400Regular, Hind_700Bold } from "@expo-google-fonts/hind";
 import { Stack, Slot } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
@@ -103,6 +103,7 @@ export default function RootLayout() {
     SpaceMono: require("../assets/fonts/SpaceMono-Regular.ttf"),
     Jost_700Bold,
     Hind_400Regular,
+    Hind_700Bold,
   });
   const [showCustomSplash, setShowCustomSplash] = useState(true);
 

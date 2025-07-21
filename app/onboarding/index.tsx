@@ -47,11 +47,11 @@ export default function WelcomeScreen() {
 
   const handleGetStarted = async () => {
     try {
-      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     } catch (error) {
       // Haptics not available, continue
     }
-    router.push("/onboarding/features");
+    router.push("/onboarding/otto1");
   };
 
   return (
@@ -196,8 +196,8 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     fontSize: 18,
-    fontFamily: 'Hind_400Regular',
-    fontWeight: '600',
+    fontFamily: 'Hind_700Bold',
+    fontWeight: 'bold',
     color: '#FFFFFF',
     letterSpacing: 0.5,
   },
