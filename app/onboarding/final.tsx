@@ -254,7 +254,7 @@ export default function FinalScreen() {
               />
               <FeatureItem
                 icon="book-open-page-variant"
-                title="Recovery Resources"
+                title="Recovery Content"
                 description="Expert guides & education"
                 delay={700}
               />

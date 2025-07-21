@@ -1,15 +1,16 @@
-import { Stack } from 'expo-router';
+import { Stack } from "expo-router";
+import React from "react";
 
-export default function ResourcesLayout() {
+export default function ModulesLayout() {
   return (
     <Stack
       screenOptions={{
         headerShown: false,
-        animation: 'slide_from_right',
+        contentStyle: { backgroundColor: "#000000" },
       }}
     >
       <Stack.Screen name="index" />
       <Stack.Screen name="[moduleId]" />
     </Stack>
   );
-} 
+}

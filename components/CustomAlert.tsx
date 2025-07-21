@@ -146,8 +146,8 @@ export const CustomAlert: React.FC<CustomAlertProps> = ({
         };
       case "cancel":
         return {
-          colors: ["rgba(255, 255, 255, 0.1)", "rgba(255, 255, 255, 0.05)"],
-          textColor: "#9CA3AF",
+          colors: ["rgba(255, 255, 255, 0.12)", "rgba(255, 255, 255, 0.08)"],
+          textColor: "#D1D5DB",
         };
       default:
         return {
@@ -162,7 +162,7 @@ export const CustomAlert: React.FC<CustomAlertProps> = ({
       <View style={styles.overlay}>
         {/* Background Blur Effect */}
         <LinearGradient
-          colors={["rgba(0, 0, 0, 0.4)", "rgba(0, 0, 0, 0.6)"]}
+          colors={["rgba(0, 0, 0, 0.6)", "rgba(0, 0, 0, 0.8)"]}
           style={StyleSheet.absoluteFill}
         />
 
@@ -191,10 +191,10 @@ export const CustomAlert: React.FC<CustomAlertProps> = ({
             />
 
             {/* Icon */}
-            <View style={[styles.iconContainer, { backgroundColor: `${config.iconColor}20` }]}>
+            <View style={[styles.iconContainer, { backgroundColor: `${config.iconColor}25` }]}>
               <MaterialCommunityIcons
                 name={config.icon as any}
-                size={32}
+                size={36}
                 color={config.iconColor}
               />
             </View>
@@ -293,19 +293,19 @@ const styles = StyleSheet.create({
   },
   alertContainer: {
     width: "100%",
-    maxWidth: 340,
+    maxWidth: 360,
   },
   alertContent: {
     backgroundColor: "rgba(15, 23, 42, 0.98)",
-    borderRadius: 24,
-    padding: 32,
+    borderRadius: 28,
+    padding: 36,
     alignItems: "center",
-    borderWidth: 1,
+    borderWidth: 1.5,
     shadowColor: "#000000",
-    shadowOffset: { width: 0, height: 20 },
-    shadowOpacity: 0.3,
-    shadowRadius: 30,
-    elevation: 20,
+    shadowOffset: { width: 0, height: 24 },
+    shadowOpacity: 0.4,
+    shadowRadius: 40,
+    elevation: 25,
     position: "relative",
     overflow: "hidden",
   },
@@ -315,54 +315,63 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    opacity: 0.5,
+    opacity: 0.7,
   },
   iconContainer: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
+    width: 84,
+    height: 84,
+    borderRadius: 42,
     justifyContent: "center",
     alignItems: "center",
-    marginBottom: 20,
-    borderWidth: 2,
-    borderColor: "rgba(255, 255, 255, 0.1)",
+    marginBottom: 24,
+    borderWidth: 2.5,
+    borderColor: "rgba(255, 255, 255, 0.15)",
+    shadowColor: "#000000",
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.3,
+    shadowRadius: 16,
+    elevation: 12,
   },
   alertTitle: {
-    fontSize: 22,
+    fontSize: 24,
     fontFamily: "Geologica",
     color: "#FFFFFF",
     fontWeight: "800",
     textAlign: "center",
-    marginBottom: 12,
-    letterSpacing: 0.5,
-    lineHeight: 28,
+    marginBottom: 16,
+    letterSpacing: -0.5,
+    lineHeight: 30,
+    textShadowColor: "rgba(0, 0, 0, 0.3)",
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 4,
   },
   alertMessage: {
     fontSize: 16,
     fontFamily: "RethinkSans",
-    color: "#D1D5DB",
+    color: "#E5E7EB",
     fontWeight: "500",
     textAlign: "center",
-    lineHeight: 24,
-    letterSpacing: 0.3,
-    marginBottom: 28,
-    paddingHorizontal: 8,
+    lineHeight: 26,
+    letterSpacing: 0.2,
+    marginBottom: 32,
+    paddingHorizontal: 12,
+    opacity: 0.95,
   },
   buttonContainer: {
     flexDirection: "row",
-    gap: 12,
+    gap: 16,
     width: "100%",
   },
   alertButton: {
     flex: 1,
-    height: 52,
-    borderRadius: 26,
+    height: 56,
+    borderRadius: 28,
     overflow: "hidden",
     shadowColor: "#000000",
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.2,
-    shadowRadius: 12,
-    elevation: 6,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.25,
+    shadowRadius: 16,
+    elevation: 8,
   },
   singleButton: {
     flex: 1,
@@ -371,13 +380,16 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.1)",
+    borderWidth: 1.5,
+    borderColor: "rgba(255, 255, 255, 0.15)",
   },
   buttonText: {
-    fontSize: 16,
+    fontSize: 17,
     fontFamily: "Geologica",
     fontWeight: "700",
-    letterSpacing: 0.5,
+    letterSpacing: 0.3,
+    textShadowColor: "rgba(0, 0, 0, 0.2)",
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 2,
   },
 }); 

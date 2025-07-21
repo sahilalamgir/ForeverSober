@@ -155,7 +155,7 @@ const questions = [
       { text: "Watching educational videos", icon: "play-circle" },
       { text: "Interactive exercises & tools", icon: "puzzle" },
       { text: "Community discussions & stories", icon: "forum" },
-      { text: "All types of resources", icon: "library" }
+      { text: "All types of content", icon: "library" }
     ]
   },
   {
@@ -436,7 +436,7 @@ export default function OnboardingQuestionsScreen() {
                 case "Watching educational videos": optionValue = "watching_videos"; break;
                 case "Interactive exercises & tools": optionValue = "interactive_tools"; break;
                 case "Community discussions & stories": optionValue = "community_discussions"; break;
-                case "All types of resources": optionValue = "all_resources"; break;
+                case "All types of content": optionValue = "all_content"; break;
                 case "Social isolation": optionValue = "isolation"; break;
                 case "Not being able to cope": optionValue = "not_coping"; break;
                 case "Relapsing": optionValue = "relapsing"; break;

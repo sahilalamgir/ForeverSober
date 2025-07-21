@@ -136,17 +136,6 @@ export const WelcomeHeader: React.FC<WelcomeHeaderProps> = ({ userName }) => {
       <View style={styles.appNameContainer}>
         <ThemedText style={styles.appName}>ForeverSober</ThemedText>
       </View>
-      <View style={styles.headerContent}>
-        <View style={styles.headerLeft}>
-          <ThemedText style={styles.welcomeText}>Welcome back</ThemedText>
-          <ThemedText style={styles.userText}>
-            {userName || "Ready for freedom?"}
-          </ThemedText>
-        </View>
-        <TouchableOpacity style={styles.settingsButton} onPress={handleSettings}>
-          <MaterialCommunityIcons name="cog" size={24} color="#E5E7EB" />
-        </TouchableOpacity>
-      </View>
     </View>
   );
 };

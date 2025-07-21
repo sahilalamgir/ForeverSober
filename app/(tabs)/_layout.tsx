@@ -38,15 +38,19 @@ export default function TabLayout() {
         tabBarButton: CustomHapticTab,
         tabBarBackground: () => (
           <LinearGradient
-            colors={["rgba(0, 0, 0, 0.9)", "rgba(26, 26, 46, 0.9)"]}
-            locations={[0, 1]}
+            colors={[
+              "#0A0F1C",
+              "#0F172A", 
+              "#1E293B",
+              "#000000",
+            ]}
+            locations={[0, 0.3, 0.7, 1]}
             style={{
               position: "absolute",
               top: 0,
               left: 0,
               right: 0,
               bottom: 0,
-              opacity: 0.95,
             }}
           />
         ),
@@ -100,11 +104,11 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="resources"
+        name="modules"
         options={{
-          title: "Resources",
+          title: "Learn",
           tabBarIcon: ({ color }) => (
-            <Ionicons name="library" size={26} color={color} />
+            <Ionicons name="school" size={26} color={color} />
           ),
         }}
       />
