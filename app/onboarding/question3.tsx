@@ -114,7 +114,7 @@ export default function Question3Screen() {
               <View style={styles.questionTextContainer}>
                 <View style={styles.speechBubble}>
                   <Text style={styles.questionText}>
-                    Support systems differ for singles{'\n'}vs. couples.{'\n\n'}Current relationship status?
+                    Support systems differ for singles vs. couples.{'\n\n'}Current relationship status?
                   </Text>
                 </View>
                 <View style={styles.speechTail} />

@@ -114,7 +114,7 @@ export default function Question4Screen() {
               <View style={styles.questionTextContainer}>
                 <View style={styles.speechBubble}>
                   <Text style={styles.questionText}>
-                    Environment shapes triggers and{'\n'}social pressure.{'\n\n'}Which setting best describes where you live?
+                    Environment shapes triggers and social pressure.{'\n\n'}Which setting best describes where you live?
                   </Text>
                 </View>
                 <View style={styles.speechTail} />

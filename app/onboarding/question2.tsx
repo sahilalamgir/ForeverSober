@@ -111,7 +111,7 @@ export default function Question2Screen() {
               <View style={styles.questionTextContainer}>
                 <View style={styles.speechBubble}>
                   <Text style={styles.questionText}>
-                    Age affects recovery speed and{'\n'}recommended strategies.{'\n\n'}What's your age?
+                    Age affects recovery speed and recommended strategies.{'\n\n'}What's your age?
                   </Text>
                 </View>
                 <View style={styles.speechTail} />

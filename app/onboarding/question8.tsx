@@ -48,8 +48,7 @@ export default function Question8Screen() {
       // Haptics not available, continue
     }
     // Save fear to storage here if needed
-    // This would lead to the next section or existing features page
-    router.push("/onboarding/features");
+    router.push("/onboarding/personalization-intro");
   };
 
   const handleBack = async () => {
@@ -115,6 +114,7 @@ export default function Question8Screen() {
                   style={styles.otto}
                   resizeMode="contain"
                 />
+                <View style={styles.speechTail} />
               </View>
 
               {/* Question Text */}
@@ -124,7 +124,6 @@ export default function Question8Screen() {
                     What's your biggest fear{'\n'}about quitting?
                   </Text>
                 </View>
-                <View style={styles.speechTail} />
               </View>
             </View>
 
@@ -243,6 +242,8 @@ const styles = StyleSheet.create({
   },
   ottoContainer: {
     marginRight: 16,
+    alignItems: 'center',
+    position: 'relative',
   },
   otto: {
     width: 80,
@@ -261,15 +262,18 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   speechTail: {
+    position: 'absolute',
+    right: -15,
+    top: 20,
     width: 0,
     height: 0,
     borderLeftWidth: 15,
-    borderRightWidth: 15,
-    borderTopWidth: 15,
-    borderLeftColor: 'transparent',
-    borderRightColor: 'transparent',
-    borderTopColor: '#0071F7',
-    marginLeft: 20,
+    borderRightWidth: 0,
+    borderTopWidth: 10,
+    borderBottomWidth: 10,
+    borderLeftColor: '#0071F7',
+    borderTopColor: 'transparent',
+    borderBottomColor: 'transparent',
   },
   questionText: {
     fontSize: 16,
@@ -279,7 +283,8 @@ const styles = StyleSheet.create({
     lineHeight: 22,
   },
   optionsContainer: {
-    gap: 16,
+    gap: 12,
+    marginBottom: 20,
   },
   optionButton: {
     borderWidth: 2,
@@ -306,8 +311,8 @@ const styles = StyleSheet.create({
     paddingTop: 20,
   },
   nextButton: {
-    height: 56,
-    borderRadius: 28,
+    height: 48,
+    borderRadius: 24,
     overflow: 'hidden',
   },
   nextButtonActive: {
