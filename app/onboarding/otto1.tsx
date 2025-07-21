@@ -168,10 +168,10 @@ const styles = StyleSheet.create({
   },
   backButton: {
     position: 'absolute',
-    top: 20,
-    left: 20,
+    top: 30,
+    left: 16,
     zIndex: 10,
-    padding: 8,
+    padding: 12,
   },
   content: {
     flex: 1,

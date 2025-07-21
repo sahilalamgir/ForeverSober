@@ -109,9 +109,12 @@ export default function Question2Screen() {
 
               {/* Question Text */}
               <View style={styles.questionTextContainer}>
-                <Text style={styles.questionText}>
-                  Age affects recovery speed and{'\n'}recommended strategies.{'\n\n'}What's your age?
-                </Text>
+                <View style={styles.speechBubble}>
+                  <Text style={styles.questionText}>
+                    Age affects recovery speed and{'\n'}recommended strategies.{'\n\n'}What's your age?
+                  </Text>
+                </View>
+                <View style={styles.speechTail} />
               </View>
             </View>
 
@@ -170,10 +173,10 @@ const styles = StyleSheet.create({
   },
   backButton: {
     position: 'absolute',
-    top: 20,
-    left: 20,
+    top: 30,
+    left: 16,
     zIndex: 10,
-    padding: 8,
+    padding: 12,
   },
   content: {
     flex: 1,
@@ -224,11 +227,26 @@ const styles = StyleSheet.create({
   },
   questionTextContainer: {
     flex: 1,
+    alignItems: 'flex-start',
+  },
+  speechBubble: {
     backgroundColor: 'transparent',
     borderWidth: 2,
     borderColor: '#0071F7',
     borderRadius: 16,
     padding: 20,
+    marginBottom: 4,
+  },
+  speechTail: {
+    width: 0,
+    height: 0,
+    borderLeftWidth: 15,
+    borderRightWidth: 15,
+    borderTopWidth: 15,
+    borderLeftColor: 'transparent',
+    borderRightColor: 'transparent',
+    borderTopColor: '#0071F7',
+    marginLeft: 20,
   },
   questionText: {
     fontSize: 16,
