@@ -48,7 +48,7 @@ export default function Question12Screen() {
       // Haptics not available, continue
     }
     // Save quit attempt info to storage here if needed
-    router.push("/onboarding/features");
+    router.push("/onboarding/custom-plan-loading");
   };
 
   const handleBack = async () => {
@@ -121,7 +121,7 @@ export default function Question12Screen() {
               <View style={styles.questionTextContainer}>
                 <View style={styles.speechBubble}>
                   <Text style={styles.questionText}>
-                    Have you tried to quit{'\\n'}drinking before?
+                    Have you tried to quit drinking before?
                   </Text>
                 </View>
               </View>
@@ -262,15 +262,15 @@ const styles = StyleSheet.create({
   },
   speechTail: {
     position: 'absolute',
-    right: -15,
+    left: -15,
     top: 20,
     width: 0,
     height: 0,
-    borderLeftWidth: 15,
-    borderRightWidth: 0,
+    borderLeftWidth: 0,
+    borderRightWidth: 15,
     borderTopWidth: 10,
     borderBottomWidth: 10,
-    borderLeftColor: '#0071F7',
+    borderRightColor: '#0071F7',
     borderTopColor: 'transparent',
     borderBottomColor: 'transparent',
   },

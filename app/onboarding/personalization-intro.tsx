@@ -51,7 +51,7 @@ export default function PersonalizationIntroScreen() {
     } catch (error) {
       // Haptics not available, continue
     }
-    router.push("/onboarding/question9");
+    router.push("/onboarding/personalization-input");
   };
 
   const handleBack = async () => {
@@ -127,7 +127,7 @@ export default function PersonalizationIntroScreen() {
             >
               <View style={styles.speechBubble}>
                 <Text style={styles.speechText}>
-                  Got it! Now let's personalize{'\\n'}your plan.
+                  Got it! Now let's personalize{'\n'}your plan.
                 </Text>
               </View>
               <View style={styles.speechTail} />

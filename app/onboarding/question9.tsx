@@ -121,7 +121,7 @@ export default function Question9Screen() {
               <View style={styles.questionTextContainer}>
                 <View style={styles.speechBubble}>
                   <Text style={styles.questionText}>
-                    How long have you been{'\\n'}drinking regularly?
+                    How long have you been drinking regularly?
                   </Text>
                 </View>
               </View>
@@ -262,15 +262,15 @@ const styles = StyleSheet.create({
   },
   speechTail: {
     position: 'absolute',
-    right: -15,
+    left: -15,
     top: 20,
     width: 0,
     height: 0,
-    borderLeftWidth: 15,
-    borderRightWidth: 0,
+    borderLeftWidth: 0,
+    borderRightWidth: 15,
     borderTopWidth: 10,
     borderBottomWidth: 10,
-    borderLeftColor: '#0071F7',
+    borderRightColor: '#0071F7',
     borderTopColor: 'transparent',
     borderBottomColor: 'transparent',
   },

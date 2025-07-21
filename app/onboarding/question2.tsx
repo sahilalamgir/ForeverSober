@@ -105,6 +105,7 @@ export default function Question2Screen() {
                   style={styles.otto}
                   resizeMode="contain"
                 />
+                <View style={styles.speechTail} />
               </View>
 
               {/* Question Text */}
@@ -114,7 +115,6 @@ export default function Question2Screen() {
                     Age affects recovery speed and recommended strategies.{'\n\n'}What's your age?
                   </Text>
                 </View>
-                <View style={styles.speechTail} />
               </View>
             </View>
 
@@ -220,6 +220,8 @@ const styles = StyleSheet.create({
   },
   ottoContainer: {
     marginRight: 16,
+    alignItems: 'center',
+    position: 'relative',
   },
   otto: {
     width: 80,
@@ -238,15 +240,18 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   speechTail: {
+    position: 'absolute',
+    left: -15,
+    top: 20,
     width: 0,
     height: 0,
-    borderLeftWidth: 15,
+    borderLeftWidth: 0,
     borderRightWidth: 15,
-    borderTopWidth: 15,
-    borderLeftColor: 'transparent',
-    borderRightColor: 'transparent',
-    borderTopColor: '#0071F7',
-    marginLeft: 20,
+    borderTopWidth: 10,
+    borderBottomWidth: 10,
+    borderRightColor: '#0071F7',
+    borderTopColor: 'transparent',
+    borderBottomColor: 'transparent',
   },
   questionText: {
     fontSize: 16,
