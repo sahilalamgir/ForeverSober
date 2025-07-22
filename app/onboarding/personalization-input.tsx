@@ -8,6 +8,7 @@ import {
   Text,
   TouchableOpacity,
   TextInput,
+  Keyboard,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -25,6 +26,7 @@ export default function PersonalizationInputScreen() {
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const [drinksPerWeek, setDrinksPerWeek] = useState<string>("");
   const [costPerDrink, setCostPerDrink] = useState<string>("");
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
 
   useEffect(() => {
     // Entrance animation
@@ -33,6 +35,19 @@ export default function PersonalizationInputScreen() {
       duration: 1000,
       useNativeDriver: true,
     }).start();
+
+    // Keyboard listeners
+    const keyboardDidShowListener = Keyboard.addListener('keyboardDidShow', () => {
+      setKeyboardVisible(true);
+    });
+    const keyboardDidHideListener = Keyboard.addListener('keyboardDidHide', () => {
+      setKeyboardVisible(false);
+    });
+
+    return () => {
+      keyboardDidShowListener.remove();
+      keyboardDidHideListener.remove();
+    };
   }, []);
 
   const handleNext = async () => {
@@ -138,36 +153,64 @@ export default function PersonalizationInputScreen() {
               </View>
             </View>
 
-            {/* Input Fields */}
-            <View style={styles.inputContainer}>
+            {/* Input Fields - Always horizontal layout */}
+            <View style={styles.inputContainerHorizontal}>
               <TextInput
-                style={styles.input}
+                style={styles.inputHorizontal}
                 value={drinksPerWeek}
                 onChangeText={setDrinksPerWeek}
-                placeholder="Enter your drinks per week"
+                placeholder="Drinks/week"
                 placeholderTextColor="#9CA3AF"
                 keyboardType="numeric"
                 maxLength={3}
               />
               <TextInput
-                style={styles.input}
+                style={styles.inputHorizontal}
                 value={costPerDrink}
                 onChangeText={setCostPerDrink}
-                placeholder="Enter your cost per drink"
+                placeholder="Cost/drink"
                 placeholderTextColor="#9CA3AF"
                 keyboardType="numeric"
                 maxLength={6}
               />
             </View>
+
+            {/* Next Button - Show below inputs when keyboard is visible */}
+            {keyboardVisible && (
+              <Animated.View
+                style={[
+                  styles.keyboardButtonSection,
+                  { opacity: fadeAnim },
+                ]}
+              >
+                <TouchableOpacity
+                  style={[
+                    styles.nextButton,
+                    isValidInput ? styles.nextButtonActive : styles.nextButtonInactive,
+                  ]}
+                  onPress={handleNext}
+                  activeOpacity={0.8}
+                  disabled={!isValidInput}
+                >
+                  <LinearGradient
+                    colors={isValidInput ? ['#0071F7', '#0071F7'] : ['#4A5568', '#4A5568']}
+                    style={styles.buttonGradient}
+                  >
+                    <Text style={styles.buttonText}>Next</Text>
+                  </LinearGradient>
+                </TouchableOpacity>
+              </Animated.View>
+            )}
           </Animated.View>
 
-          {/* Next Button */}
-          <Animated.View
-            style={[
-              styles.buttonSection,
-              { opacity: fadeAnim },
-            ]}
-          >
+          {/* Next Button - Show at bottom when keyboard is hidden */}
+          {!keyboardVisible && (
+            <Animated.View
+              style={[
+                styles.buttonSection,
+                { opacity: fadeAnim },
+              ]}
+            >
             <TouchableOpacity
               style={[
                 styles.nextButton,
@@ -184,7 +227,8 @@ export default function PersonalizationInputScreen() {
                 <Text style={styles.buttonText}>Next</Text>
               </LinearGradient>
             </TouchableOpacity>
-          </Animated.View>
+            </Animated.View>
+          )}
         </View>
       </SafeAreaView>
     </View>
