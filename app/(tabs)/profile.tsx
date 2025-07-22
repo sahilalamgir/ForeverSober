@@ -232,13 +232,13 @@ export default function ProfileScreen() {
 
             <ProfileSection
               icon="information"
-              title="About SOBR"
+              title="About ForeverSober"
               description="Learn more about our mission and team"
               onPress={() => {
                 Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                 showAlert({
-                  title: "About SOBR",
-                  message: "SOBR is a comprehensive recovery companion app designed to support individuals on their journey to sobriety. Our mission is to provide personalized tools, resources, and community support to help you build and maintain a healthy, sober lifestyle.\n\nVersion 1.0\nBuilt with ❤️ for recovery warriors",
+                  title: "About ForeverSober",
+                  message: "ForeverSober is a comprehensive recovery companion app designed to support individuals on their journey to sobriety. Our mission is to provide personalized tools, resources, and community support to help you build and maintain a healthy, sober lifestyle.\n\nVersion 1.0\nBuilt with ❤️ for recovery warriors",
                   type: "info",
                   buttons: [{ text: "Close", style: "default" }],
                 });

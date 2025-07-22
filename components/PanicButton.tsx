@@ -1155,17 +1155,17 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    padding: 20,
+    padding: 16, // Reduced from 20
     backgroundColor: "transparent",
   },
   appThemeModalContent: {
     backgroundColor: "rgba(15, 23, 42, 0.98)",
-    padding: 32,
+    padding: 20, // Reduced from 32
     borderRadius: 24,
     width: "100%",
     maxWidth: 400,
-    maxHeight: "90%",
-    justifyContent: "center",
+    maxHeight: "88%", // Reduced from 90% to ensure better fit
+    justifyContent: "flex-start", // Changed from "center" to avoid overflow
     alignItems: "center",
     borderWidth: 1,
     borderColor: "rgba(59, 130, 246, 0.3)",
@@ -1205,9 +1205,9 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   iconContainer: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
+    width: 60, // Reduced from 72
+    height: 60, // Reduced from 72
+    borderRadius: 30, // Adjusted for new size
     overflow: "hidden",
     marginBottom: 16,
     shadowColor: "#3B82F6",
@@ -1351,7 +1351,7 @@ const styles = StyleSheet.create({
   exerciseHeader: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 24,
+    marginBottom: 16, // Reduced from 24
     width: "100%",
     position: "relative",
     minHeight: 40,
@@ -1374,7 +1374,7 @@ const styles = StyleSheet.create({
     borderColor: "rgba(59, 130, 246, 0.3)",
   },
   exerciseTitle: {
-    fontSize: 20,
+    fontSize: 18, // Reduced from 20
     fontFamily: "Geologica",
     color: "#FFFFFF",
     fontWeight: "700",
@@ -1386,17 +1386,17 @@ const styles = StyleSheet.create({
 
   // Grounding Exercise Styles
   exerciseContent: {
-    marginBottom: 32,
+    marginBottom: 20, // Reduced from 32
     alignItems: "center",
   },
   stepIndicator: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
+    width: 80, // Reduced from 100
+    height: 80, // Reduced from 100
+    borderRadius: 40, // Adjusted for new size
     backgroundColor: "rgba(59, 130, 246, 0.2)",
     justifyContent: "center",
     alignItems: "center",
-    marginBottom: 20,
+    marginBottom: 16, // Reduced from 20
     borderWidth: 3,
     borderColor: "#3B82F6",
     shadowColor: "#3B82F6",
@@ -1406,24 +1406,24 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   stepNumber: {
-    fontSize: 36,
+    fontSize: 28, // Reduced from 36
     fontFamily: "Geologica",
     color: "#3B82F6",
     fontWeight: "900",
     textAlign: "center",
-    lineHeight: 40,
+    lineHeight: 32, // Reduced from 40
     includeFontPadding: false,
     textAlignVertical: "center",
   },
   exerciseInstruction: {
-    fontSize: 18,
+    fontSize: 16, // Reduced from 18
     fontFamily: "RethinkSans",
     color: "#FFFFFF",
     fontWeight: "600",
     textAlign: "center",
-    lineHeight: 26,
+    lineHeight: 22, // Reduced from 26
     letterSpacing: 0.3,
-    marginBottom: 20,
+    marginBottom: 16, // Reduced from 20
     paddingHorizontal: 20,
   },
   progressContainer: {
@@ -1447,8 +1447,8 @@ const styles = StyleSheet.create({
   },
   nextButton: {
     width: "100%",
-    height: 56,
-    borderRadius: 28,
+    height: 48, // Reduced from 56
+    borderRadius: 24, // Adjusted for new height
     overflow: "hidden",
     shadowColor: "#000000",
     shadowOffset: { width: 0, height: 6 },
@@ -1460,8 +1460,8 @@ const styles = StyleSheet.create({
   // Exercise Cards Styles
   exerciseCardsContainer: {
     width: "100%",
-    marginTop: 16,
-    gap: 16,
+    marginTop: 12, // Reduced from 16
+    gap: 12, // Reduced from 16
   },
   exerciseCardsGrid: {
     flexDirection: "row",
@@ -1470,7 +1470,7 @@ const styles = StyleSheet.create({
   },
   exerciseCard: {
     flex: 1,
-    height: 90,
+    height: 80, // Reduced from 90
     borderRadius: 16,
     overflow: "hidden",
     shadowColor: "#000000",
@@ -1481,20 +1481,20 @@ const styles = StyleSheet.create({
   },
   exerciseCardGradient: {
     flex: 1,
-    paddingHorizontal: 8,
-    paddingVertical: 12,
+    paddingHorizontal: 6, // Reduced from 8
+    paddingVertical: 10, // Reduced from 12
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.15)",
     borderRadius: 16,
     flexDirection: "column",
     alignItems: "center",
     justifyContent: "center",
-    gap: 6,
+    gap: 4, // Reduced from 6
   },
   exerciseCardIconContainer: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 32, // Reduced from 36
+    height: 32, // Reduced from 36
+    borderRadius: 16, // Adjusted for new size
     backgroundColor: "rgba(59, 130, 246, 0.2)",
     justifyContent: "center",
     alignItems: "center",
@@ -1502,21 +1502,21 @@ const styles = StyleSheet.create({
     borderColor: "rgba(59, 130, 246, 0.3)",
   },
   exerciseCardTitle: {
-    fontSize: 11,
+    fontSize: 10, // Reduced from 11
     fontFamily: "Geologica",
     color: "#FFFFFF",
     fontWeight: "700",
     letterSpacing: 0.3,
     textAlign: "center",
-    lineHeight: 14,
+    lineHeight: 12, // Reduced from 14
   },
   exerciseSectionTitle: {
-    fontSize: 20,
+    fontSize: 18, // Reduced from 20
     fontFamily: "Geologica",
     color: "#FFFFFF",
     fontWeight: "800",
     letterSpacing: 0.5,
-    marginBottom: 20,
+    marginBottom: 16, // Reduced from 20
     textAlign: "center",
     textShadowColor: "rgba(59, 130, 246, 0.3)",
     textShadowOffset: { width: 0, height: 2 },
@@ -1526,18 +1526,18 @@ const styles = StyleSheet.create({
   // Hero Section Styles
   heroSection: {
     alignItems: "center",
-    marginBottom: 24,
+    marginBottom: 16, // Reduced from 24
   },
   iconWrapper: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 16,
+    marginBottom: 12, // Reduced from 16
   },
   iconGlow: {
     position: "absolute",
-    width: 72,
-    height: 72,
-    borderRadius: 36,
+    width: 60, // Reduced from 72
+    height: 60, // Reduced from 72
+    borderRadius: 30, // Adjusted for new size
     backgroundColor: "rgba(255, 255, 255, 0.2)",
     opacity: 0.5,
     transform: [{ scale: 1.2 }],
@@ -1546,28 +1546,28 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   modernTitle: {
-    fontSize: 26,
+    fontSize: 22, // Reduced from 26
     fontFamily: "Geologica",
     color: "#FFFFFF",
     fontWeight: "800",
-    marginBottom: 8,
+    marginBottom: 6, // Reduced from 8
     textAlign: "center",
-    lineHeight: 32,
+    lineHeight: 28, // Reduced from 32
     letterSpacing: 0.5,
   },
   modernSubtitle: {
-    fontSize: 16,
+    fontSize: 14, // Reduced from 16
     fontFamily: "RethinkSans",
     color: "#9CA3AF",
     fontWeight: "500",
     textAlign: "center",
-    lineHeight: 24,
+    lineHeight: 20, // Reduced from 24
     letterSpacing: 0.3,
   },
 
   // Message Card Styles
   modernMessageContainer: {
-    marginBottom: 28,
+    marginBottom: 20, // Reduced from 28
     borderRadius: 20,
     overflow: "hidden",
     shadowColor: "#3B82F6",
@@ -1578,7 +1578,7 @@ const styles = StyleSheet.create({
   },
   modernMessageGradient: {
     borderRadius: 20,
-    padding: 24,
+    padding: 20, // Reduced from 24
     borderWidth: 1,
     borderColor: "rgba(59, 130, 246, 0.2)",
   },
@@ -1610,13 +1610,13 @@ const styles = StyleSheet.create({
   modernButtonContainer: {
     flexDirection: "row",
     gap: 12,
-    marginBottom: 24,
+    marginBottom: 20, // Reduced from 24
     width: "100%",
   },
   modernButton: {
     flex: 1,
-    height: 56,
-    borderRadius: 28,
+    height: 48, // Reduced from 56
+    borderRadius: 24, // Adjusted for new height
     overflow: "hidden",
     shadowColor: "#000000",
     shadowOffset: { width: 0, height: 6 },
@@ -1689,22 +1689,22 @@ const styles = StyleSheet.create({
 
   // Breathing Exercise Styles
   breathingExerciseContent: {
-    marginBottom: 32,
+    marginBottom: 20, // Reduced from 32
     alignItems: "center",
     width: "100%",
   },
   breathingVisualizationContainer: {
     alignItems: "center",
-    marginBottom: 32,
+    marginBottom: 20, // Reduced from 32
   },
   breathingTimerCircle: {
-    width: 160,
-    height: 160,
-    borderRadius: 80,
+    width: 140, // Reduced from 160
+    height: 140, // Reduced from 160
+    borderRadius: 70, // Adjusted for new size
     backgroundColor: "rgba(16, 185, 129, 0.15)",
     justifyContent: "center",
     alignItems: "center",
-    marginBottom: 24,
+    marginBottom: 16, // Reduced from 24
     borderWidth: 3,
     borderColor: "#10B981",
     shadowColor: "#10B981",
@@ -1716,9 +1716,9 @@ const styles = StyleSheet.create({
   },
   breathingAnimatedRing: {
     position: "absolute",
-    width: 140,
-    height: 140,
-    borderRadius: 70,
+    width: 120, // Reduced from 140
+    height: 120, // Reduced from 140
+    borderRadius: 60, // Adjusted for new size
     backgroundColor: "rgba(16, 185, 129, 0.3)",
     borderWidth: 2,
     borderColor: "#10B981",
@@ -1727,17 +1727,17 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     zIndex: 2,
-    width: 120,
-    height: 120,
-    borderRadius: 60,
+    width: 100, // Reduced from 120
+    height: 100, // Reduced from 120
+    borderRadius: 50, // Adjusted for new size
   },
   breathingTimerNumber: {
-    fontSize: 48,
+    fontSize: 40, // Reduced from 48
     fontFamily: "Geologica",
     color: "#FFFFFF",
     fontWeight: "900",
     textAlign: "center",
-    lineHeight: 56,
+    lineHeight: 48, // Reduced from 56
     includeFontPadding: false,
     textAlignVertical: "center",
     textShadowColor: "rgba(16, 185, 129, 0.5)",
@@ -1753,46 +1753,46 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   breathingPhaseTitle: {
-    fontSize: 24,
+    fontSize: 20, // Reduced from 24
     fontFamily: "Geologica",
     color: "#10B981",
     fontWeight: "800",
-    marginBottom: 8,
+    marginBottom: 6, // Reduced from 8
     textAlign: "center",
     letterSpacing: 0.5,
   },
   breathingInstruction: {
-    fontSize: 16,
+    fontSize: 14, // Reduced from 16
     fontFamily: "RethinkSans",
     color: "#FFFFFF",
     fontWeight: "500",
     textAlign: "center",
-    lineHeight: 22,
+    lineHeight: 20, // Reduced from 22
     letterSpacing: 0.3,
     opacity: 0.9,
   },
   breathingProgressSection: {
     width: "100%",
-    marginBottom: 24,
-    gap: 20,
+    marginBottom: 16, // Reduced from 24
+    gap: 12, // Reduced from 20
   },
   cycleProgressContainer: {
     alignItems: "center",
-    marginBottom: 16,
+    marginBottom: 12, // Reduced from 16
   },
   cycleCounter: {
-    fontSize: 16,
+    fontSize: 14, // Reduced from 16
     fontFamily: "Geologica",
     color: "#FFFFFF",
     fontWeight: "700",
     textAlign: "center",
-    marginBottom: 8,
+    marginBottom: 6, // Reduced from 8
     letterSpacing: 0.5,
   },
   cycleProgressBar: {
-    width: 200,
-    height: 8,
-    borderRadius: 4,
+    width: 180, // Reduced from 200
+    height: 6, // Reduced from 8
+    borderRadius: 3, // Adjusted for new height
     backgroundColor: "rgba(255, 255, 255, 0.2)",
     overflow: "hidden",
     borderWidth: 1,
@@ -1801,7 +1801,7 @@ const styles = StyleSheet.create({
   cycleProgressFill: {
     height: "100%",
     backgroundColor: "#10B981",
-    borderRadius: 4,
+    borderRadius: 3, // Adjusted for new height
     shadowColor: "#10B981",
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.8,
@@ -1812,17 +1812,17 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   stepsLabel: {
-    fontSize: 14,
+    fontSize: 12, // Reduced from 14
     fontFamily: "RethinkSans",
     color: "#9CA3AF",
     fontWeight: "600",
-    marginBottom: 12,
+    marginBottom: 8, // Reduced from 12
     textAlign: "center",
     letterSpacing: 0.3,
   },
   breathingStepsIndicator: {
     flexDirection: "row",
-    gap: 16,
+    gap: 12, // Reduced from 16
     justifyContent: "center",
   },
   stepIndicatorContainer: {
@@ -1864,8 +1864,8 @@ const styles = StyleSheet.create({
   },
   breathingControlButton: {
     flex: 1,
-    height: 48,
-    borderRadius: 24,
+    height: 44, // Reduced from 48
+    borderRadius: 22, // Adjusted for new height
     overflow: "hidden",
     shadowColor: "#000000",
     shadowOffset: { width: 0, height: 6 },
@@ -1904,13 +1904,13 @@ const styles = StyleSheet.create({
 
   // Physical Exercise Styles
   physicalIndicator: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
+    width: 80, // Reduced from 100
+    height: 80, // Reduced from 100
+    borderRadius: 40, // Adjusted for new size
     backgroundColor: "rgba(139, 92, 246, 0.2)",
     justifyContent: "center",
     alignItems: "center",
-    marginBottom: 20,
+    marginBottom: 16, // Reduced from 20
     borderWidth: 3,
     borderColor: "#8B5CF6",
     shadowColor: "#8B5CF6",
@@ -1920,12 +1920,12 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   physicalExercise: {
-    fontSize: 18,
+    fontSize: 16, // Reduced from 18
     fontFamily: "Geologica",
     color: "#FFFFFF",
     fontWeight: "700",
     textAlign: "center",
-    marginBottom: 20,
+    marginBottom: 16, // Reduced from 20
   },
   physicalCount: {
     fontSize: 14,
@@ -1939,12 +1939,12 @@ const styles = StyleSheet.create({
   breathingControlsRow: {
     flexDirection: "row",
     gap: 12,
-    marginBottom: 16,
+    marginBottom: 12, // Reduced from 16
   },
   breathingNextButton: {
     flex: 1,
-    height: 48,
-    borderRadius: 24,
+    height: 44, // Reduced from 48
+    borderRadius: 22, // Adjusted for new height
     overflow: "hidden",
     shadowColor: "#000000",
     shadowOffset: { width: 0, height: 6 },

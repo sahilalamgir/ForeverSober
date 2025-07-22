@@ -253,9 +253,9 @@ export default function FinalScreen() {
                 delay={600}
               />
               <FeatureItem
-                icon="account-heart"
-                title="Support System"
-                description="Resources"
+                icon="book-open-page-variant"
+                title="Recovery Content"
+                description="Expert guides & education"
                 delay={700}
               />
               <FeatureItem
@@ -265,6 +265,38 @@ export default function FinalScreen() {
                 delay={800}
               />
             </View>
+            
+            {/* Highlight Resources Section */}
+            <Animated.View 
+              style={styles.resourcesHighlight}
+              entering={FadeInUp.delay(900).springify()}
+            >
+              <View style={styles.resourcesHeader}>
+                <MaterialCommunityIcons name="library" size={24} color="#3B82F6" />
+                <ThemedText style={styles.resourcesTitle}>Comprehensive Recovery Resources</ThemedText>
+              </View>
+              <ThemedText style={styles.resourcesDescription}>
+                Access expert-written guides covering everything from understanding alcohol addiction to building healthy coping mechanisms. Our resources include:
+              </ThemedText>
+              <View style={styles.resourcesList}>
+                <View style={styles.resourceItem}>
+                  <MaterialCommunityIcons name="flask" size={16} color="#10B981" />
+                  <ThemedText style={styles.resourceItemText}>Science of alcohol & addiction</ThemedText>
+                </View>
+                <View style={styles.resourceItem}>
+                  <MaterialCommunityIcons name="trophy" size={16} color="#10B981" />
+                  <ThemedText style={styles.resourceItemText}>Benefits of quitting alcohol</ThemedText>
+                </View>
+                <View style={styles.resourceItem}>
+                  <MaterialCommunityIcons name="map" size={16} color="#10B981" />
+                  <ThemedText style={styles.resourceItemText}>Proven quitting strategies</ThemedText>
+                </View>
+                <View style={styles.resourceItem}>
+                  <MaterialCommunityIcons name="heart" size={16} color="#10B981" />
+                  <ThemedText style={styles.resourceItemText}>Healthy coping mechanisms</ThemedText>
+                </View>
+              </View>
+            </Animated.View>
           </Animated.View>
 
           {/* CTA Section */}
@@ -483,5 +515,45 @@ const styles = StyleSheet.create({
     color: '#64748B',
     textAlign: 'center',
     fontWeight: '400',
+  },
+  resourcesHighlight: {
+    marginTop: 40,
+    padding: 20,
+    backgroundColor: 'rgba(59, 130, 246, 0.05)',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(59, 130, 246, 0.1)',
+  },
+  resourcesHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 12,
+  },
+  resourcesTitle: {
+    fontSize: 18,
+    fontFamily: 'Geologica',
+    color: '#FFFFFF',
+    fontWeight: '600',
+  },
+  resourcesDescription: {
+    fontSize: 14,
+    fontFamily: 'RethinkSans',
+    color: '#94A3B8',
+    lineHeight: 20,
+    marginBottom: 16,
+  },
+  resourcesList: {
+    gap: 8,
+  },
+  resourceItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  resourceItemText: {
+    fontSize: 13,
+    fontFamily: 'RethinkSans',
+    color: '#94A3B8',
   },
 });
