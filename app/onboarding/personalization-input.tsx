@@ -16,6 +16,7 @@ import { StatusBar } from "expo-status-bar";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { OnboardingStorage } from "@/lib/onboardingStorage";
 
 const { height } = Dimensions.get("window");
 
@@ -52,6 +53,13 @@ export default function PersonalizationInputScreen() {
     }
     
     router.push("/onboarding/question9");
+    
+    // Save drinks data to storage
+    await OnboardingStorage.saveOnboardingData({
+      drinksPerWeek,
+      costPerDrink
+    });
+    router.push("/onboarding/question12");
   };
 
   const handleBack = async () => {

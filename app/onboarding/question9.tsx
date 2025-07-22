@@ -14,6 +14,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
+import { OnboardingStorage } from "@/lib/onboardingStorage";
 
 const { height } = Dimensions.get("window");
 
@@ -47,7 +48,8 @@ export default function Question9Screen() {
     } catch (error) {
       // Haptics not available, continue
     }
-    // Save duration to storage here if needed
+    // Save duration to storage
+    await OnboardingStorage.saveOnboardingField('experience', selectedDuration);
     router.push("/onboarding/question10");
   };
 

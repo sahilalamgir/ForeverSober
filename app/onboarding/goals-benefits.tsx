@@ -14,6 +14,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
+import { useOnboarding } from "@/contexts/OnboardingContext";
 
 const { height } = Dimensions.get("window");
 
@@ -30,6 +31,7 @@ const benefits = [
 
 export default function GoalsBenefitsScreen() {
   const router = useRouter();
+  const { setIsOnboarded } = useOnboarding();
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(30)).current;
   const bubbleAnim = useRef(new Animated.Value(0)).current;
@@ -64,17 +66,8 @@ export default function GoalsBenefitsScreen() {
       // Haptics not available, continue
     }
     
-    // Complete the progress bar
-    Animated.timing(progressAnim, {
-      toValue: 1,
-      duration: 800,
-      useNativeDriver: false,
-    }).start(() => {
-      // Navigate to paywall after progress bar completes
-      setTimeout(() => {
-        router.push("/onboarding/paywall");
-      }, 500);
-    });
+    // Navigate immediately to rating page
+    router.push("/onboarding/rating");
   };
 
   const handleBack = async () => {

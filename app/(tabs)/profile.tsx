@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   StyleSheet,
   View,
@@ -12,6 +12,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { StatusBar } from "expo-status-bar";
 import { useRouter } from "expo-router";
+import { useFocusEffect } from "@react-navigation/native";
 import * as Haptics from "expo-haptics";
 
 import { ThemedText } from "@/components/ThemedText";
@@ -19,6 +20,7 @@ import { ThemedView } from "@/components/ThemedView";
 import { useAuth } from "@/contexts/AuthContext";
 import { FloatingParticles } from "@/components/home/FloatingParticles";
 import { useAlert } from "@/components/AlertProvider";
+import { OnboardingStorage } from "@/lib/onboardingStorage";
 
 const { width, height } = Dimensions.get("window");
 
@@ -79,6 +81,27 @@ export default function ProfileScreen() {
   const { showAlert } = useAlert();
   const router = useRouter();
   const [showStatsModal, setShowStatsModal] = useState(false);
+  const [onboardingData, setOnboardingData] = useState<{ [category: string]: string[] }>({});
+
+  useEffect(() => {
+    loadOnboardingData();
+  }, []);
+
+  // Refresh data when screen comes into focus (e.g., returning from edit screen)
+  useFocusEffect(
+    React.useCallback(() => {
+      loadOnboardingData();
+    }, [])
+  );
+
+  const loadOnboardingData = async () => {
+    try {
+      const formattedData = await OnboardingStorage.getFormattedData();
+      setOnboardingData(formattedData);
+    } catch (error) {
+      console.error('Error loading onboarding data:', error);
+    }
+  };
 
   const handleSignOut = async () => {
     try {
@@ -116,7 +139,7 @@ export default function ProfileScreen() {
 
   const handleManageInterests = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    router.push("/interests");
+    router.push('/(tabs)/(features)/edit-onboarding');
   };
 
   const handleSupport = () => {
@@ -214,7 +237,7 @@ export default function ProfileScreen() {
             <ProfileSection
               icon="brain"
               title="Manage Interests"
-              description="Update your interests to get personalized daily tasks"
+              description="View your onboarding information and personalized data"
               onPress={handleManageInterests}
             />
           </View>
