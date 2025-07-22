@@ -117,7 +117,7 @@ export default function PersonalizationInputScreen() {
               <View style={styles.questionTextContainer}>
                 <View style={styles.speechBubble}>
                   <Text style={styles.questionText}>
-                    Jot down two quick numbers:{'\\n'}drinks per week and cost per{'\\n'}drink. I'll crunch your savings{'\\n'}in a sec!
+                    Jot down two numbers: drinks per week and cost per drink.{'\n\n'}I'll crunch your savings soon!
                   </Text>
                 </View>
               </View>
@@ -129,7 +129,7 @@ export default function PersonalizationInputScreen() {
                 style={styles.input}
                 value={drinksPerWeek}
                 onChangeText={setDrinksPerWeek}
-                placeholder="Enter your average number of drinks per week"
+                placeholder="Enter your drinks per week"
                 placeholderTextColor="#9CA3AF"
                 keyboardType="numeric"
                 maxLength={3}
@@ -138,7 +138,7 @@ export default function PersonalizationInputScreen() {
                 style={styles.input}
                 value={costPerDrink}
                 onChangeText={setCostPerDrink}
-                placeholder="Enter your average cost per drink"
+                placeholder="Enter your cost per drink"
                 placeholderTextColor="#9CA3AF"
                 keyboardType="numeric"
                 maxLength={6}
@@ -228,7 +228,7 @@ const styles = StyleSheet.create({
   },
   questionSection: {
     flex: 1,
-    justifyContent: 'space-between',
+    justifyContent: 'flex-start',
   },
   ottoQuestionContainer: {
     flexDirection: 'row',
@@ -277,7 +277,8 @@ const styles = StyleSheet.create({
   },
   inputContainer: {
     gap: 16,
-    marginBottom: 20,
+    marginTop: 30,
+    marginBottom: 40,
   },
   input: {
     borderWidth: 2,

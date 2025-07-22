@@ -151,7 +151,7 @@ export default function CustomPlanLoadingScreen() {
             {/* Otto Image */}
             <View style={styles.ottoContainer}>
               <Image
-                source={require('../../assets/images/otto-happy-box.png')}
+                source={require('../../assets/images/otto-happy.png')}
                 style={styles.otto}
                 resizeMode="contain"
               />
