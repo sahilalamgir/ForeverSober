@@ -8,6 +8,7 @@ import {
   Text,
   TouchableOpacity,
   TextInput,
+  Keyboard,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -23,6 +24,7 @@ export default function Question2Screen() {
   const router = useRouter();
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const [age, setAge] = useState<string>("");
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
 
   useEffect(() => {
     // Entrance animation
@@ -31,6 +33,19 @@ export default function Question2Screen() {
       duration: 1000,
       useNativeDriver: true,
     }).start();
+
+    // Keyboard listeners
+    const keyboardDidShowListener = Keyboard.addListener('keyboardDidShow', () => {
+      setKeyboardVisible(true);
+    });
+    const keyboardDidHideListener = Keyboard.addListener('keyboardDidHide', () => {
+      setKeyboardVisible(false);
+    });
+
+    return () => {
+      keyboardDidShowListener.remove();
+      keyboardDidHideListener.remove();
+    };
   }, []);
 
   const handleNext = async () => {
@@ -133,33 +148,62 @@ export default function Question2Screen() {
                 maxLength={3}
                 autoFocus={true}
               />
+              
+              {/* Next Button - Show below input when keyboard is visible */}
+              {keyboardVisible && (
+                <Animated.View
+                  style={[
+                    styles.keyboardButtonSection,
+                    { opacity: fadeAnim },
+                  ]}
+                >
+                  <TouchableOpacity
+                    style={[
+                      styles.nextButton,
+                      isValidAge ? styles.nextButtonActive : styles.nextButtonInactive,
+                    ]}
+                    onPress={handleNext}
+                    activeOpacity={0.8}
+                    disabled={!isValidAge}
+                  >
+                    <LinearGradient
+                      colors={isValidAge ? ['#0071F7', '#0071F7'] : ['#4A5568', '#4A5568']}
+                      style={styles.buttonGradient}
+                    >
+                      <Text style={styles.buttonText}>Next</Text>
+                    </LinearGradient>
+                  </TouchableOpacity>
+                </Animated.View>
+              )}
             </View>
           </Animated.View>
 
-          {/* Next Button */}
-          <Animated.View
-            style={[
-              styles.buttonSection,
-              { opacity: fadeAnim },
-            ]}
-          >
-            <TouchableOpacity
+          {/* Next Button - Show at bottom when keyboard is hidden */}
+          {!keyboardVisible && (
+            <Animated.View
               style={[
-                styles.nextButton,
-                isValidAge ? styles.nextButtonActive : styles.nextButtonInactive,
+                styles.buttonSection,
+                { opacity: fadeAnim },
               ]}
-              onPress={handleNext}
-              activeOpacity={0.8}
-              disabled={!isValidAge}
             >
-              <LinearGradient
-                colors={isValidAge ? ['#0071F7', '#0071F7'] : ['#4A5568', '#4A5568']}
-                style={styles.buttonGradient}
+              <TouchableOpacity
+                style={[
+                  styles.nextButton,
+                  isValidAge ? styles.nextButtonActive : styles.nextButtonInactive,
+                ]}
+                onPress={handleNext}
+                activeOpacity={0.8}
+                disabled={!isValidAge}
               >
-                <Text style={styles.buttonText}>Next</Text>
-              </LinearGradient>
-            </TouchableOpacity>
-          </Animated.View>
+                <LinearGradient
+                  colors={isValidAge ? ['#0071F7', '#0071F7'] : ['#4A5568', '#4A5568']}
+                  style={styles.buttonGradient}
+                >
+                  <Text style={styles.buttonText}>Next</Text>
+                </LinearGradient>
+              </TouchableOpacity>
+            </Animated.View>
+          )}
         </View>
       </SafeAreaView>
     </View>
@@ -281,6 +325,9 @@ const styles = StyleSheet.create({
   },
   buttonSection: {
     paddingTop: 20,
+  },
+  keyboardButtonSection: {
+    marginTop: 20,
   },
   nextButton: {
     height: 56,

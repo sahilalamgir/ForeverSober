@@ -295,6 +295,12 @@ const styles = StyleSheet.create({
     marginTop: 30,
     marginBottom: 40,
   },
+  inputContainerHorizontal: {
+    flexDirection: 'row',
+    gap: 12,
+    marginTop: 30,
+    marginBottom: 20,
+  },
   input: {
     borderWidth: 2,
     borderColor: '#0071F7',
@@ -307,6 +313,24 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#FFFFFF',
     textAlign: 'center',
+  },
+  inputHorizontal: {
+    flex: 1,
+    borderWidth: 2,
+    borderColor: '#0071F7',
+    borderRadius: 16,
+    paddingVertical: 16,
+    paddingHorizontal: 16,
+    backgroundColor: 'transparent',
+    fontSize: 14,
+    fontFamily: 'Hind_700Bold',
+    fontWeight: 'bold',
+    color: '#FFFFFF',
+    textAlign: 'center',
+  },
+  keyboardButtonSection: {
+    marginTop: 20,
+    width: '100%',
   },
   buttonSection: {
     paddingTop: 20,
