@@ -242,7 +242,7 @@ const styles = StyleSheet.create({
   },
   speechTail: {
     position: 'absolute',
-    left: -15,
+    right: -15,
     top: 20,
     width: 0,
     height: 0,

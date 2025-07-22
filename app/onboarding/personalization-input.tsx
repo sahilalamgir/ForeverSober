@@ -15,6 +15,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const { height } = Dimensions.get("window");
 
@@ -42,9 +43,15 @@ export default function PersonalizationInputScreen() {
     } catch (error) {
       // Haptics not available, continue
     }
-    // Save drinks data to storage here if needed
-    // TODO: Store drinksPerWeek and costPerDrink for later use
-    router.push("/onboarding/question12");
+    // Save drinks data to storage for later use in savings calculation
+    try {
+      await AsyncStorage.setItem('drinksPerWeek', drinksPerWeek);
+      await AsyncStorage.setItem('costPerDrink', costPerDrink);
+    } catch (error) {
+      console.error('Error saving user inputs:', error);
+    }
+    
+    router.push("/onboarding/question9");
   };
 
   const handleBack = async () => {
@@ -256,7 +263,7 @@ const styles = StyleSheet.create({
   },
   speechTail: {
     position: 'absolute',
-    left: -15,
+    right: -15,
     top: 20,
     width: 0,
     height: 0,

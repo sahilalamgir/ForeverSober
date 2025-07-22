@@ -142,7 +142,7 @@ export default function CustomPlanLoadingScreen() {
             >
               <View style={styles.speechBubble}>
                 <Text style={styles.speechText}>
-                  Let's create a custom plan{'\\n'}just for you!
+                  Let's create a custom plan{'\n'}just for you!
                 </Text>
               </View>
               <View style={styles.speechTail} />

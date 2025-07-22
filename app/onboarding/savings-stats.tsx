@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   StyleSheet,
   View,
@@ -8,6 +8,7 @@ import {
   Text,
   TouchableOpacity,
 } from "react-native";
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -22,17 +23,19 @@ export default function SavingsStatsScreen() {
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(30)).current;
   const bubbleAnim = useRef(new Animated.Value(0)).current;
+  const [userInputs, setUserInputs] = useState({ drinksPerWeek: 10, costPerDrink: 10 });
 
-  // Placeholder calculations - these should be based on user input
-  // TODO: Replace with actual user data from personalization-input
-  const drinksPerWeek = 10; // Example: 10 drinks per week
-  const costPerDrink = 10; // Example: $10 per drink
-  
-  const moneySaved = (drinksPerWeek * costPerDrink * 52).toLocaleString(); // Weekly * 52 weeks
-  const hoursOfSleep = Math.round(drinksPerWeek * 52 * 3.5).toLocaleString(); // ~3.5 hours better sleep per drink
-  const caloriesSaved = (drinksPerWeek * 52 * 150).toLocaleString(); // ~150 calories per drink
+  // Calculate savings based on user input
+  const moneySaved = (userInputs.drinksPerWeek * userInputs.costPerDrink * 52).toLocaleString();
+  // Average 1 hour better sleep per drink (research-based estimate)
+  const hoursOfSleep = Math.round(userInputs.drinksPerWeek * 52 * 1).toLocaleString();
+  // Average 150 calories per alcoholic drink
+  const caloriesSaved = (userInputs.drinksPerWeek * 52 * 150).toLocaleString();
 
   useEffect(() => {
+    // Load user input data
+    loadUserInputs();
+    
     // Entrance animation
     Animated.parallel([
       Animated.timing(fadeAnim, {
@@ -53,6 +56,23 @@ export default function SavingsStatsScreen() {
       }),
     ]).start();
   }, []);
+
+  const loadUserInputs = async () => {
+    try {
+      const drinksPerWeek = await AsyncStorage.getItem('drinksPerWeek');
+      const costPerDrink = await AsyncStorage.getItem('costPerDrink');
+      
+      if (drinksPerWeek && costPerDrink) {
+        setUserInputs({
+          drinksPerWeek: parseInt(drinksPerWeek) || 10,
+          costPerDrink: parseFloat(costPerDrink) || 10
+        });
+      }
+    } catch (error) {
+      console.error('Error loading user inputs:', error);
+      // Keep default values if loading fails
+    }
+  };
 
   const handleNext = async () => {
     try {
@@ -147,7 +167,7 @@ export default function SavingsStatsScreen() {
                   ]}
                 >
                   <Text style={styles.speechText}>
-                    Here's what's waiting for you{'\\n'}after one year with our help.
+                    Here's what's waiting for you{'\n'}after one year with our help.
                   </Text>
                 </Animated.View>
               </View>
@@ -277,7 +297,7 @@ const styles = StyleSheet.create({
   },
   speechTail: {
     position: 'absolute',
-    left: -15,
+    right: -15,
     top: 20,
     width: 0,
     height: 0,
