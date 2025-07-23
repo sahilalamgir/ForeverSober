@@ -188,7 +188,7 @@ const styles = StyleSheet.create({
   },
   backButton: {
     position: 'absolute',
-    top: 30,
+    top: 50,
     left: 16,
     zIndex: 10,
     padding: 12,
