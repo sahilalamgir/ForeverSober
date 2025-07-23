@@ -98,20 +98,70 @@ function getIconForTask(title, description, category) {
   return iconMapping.default;
 }
 function createTaskPrompt(answers) {
-  const answersText = Object.entries(answers).filter(([_, value])=>value && value.trim() !== '').map(([key, value])=>`${key.replace(/_/g, ' ')}: ${value}`).join('\n');
-  return `You are a recovery-focused AI assistant helping someone in their sobriety journey. Based on their onboarding responses, generate exactly 8 personalized daily tasks that will support their recovery and overall well-being.
+  // Process onboarding data more comprehensively
+  const personalInfo = [];
+  const drinkingInfo = [];
+  const goalsMotivation = [];
+  const supportExperience = [];
+  const preferences = [];
 
-User's Recovery Profile:
-${answersText}
+  // Group data by categories for better AI understanding
+  if (answers.gender) personalInfo.push(`Gender: ${answers.gender}`);
+  if (answers.age) personalInfo.push(`Age: ${answers.age}`);
+  if (answers.relationshipStatus) personalInfo.push(`Relationship Status: ${answers.relationshipStatus}`);
+
+  if (answers.drinksPerWeek) drinkingInfo.push(`Drinks per Week: ${answers.drinksPerWeek}`);
+  if (answers.costPerDrink) drinkingInfo.push(`Cost per Drink: $${answers.costPerDrink}`);
+  if (answers.drinkingFrequency) drinkingInfo.push(`Drinking Frequency: ${answers.drinkingFrequency}`);
+  if (answers.drinkingTriggers) drinkingInfo.push(`Drinking Triggers: ${answers.drinkingTriggers}`);
+  if (answers.experience) drinkingInfo.push(`Drinking Experience: ${answers.experience}`);
+
+  if (answers.motivations) goalsMotivation.push(`Motivations for Sobriety: ${answers.motivations}`);
+  if (answers.concerns) goalsMotivation.push(`Concerns About Quitting: ${answers.concerns}`);
+  if (answers.timeframe) goalsMotivation.push(`Recovery Timeframe Goal: ${answers.timeframe}`);
+
+  if (answers.previousAttempts) supportExperience.push(`Previous Quit Attempts: ${answers.previousAttempts}`);
+  if (answers.coping) supportExperience.push(`Coping Strategies: ${answers.coping}`);
+  if (answers.support) supportExperience.push(`Support System: ${answers.support}`);
+  if (answers.challenges) supportExperience.push(`Recovery Challenges: ${answers.challenges}`);
+
+  if (answers.preferences) preferences.push(`Living Environment: ${answers.preferences}`);
+  if (answers.interests) preferences.push(`Interests & Hobbies: ${answers.interests}`);
+
+  // Legacy support for existing onboarding answer format
+  Object.entries(answers).forEach(([key, value]) => {
+    if (value && typeof value === 'string' && value.trim() !== '') {
+      const legacyKey = key.replace(/_/g, ' ');
+      if (!personalInfo.some(item => item.includes(legacyKey)) && 
+          !drinkingInfo.some(item => item.includes(legacyKey)) &&
+          !goalsMotivation.some(item => item.includes(legacyKey)) &&
+          !supportExperience.some(item => item.includes(legacyKey)) &&
+          !preferences.some(item => item.includes(legacyKey))) {
+        preferences.push(`${legacyKey}: ${value}`);
+      }
+    }
+  });
+
+  let userProfile = "User's Recovery Profile:\n\n";
+  if (personalInfo.length > 0) userProfile += `Personal Information:\n${personalInfo.join('\n')}\n\n`;
+  if (drinkingInfo.length > 0) userProfile += `Drinking History:\n${drinkingInfo.join('\n')}\n\n`;
+  if (goalsMotivation.length > 0) userProfile += `Goals & Motivation:\n${goalsMotivation.join('\n')}\n\n`;
+  if (supportExperience.length > 0) userProfile += `Support & Experience:\n${supportExperience.join('\n')}\n\n`;
+  if (preferences.length > 0) userProfile += `Preferences & Interests:\n${preferences.join('\n')}\n\n`;
+
+  return `You are a recovery-focused AI assistant helping someone in their sobriety journey. Based on their comprehensive onboarding responses, generate exactly 8 personalized daily tasks that will support their recovery and overall well-being.
+
+${userProfile}
 
 Please generate 8 tasks that:
-1. Are personalized based on their specific triggers, challenges, and preferences
-2. Support their sobriety journey and mental health
+1. Are deeply personalized based on their specific triggers, challenges, preferences, and interests
+2. Support their sobriety journey and mental health recovery
 3. Are realistic and achievable in one day
-4. Cover different aspects of recovery (physical, mental, social, spiritual/personal growth)
-5. Take into account their stress coping mechanisms and support system
-6. Consider their specific challenges and fears
-7. Are motivating and aligned with their commitment level
+4. Cover different aspects of recovery (physical, mental, social, creative, spiritual/personal growth)
+5. Take into account their coping strategies, support system, and previous experiences
+6. Consider their specific concerns, fears, and motivations
+7. Are motivating and aligned with their personal interests and lifestyle
+8. Incorporate their hobbies and preferred activities when possible
 
 For each task, provide:
 - title: A concise, motivating task title (max 5 words)

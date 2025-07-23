@@ -20,7 +20,7 @@ import { ThemedView } from "@/components/ThemedView";
 import { useAuth } from "@/contexts/AuthContext";
 import { FloatingParticles } from "@/components/home/FloatingParticles";
 import { useAlert } from "@/components/AlertProvider";
-import { OnboardingStorage } from "@/lib/onboardingStorage";
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const { width, height } = Dimensions.get("window");
 
@@ -81,7 +81,7 @@ export default function ProfileScreen() {
   const { showAlert } = useAlert();
   const router = useRouter();
   const [showStatsModal, setShowStatsModal] = useState(false);
-  const [onboardingData, setOnboardingData] = useState<{ [category: string]: string[] }>({});
+  const [onboardingData, setOnboardingData] = useState<any>({});
 
   useEffect(() => {
     loadOnboardingData();
@@ -96,10 +96,15 @@ export default function ProfileScreen() {
 
   const loadOnboardingData = async () => {
     try {
-      const formattedData = await OnboardingStorage.getFormattedData();
-      setOnboardingData(formattedData);
+      // Just load basic info, no complex formatting
+      const data = await AsyncStorage.getItem('onboarding_data');
+      if (data) {
+        const parsedData = JSON.parse(data);
+        setOnboardingData(parsedData);
+      }
     } catch (error) {
       console.error('Error loading onboarding data:', error);
+      setOnboardingData({});
     }
   };
 
@@ -235,9 +240,9 @@ export default function ProfileScreen() {
             </ThemedText>
 
             <ProfileSection
-              icon="brain"
-              title="Manage Interests"
-              description="View your onboarding information and personalized data"
+              icon="account-edit"
+              title="Edit Your Information"
+              description="Update your onboarding details, interests, and personal data"
               onPress={handleManageInterests}
             />
           </View>

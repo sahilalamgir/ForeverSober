@@ -26,9 +26,9 @@
         <action android:name="android.intent.action.VIEW"/>
         <category android:name="android.intent.category.DEFAULT"/>
         <category android:name="android.intent.category.BROWSABLE"/>
-        <data android:scheme="sobr"/>
+        <data android:scheme="foreversober"/>
         <data android:scheme="com.rjoshi2017.sobr"/>
-        <data android:scheme="exp+sobr"/>
+        <data android:scheme="exp+foreversober"/>
       </intent-filter>
     </activity>
   </application>

@@ -17,7 +17,7 @@ import { StatusBar } from "expo-status-bar";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { OnboardingStorage } from "@/lib/onboardingStorage";
+import { saveOnboardingData } from "@/lib/asyncStorageHelpers";
 
 const { height } = Dimensions.get("window");
 
@@ -59,6 +59,7 @@ export default function PersonalizationInputScreen() {
     } catch (error) {
       // Haptics not available, continue
     }
+    
     // Save drinks data to storage for later use in savings calculation
     try {
       await AsyncStorage.setItem('drinksPerWeek', drinksPerWeek);
@@ -67,13 +68,12 @@ export default function PersonalizationInputScreen() {
       console.error('Error saving user inputs:', error);
     }
     
-    router.push("/onboarding/question9");
-    
-    // Save drinks data to storage
-    await OnboardingStorage.saveOnboardingData({
+    // Save drinks data to onboarding storage
+    await saveOnboardingData({
       drinksPerWeek,
       costPerDrink
     });
+    
     router.push("/onboarding/question12");
   };
 
@@ -168,7 +168,7 @@ export default function PersonalizationInputScreen() {
                 style={styles.inputHorizontal}
                 value={costPerDrink}
                 onChangeText={setCostPerDrink}
-                placeholder="Cost/drink"
+                placeholder="$Cost/drink"
                 placeholderTextColor="#9CA3AF"
                 keyboardType="numeric"
                 maxLength={6}

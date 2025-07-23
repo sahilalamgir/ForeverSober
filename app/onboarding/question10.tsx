@@ -14,7 +14,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
-import { OnboardingStorage } from "@/lib/onboardingStorage";
+import { saveOnboardingField } from "@/lib/asyncStorageHelpers";
 
 const { height } = Dimensions.get("window");
 
@@ -49,7 +49,7 @@ export default function Question10Screen() {
       // Haptics not available, continue
     }
     // Save frequency to storage
-    await OnboardingStorage.saveOnboardingField('drinkingFrequency', selectedFrequency);
+    await saveOnboardingField('drinkingFrequency', selectedFrequency);
     router.push("/onboarding/question11");
   };
 

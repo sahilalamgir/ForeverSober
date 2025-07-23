@@ -15,23 +15,24 @@ import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 
 import { ThemedText } from '@/components/ThemedText';
-import { OnboardingStorage, OnboardingData } from '@/lib/onboardingStorage';
 import { useAlert } from '@/components/AlertProvider';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const { width, height } = Dimensions.get('window');
 
 interface EditableField {
-  key: keyof OnboardingData;
+  key: string;
   label: string;
   value: string;
-  isArray?: boolean;
+  type: 'text' | 'select';
+  options?: string[];
 }
 
 export default function EditOnboardingScreen() {
   const router = useRouter();
-  const { showAlert } = useAlert();
+  const { showAlert, hideAlert } = useAlert();
   const insets = useSafeAreaInsets();
-  const [onboardingData, setOnboardingData] = useState<OnboardingData>({});
+  const [onboardingData, setOnboardingData] = useState<any>({});
   const [editableFields, setEditableFields] = useState<EditableField[]>([]);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -41,36 +42,110 @@ export default function EditOnboardingScreen() {
 
   const loadOnboardingData = async () => {
     try {
-      const data = await OnboardingStorage.getOnboardingData();
-      setOnboardingData(data);
+      const data = await AsyncStorage.getItem('onboarding_data');
+      const parsedData = data ? JSON.parse(data) : {};
+      setOnboardingData(parsedData);
       
-      // Convert data to editable fields
+      // Convert data to editable fields - ONLY questions from actual routing flow
       const fields: EditableField[] = [
-        // Personal Info
-        { key: 'gender', label: 'Gender', value: data.gender || '' },
-        { key: 'age', label: 'Age', value: data.age || '' },
-        { key: 'relationshipStatus', label: 'Relationship Status', value: data.relationshipStatus || '' },
+        // Question 1: Gender
+        { 
+          key: 'gender', 
+          label: "What's your gender?", 
+          value: parsedData.gender || '', 
+          type: 'select',
+          options: ["Male", "Female", "Other", "Prefer not to say"]
+        },
         
-        // Drinking Info
-        { key: 'drinksPerWeek', label: 'Drinks per Week', value: data.drinksPerWeek || '' },
-        { key: 'costPerDrink', label: 'Cost per Drink', value: data.costPerDrink || '' },
-        { key: 'drinkingFrequency', label: 'Drinking Frequency', value: data.drinkingFrequency || '' },
-        { key: 'drinkingTriggers', label: 'Drinking Triggers', value: data.drinkingTriggers?.join(', ') || '', isArray: true },
+        // Question 2: Age
+        { 
+          key: 'age', 
+          label: "What's your age?", 
+          value: parsedData.age || '', 
+          type: 'text'
+        },
         
-        // Goals & Motivation
-        { key: 'motivations', label: 'Motivations', value: data.motivations?.join(', ') || '', isArray: true },
-        { key: 'concerns', label: 'Concerns', value: data.concerns?.join(', ') || '', isArray: true },
-        { key: 'timeframe', label: 'Timeframe', value: data.timeframe || '' },
+        // Question 3: Relationship Status
+        { 
+          key: 'relationshipStatus', 
+          label: 'Current relationship status?', 
+          value: parsedData.relationshipStatus || '', 
+          type: 'select',
+          options: ["Married", "In a relationship", "Single"]
+        },
         
-        // Support & Experience
-        { key: 'previousAttempts', label: 'Previous Quit Attempts', value: data.previousAttempts || '' },
-        { key: 'coping', label: 'Coping Strategies', value: data.coping?.join(', ') || '', isArray: true },
-        { key: 'experience', label: 'Drinking Experience', value: data.experience || '' },
+        // Question 4: Environment/Living Setting
+        { 
+          key: 'preferences', 
+          label: 'Which setting best describes where you live?', 
+          value: parsedData.preferences || '', 
+          type: 'select',
+          options: ["Country", "Suburbs", "City"]
+        },
+        
+        // Question 5: Main Motivation (single select)
+        { 
+          key: 'motivations', 
+          label: 'What is your main motivation for sobriety?', 
+          value: parsedData.motivations || '', 
+          type: 'select',
+          options: ["Better health and sleep", "Improve relationships", "Achieve career goals", "Save money", "Lose weight"]
+        },
+        
+        // Question 6: Biggest Challenge (single select)
+        { 
+          key: 'challenges', 
+          label: 'What is your biggest challenge in quitting?', 
+          value: parsedData.challenges || '', 
+          type: 'select',
+          options: ["Withdrawal symptoms", "Social pressure", "Cravings", "Lack of support", "Breaking habits"]
+        },
+        
+        // Question 7: Coping Methods (single select)
+        { 
+          key: 'coping', 
+          label: 'How do you cope with stress?', 
+          value: parsedData.coping || '', 
+          type: 'select',
+          options: ["Exercise", "Meditation", "Talking to others", "Drinking (what I want to change)", "I don't have healthy coping methods"]
+        },
+        
+        // Question 8: Biggest Fear (single select)
+        { 
+          key: 'concerns', 
+          label: "What's your biggest fear about quitting?", 
+          value: parsedData.concerns || '', 
+          type: 'select',
+          options: ["Social isolation", "Not being able to cope", "Relapsing", "Missing out on fun", "Facing my problems"]
+        },
+        
+        // Personalization Input: Drinks per week
+        { 
+          key: 'drinksPerWeek', 
+          label: 'Drinks per Week', 
+          value: parsedData.drinksPerWeek || '', 
+          type: 'text'
+        },
+        
+        // Personalization Input: Cost per drink
+        { 
+          key: 'costPerDrink', 
+          label: 'Cost per Drink ($)', 
+          value: parsedData.costPerDrink || '', 
+          type: 'text'
+        },
+        
+        // Question 12: Previous Quit Attempts (single select)
+        { 
+          key: 'previousAttempts', 
+          label: 'Have you tried to quit drinking before?', 
+          value: parsedData.previousAttempts || '', 
+          type: 'select',
+          options: ["Never tried to quit", "Tried once, didn't work", "Tried a few times", "Many attempts", "Successfully quit for a while"]
+        },
       ];
       
-      // Filter out empty fields for cleaner display
-      const nonEmptyFields = fields.filter(field => field.value !== '');
-      setEditableFields(nonEmptyFields);
+      setEditableFields(fields);
     } catch (error) {
       console.error('Error loading onboarding data:', error);
     }
@@ -82,36 +157,45 @@ export default function EditOnboardingScreen() {
     setEditableFields(updatedFields);
   };
 
+  const handleSelectOption = async (fieldIndex: number, option: string) => {
+    await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    
+    const updatedFields = [...editableFields];
+    const field = updatedFields[fieldIndex];
+    
+    // Handle single select only
+    field.value = option;
+    
+    setEditableFields(updatedFields);
+  };
+
   const validateFields = () => {
     const errors: string[] = [];
     
     editableFields.forEach(field => {
-      // Check for empty required fields (you can customize which fields are required)
-      if (!field.value.trim()) {
-        errors.push(`${field.label} cannot be empty`);
-        return;
-      }
-      
-      // Validate specific field types
-      switch (field.key) {
-        case 'age':
-          const age = parseInt(field.value);
-          if (isNaN(age) || age < 18 || age > 120) {
-            errors.push('Age must be a valid number between 18 and 120');
-          }
-          break;
-        case 'drinksPerWeek':
-          const drinks = parseInt(field.value);
-          if (isNaN(drinks) || drinks < 0) {
-            errors.push('Drinks per week must be a valid positive number');
-          }
-          break;
-        case 'costPerDrink':
-          const cost = parseFloat(field.value);
-          if (isNaN(cost) || cost < 0) {
-            errors.push('Cost per drink must be a valid positive number');
-          }
-          break;
+      // Only validate fields that have values (most fields are optional)
+      if (field.value.trim()) {
+        // Validate specific field types
+        switch (field.key) {
+          case 'age':
+            const age = parseInt(field.value);
+            if (isNaN(age) || age < 18 || age > 120) {
+              errors.push('Age must be a valid number between 18 and 120');
+            }
+            break;
+          case 'drinksPerWeek':
+            const drinks = parseInt(field.value);
+            if (isNaN(drinks) || drinks < 0) {
+              errors.push('Drinks per week must be a valid positive number');
+            }
+            break;
+          case 'costPerDrink':
+            const cost = parseFloat(field.value);
+            if (isNaN(cost) || cost < 0) {
+              errors.push('Cost per drink must be a valid positive number');
+            }
+            break;
+        }
       }
     });
     
@@ -137,41 +221,84 @@ export default function EditOnboardingScreen() {
       
       // Always allow saving (removed change detection check)
       
-      // Convert fields back to onboarding data format
-      const updatedData: Partial<OnboardingData> = {};
+      // Convert fields back to simple object format
+      const updatedData: any = {};
       
       editableFields.forEach(field => {
         if (field.value.trim()) {
-          if (field.isArray) {
-            // Convert comma-separated string back to array
-            updatedData[field.key] = field.value.split(',').map(item => item.trim()).filter(item => item);
-          } else {
-            updatedData[field.key] = field.value.trim();
-          }
+          // All fields are now single-select or text, so just save as string
+          updatedData[field.key] = field.value.trim();
         }
       });
       
-      await OnboardingStorage.saveOnboardingData(updatedData);
+      // Save to AsyncStorage directly
+      await AsyncStorage.setItem('onboarding_data', JSON.stringify(updatedData));
+      
+      // Also save specific fields to AsyncStorage for backward compatibility
+      try {
+        // Save drinks data directly to AsyncStorage (used by savings calculations)
+        if (updatedData.drinksPerWeek) {
+          await AsyncStorage.setItem('drinksPerWeek', updatedData.drinksPerWeek);
+        }
+        if (updatedData.costPerDrink) {
+          await AsyncStorage.setItem('costPerDrink', updatedData.costPerDrink);
+        }
+        
+        // Save comprehensive onboarding answers for AI task generation
+        const onboardingAnswers: { [key: string]: string } = {};
+        
+        // Map the structured data to the format expected by task generation
+        if (updatedData.gender) onboardingAnswers.gender = updatedData.gender;
+        if (updatedData.age) onboardingAnswers.age = updatedData.age;
+        if (updatedData.relationshipStatus) onboardingAnswers.relationship_status = updatedData.relationshipStatus;
+        if (updatedData.preferences) onboardingAnswers.living_situation = updatedData.preferences;
+        if (updatedData.motivations) onboardingAnswers.motivation = updatedData.motivations;
+        if (updatedData.challenges) onboardingAnswers.biggest_challenge = updatedData.challenges;
+        if (updatedData.coping) onboardingAnswers.stress_coping = updatedData.coping;
+        if (updatedData.concerns) onboardingAnswers.biggest_fear = updatedData.concerns;
+        if (updatedData.previousAttempts) onboardingAnswers.quit_attempts = updatedData.previousAttempts;
+        if (updatedData.drinksPerWeek) onboardingAnswers.drinks_per_week = updatedData.drinksPerWeek;
+        if (updatedData.costPerDrink) onboardingAnswers.cost_per_drink = updatedData.costPerDrink;
+        
+        // Save the comprehensive onboarding answers
+        await AsyncStorage.setItem('onboardingAnswers', JSON.stringify(onboardingAnswers));
+        
+        console.log('Saved onboarding data to AsyncStorage');
+      } catch (asyncStorageError) {
+        console.warn('Failed to save some data to AsyncStorage:', asyncStorageError);
+        // Don't throw here as main data save was successful
+      }
       
       // Data saved successfully
+      setIsSaving(false);
       
       showAlert({
         title: "Success",
         message: "Your information has been updated successfully.",
         type: "success",
-        buttons: [{ text: "OK", onPress: () => router.back(), style: "default" }],
+        buttons: [{ 
+          text: "OK", 
+          onPress: () => {
+            console.log('Alert OK pressed, navigating back');
+            // Ensure alert is dismissed before navigation
+            hideAlert?.();
+            setTimeout(() => {
+              router.back();
+            }, 100);
+          }, 
+          style: "default" 
+        }],
       });
       
     } catch (error) {
       console.error('Error saving onboarding data:', error);
+      setIsSaving(false);
       showAlert({
         title: "Error",
         message: "Failed to save your information. Please try again.",
         type: "error",
         buttons: [{ text: "OK", style: "default" }],
       });
-    } finally {
-      setIsSaving(false);
     }
   };
 
@@ -214,22 +341,51 @@ export default function EditOnboardingScreen() {
             {editableFields.map((field, index) => (
               <View key={field.key} style={styles.fieldContainer}>
                 <ThemedText style={styles.fieldLabel}>{field.label}</ThemedText>
-                <View style={styles.inputContainer}>
-                  <TextInput
-                    style={styles.input}
-                    value={field.value}
-                    onChangeText={(text) => handleFieldChange(index, text)}
-                    placeholder={`Enter ${field.label.toLowerCase()}`}
-                    placeholderTextColor="rgba(255, 255, 255, 0.4)"
-                    multiline={field.isArray}
-                    numberOfLines={field.isArray ? 3 : 1}
-                  />
-                </View>
-                {field.isArray && (
-                  <ThemedText style={styles.fieldHint}>
-                    Separate multiple items with commas
-                  </ThemedText>
+                
+                {field.type === 'text' && (
+                  <View style={styles.inputContainer}>
+                    <TextInput
+                      style={styles.input}
+                      value={field.value}
+                      onChangeText={(text) => handleFieldChange(index, text)}
+                      placeholder={`Enter ${field.label.toLowerCase()}`}
+                      placeholderTextColor="rgba(255, 255, 255, 0.4)"
+                      keyboardType={field.key === 'age' || field.key === 'drinksPerWeek' || field.key === 'costPerDrink' ? 'numeric' : 'default'}
+                    />
+                  </View>
                 )}
+
+                {field.type === 'select' && (
+                  <View style={styles.optionsContainer}>
+                    {field.options?.map((option) => (
+                      <TouchableOpacity
+                        key={option}
+                        style={[
+                          styles.optionButton,
+                          field.value === option && styles.optionButtonSelected
+                        ]}
+                        onPress={() => handleSelectOption(index, option)}
+                        activeOpacity={0.8}
+                      >
+                        <View style={[
+                          styles.optionRadio,
+                          field.value === option && styles.optionRadioSelected
+                        ]}>
+                          {field.value === option && (
+                            <View style={styles.optionRadioInner} />
+                          )}
+                        </View>
+                        <ThemedText style={[
+                          styles.optionText,
+                          field.value === option && styles.optionTextSelected
+                        ]}>
+                          {option}
+                        </ThemedText>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                )}
+
               </View>
             ))}
             
@@ -349,6 +505,65 @@ const styles = StyleSheet.create({
     fontFamily: 'Hind_400Regular',
     color: 'rgba(255, 255, 255, 0.6)',
     fontStyle: 'italic',
+    marginTop: 8,
+  },
+  optionsContainer: {
+    gap: 12,
+  },
+  optionButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 16,
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: 'rgba(0, 113, 247, 0.3)',
+    backgroundColor: 'rgba(0, 113, 247, 0.05)',
+    gap: 12,
+  },
+  optionButtonSelected: {
+    borderColor: '#0071F7',
+    backgroundColor: 'rgba(0, 113, 247, 0.15)',
+  },
+  optionRadio: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 2,
+    borderColor: 'rgba(255, 255, 255, 0.4)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  optionRadioSelected: {
+    borderColor: '#0071F7',
+  },
+  optionRadioInner: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: '#0071F7',
+  },
+  optionCheckbox: {
+    width: 20,
+    height: 20,
+    borderRadius: 4,
+    borderWidth: 2,
+    borderColor: 'rgba(255, 255, 255, 0.4)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  optionCheckboxSelected: {
+    borderColor: '#0071F7',
+    backgroundColor: '#0071F7',
+  },
+  optionText: {
+    fontSize: 16,
+    fontFamily: 'Hind_400Regular',
+    color: 'rgba(255, 255, 255, 0.8)',
+    flex: 1,
+  },
+  optionTextSelected: {
+    color: '#FFFFFF',
+    fontWeight: 'bold',
   },
   emptyContainer: {
     flex: 1,

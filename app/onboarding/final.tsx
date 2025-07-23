@@ -270,16 +270,18 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#FFFFFF',
     marginBottom: 24,
+    textAlign: 'center',
   },
   featuresList: {
     gap: 16,
     width: '100%',
-    alignItems: 'flex-start',
+    alignItems: 'center',
   },
   featureItem: {
     flexDirection: 'row',
     alignItems: 'center',
     width: '100%',
+    justifyContent: 'center',
   },
   bulletPoint: {
     width: 6,
@@ -293,7 +295,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Hind_700Bold',
     fontWeight: 'bold',
     color: '#FFFFFF',
-    flex: 1,
+    textAlign: 'center',
   },
   buttonSection: {
     width: '100%',

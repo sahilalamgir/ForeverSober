@@ -80,7 +80,7 @@ export default function SavingsStatsScreen() {
     } catch (error) {
       // Haptics not available, continue
     }
-    router.push("/onboarding/goals-benefits");
+    router.push("/onboarding/rating");
   };
 
   const handleBack = async () => {

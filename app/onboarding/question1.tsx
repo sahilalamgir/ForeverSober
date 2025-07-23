@@ -14,7 +14,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
-import { OnboardingStorage } from "@/lib/onboardingStorage";
+import { saveOnboardingField } from "@/lib/asyncStorageHelpers";
 
 const { height } = Dimensions.get("window");
 
@@ -44,7 +44,7 @@ export default function Question1Screen() {
     }
     
     // Save gender to storage
-    await OnboardingStorage.saveOnboardingField('gender', selectedGender);
+    await saveOnboardingField('gender', selectedGender);
     router.push("/onboarding/question2");
   };
 

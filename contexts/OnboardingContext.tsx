@@ -108,6 +108,13 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
       return;
     }
 
+    // If user is onboarded and authenticated but NOT subscribed, redirect to final page
+    if (isOnboarded && user && !effectiveSubscriptionStatus && inHomeGroup) {
+      console.log('[OnboardingContext] 💳 REDIRECTING to /onboarding/final - user needs subscription');
+      router.replace('/onboarding/final');
+      return;
+    }
+
     console.log('[OnboardingContext] ✋ No navigation action taken - staying on current route');
   }, [isOnboarded, user, isSubscribed, segments]);
 

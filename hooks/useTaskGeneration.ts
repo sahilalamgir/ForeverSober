@@ -11,22 +11,8 @@ interface Task {
   icon: string;
 }
 
-interface OnboardingAnswers {
-  motivation?: string;
-  drinking_duration?: string;
-  drinking_frequency?: string;
-  triggers?: string;
-  quit_attempts?: string;
-  biggest_challenge?: string;
-  support_system?: string;
-  difficult_time?: string;
-  stress_coping?: string;
-  living_situation?: string;
-  tracking_preference?: string;
-  learning_style?: string;
-  biggest_fear?: string;
-  commitment_level?: string;
-}
+// Simple onboarding answers type
+type OnboardingAnswers = { [key: string]: any };
 
 interface UseTaskGenerationReturn {
   generateAITasks: (onboardingAnswers?: OnboardingAnswers) => Promise<Task[]>;
@@ -48,15 +34,20 @@ export const useTaskGeneration = (): UseTaskGenerationReturn => {
     setErrorType(null);
 
     try {
-      // Get onboarding answers from AsyncStorage if not provided
+      // Get comprehensive onboarding data from AsyncStorage if not provided
       let onboardingAnswers = providedAnswers;
       
       if (!onboardingAnswers) {
-        const savedAnswers = await AsyncStorage.getItem('onboardingAnswers');
-        if (savedAnswers) {
-          onboardingAnswers = JSON.parse(savedAnswers);
+        const data = await AsyncStorage.getItem('onboarding_data');
+        if (data) {
+          const savedAnswers = JSON.parse(data);
+          if (savedAnswers && Object.keys(savedAnswers).length > 0) {
+            onboardingAnswers = savedAnswers;
+          } else {
+            throw new Error('No onboarding data found. Please complete the onboarding process.');
+          }
         } else {
-          throw new Error('No onboarding answers found. Please complete the onboarding process.');
+          throw new Error('No onboarding data found. Please complete the onboarding process.');
         }
       }
 

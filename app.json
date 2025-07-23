@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "SOBR",
-    "slug": "sobr",
+    "name": "ForeverSober",
+    "slug": "foreversober",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "sobr",
+    "scheme": "foreversober",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {

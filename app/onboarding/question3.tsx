@@ -14,7 +14,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
-import { OnboardingStorage } from "@/lib/onboardingStorage";
+import { saveOnboardingField } from "@/lib/asyncStorageHelpers";
 
 const { height } = Dimensions.get("window");
 
@@ -44,7 +44,7 @@ export default function Question3Screen() {
     }
     
     // Save relationship status to storage
-    await OnboardingStorage.saveOnboardingField('relationshipStatus', selectedRelationship);
+    await saveOnboardingField('relationshipStatus', selectedRelationship);
     router.push("/onboarding/question4");
   };
 

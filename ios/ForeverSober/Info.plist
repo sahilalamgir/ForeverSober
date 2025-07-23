@@ -9,7 +9,7 @@
     <key>CFBundleDevelopmentRegion</key>
     <string>$(DEVELOPMENT_LANGUAGE)</string>
     <key>CFBundleDisplayName</key>
-    <string>SOBR</string>
+    <string>ForeverSober</string>
     <key>CFBundleExecutable</key>
     <string>$(EXECUTABLE_NAME)</string>
     <key>CFBundleIdentifier</key>
@@ -37,7 +37,7 @@
       <dict>
         <key>CFBundleURLSchemes</key>
         <array>
-          <string>exp+sobr</string>
+          <string>exp+foreversober</string>
         </array>
       </dict>
     </array>

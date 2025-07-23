@@ -209,10 +209,10 @@ export default function RatingScreen() {
                   ]}
                 >
                   <Text style={styles.speechText}>
-                    ForeverSober is dedicated to assisting{'\\n'}individuals just like you.
+                    ForeverSober is dedicated to assisting individuals just like you.
                   </Text>
                   <Text style={styles.speechSubtext}>
-                    Rating us would help us help more{'\\n'}individuals experiencing this problem.
+                    Rating us would help us help more individuals experiencing this problem.
                   </Text>
                 </Animated.View>
               </View>
