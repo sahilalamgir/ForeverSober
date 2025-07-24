@@ -381,7 +381,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     padding: 20,
-    paddingBottom: 120,
+    paddingBottom: 100,
   },
   header: {
     paddingVertical: 20,
@@ -516,7 +516,6 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   signOutContainer: {
-    marginTop: 20,
     alignItems: "center",
   },
   signOutButton: {
