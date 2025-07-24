@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
   },
   header: {
     paddingHorizontal: 20,
-    paddingTop: 8,
+    paddingTop: 24,
     paddingBottom: 16,
   },
   headerContent: {
@@ -254,7 +254,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   title: {
-    fontSize: 28,
+    fontSize: 24,
     fontFamily: "Geologica",
     color: "#FFFFFF",
     fontWeight: "800",
