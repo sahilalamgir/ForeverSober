@@ -13,6 +13,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { ThemedText } from "./ThemedText";
+import { OttoModal } from "./OttoModal";
 
 const { height, width } = Dimensions.get("window");
 
@@ -48,6 +49,7 @@ export const PanicButtonModal = ({
   visible: boolean;
   onClose: () => void;
 }) => {
+  const [showRecoveryModal, setShowRecoveryModal] = useState(false);
   const [currentMessage, setCurrentMessage] = useState("");
   const [breathingAnimation] = useState(new Animated.Value(1));
   const [messageIndex, setMessageIndex] = useState(0);
@@ -232,9 +234,13 @@ export const PanicButtonModal = ({
     setCurrentMessage(PANIC_MOTIVATIONAL_MESSAGES[newIndex]);
   };
 
-  const handleClose = () => {
+  const handleFeelingBetter = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     onClose();
+    // Small delay to let the panic modal close first, then show recovery modal
+    setTimeout(() => {
+      setShowRecoveryModal(true);
+    }, 300);
   };
 
   const startGroundingExercise = () => {
@@ -458,7 +464,7 @@ export const PanicButtonModal = ({
 
         <TouchableOpacity
           style={styles.modernButton}
-          onPress={handleClose}
+          onPress={handleFeelingBetter}
           activeOpacity={0.8}
         >
           <LinearGradient
@@ -908,46 +914,59 @@ export const PanicButtonModal = ({
   };
 
   return (
-    <Modal visible={visible} transparent={true} animationType="slide">
-      <View style={styles.appThemeModalContainer}>
-        {/* Layered Background Gradients - matching app theme */}
-        <LinearGradient
-          colors={["#0A0F1C", "#0F172A", "#1E293B"]}
-          style={StyleSheet.absoluteFill}
-        />
-        <LinearGradient
-          colors={[
-            "rgba(59, 130, 246, 0.1)",
-            "transparent",
-            "rgba(16, 185, 129, 0.1)",
-          ]}
-          style={StyleSheet.absoluteFill}
-        />
+    <>
+      <Modal visible={visible} transparent={true} animationType="slide">
+        <View style={styles.appThemeModalContainer}>
+          {/* Layered Background Gradients - matching app theme */}
+          <LinearGradient
+            colors={["#0A0F1C", "#0F172A", "#1E293B"]}
+            style={StyleSheet.absoluteFill}
+          />
+          <LinearGradient
+            colors={[
+              "rgba(59, 130, 246, 0.1)",
+              "transparent",
+              "rgba(16, 185, 129, 0.1)",
+            ]}
+            style={StyleSheet.absoluteFill}
+          />
 
-        {/* Floating Particles */}
-        {renderFloatingParticles()}
+          {/* Floating Particles */}
+          {renderFloatingParticles()}
 
-        {/* Radial Glow Effects */}
-        <View style={styles.radialGlow1} />
-        <View style={styles.radialGlow2} />
+          {/* Radial Glow Effects */}
+          <View style={styles.radialGlow1} />
+          <View style={styles.radialGlow2} />
 
-        {/* Content */}
-        <Animated.View
-          style={[
-            styles.appThemeModalContent,
-            {
-              opacity: fadeAnim,
-              transform: [{ scale: scaleAnim }],
-            },
-          ]}
-        >
-          {currentExercise === "message" && renderMessageView()}
-          {currentExercise === "5-4-3-2-1" && renderGroundingExercise()}
-          {currentExercise === "breathing" && renderBreathingExercise()}
-          {currentExercise === "physical" && renderPhysicalExercise()}
-        </Animated.View>
-      </View>
-    </Modal>
+          {/* Content */}
+          <Animated.View
+            style={[
+              styles.appThemeModalContent,
+              {
+                opacity: fadeAnim,
+                transform: [{ scale: scaleAnim }],
+              },
+            ]}
+          >
+            {currentExercise === "message" && renderMessageView()}
+            {currentExercise === "5-4-3-2-1" && renderGroundingExercise()}
+            {currentExercise === "breathing" && renderBreathingExercise()}
+            {currentExercise === "physical" && renderPhysicalExercise()}
+          </Animated.View>
+        </View>
+      </Modal>
+      
+      {/* Recovery Modal - Outside the panic modal */}
+      <OttoModal
+        visible={showRecoveryModal}
+        onClose={() => setShowRecoveryModal(false)}
+        imageSource={require("@/assets/images/otto-panic.png")}
+        title="Crisis Passed!"
+        message="Crisis sailed past ⛵ Remember this calm—you can call on it anytime."
+        buttonText="Thank You"
+        buttonIcon="heart"
+      />
+    </>
   );
 };
 

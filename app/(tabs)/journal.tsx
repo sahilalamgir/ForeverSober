@@ -61,7 +61,7 @@ export default function JournalScreen() {
   const { user } = useAuth();
   const { showAlert } = useAlert();
   const [mood, setMood] = useState<number>(3);
-  const [cravingLevel, setCravingLevel] = useState<number>(0);
+  const [cravingLevel, setCravingLevel] = useState<number>(3);
   const [drinksToday, setDrinksToday] = useState<number>(0);
   const [journalText, setJournalText] = useState<string>("");
   const [gratitudeItems, setGratitudeItems] = useState<string[]>(["", "", ""]);

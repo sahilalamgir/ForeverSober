@@ -30,6 +30,7 @@ import TasksList from "@/components/tasks/TasksList";
 import CountdownTimer from "@/components/tasks/CountdownTimer";
 import TaskHistoryModal from "@/components/tasks/TaskHistoryModal";
 import FloatingParticles from "@/components/tasks/FloatingParticles";
+import { OttoModal } from "@/components/OttoModal";
 
 const { height, width } = Dimensions.get("window");
 
@@ -303,6 +304,7 @@ export default function TasksScreen() {
     [key: string]: Task[];
   }>({});
   const [showHistory, setShowHistory] = useState(false);
+  const [showTaskCompletionModal, setShowTaskCompletionModal] = useState(false);
 
   // Animations
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -738,6 +740,14 @@ export default function TasksScreen() {
       duration: 500,
       useNativeDriver: false,
     }).start();
+
+    // Check if all tasks are completed and show congratulations modal
+    if (completedCount === updatedTasks.length && updatedTasks.length > 0) {
+      // Small delay to let the progress animation complete
+      setTimeout(() => {
+        setShowTaskCompletionModal(true);
+      }, 600);
+    }
   };
 
   const completedCount = todayTasks.filter((task) => task.completed).length;
@@ -1118,6 +1128,17 @@ export default function TasksScreen() {
         visible={showHistory}
         onClose={() => setShowHistory(false)}
         historicalTasks={historicalTasks}
+      />
+
+      {/* Task Completion Modal */}
+      <OttoModal
+        visible={showTaskCompletionModal}
+        onClose={() => setShowTaskCompletionModal(false)}
+        imageSource={require("@/assets/images/otto-tasks.png")}
+        title="All Tasks Complete!"
+        message="Checklist champion! Each tick is proof of progress—treat yourself to a deep breath."
+        buttonText="Amazing!"
+        buttonIcon="star"
       />
     </ThemedView>
   );
