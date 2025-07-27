@@ -97,7 +97,7 @@ export default function ProfileScreen() {
   const loadOnboardingData = async () => {
     try {
       // Just load basic info, no complex formatting
-      const data = await AsyncStorage.getItem('onboarding_data');
+      const data = await AsyncStorage.getItem('onboardingAnswers');
       if (data) {
         const parsedData = JSON.parse(data);
         setOnboardingData(parsedData);

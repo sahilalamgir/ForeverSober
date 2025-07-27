@@ -74,7 +74,7 @@ export default function PersonalizationInputScreen() {
       costPerDrink
     });
     
-    router.push("/onboarding/question12");
+    router.push("/onboarding/question9");
   };
 
   const handleBack = async () => {

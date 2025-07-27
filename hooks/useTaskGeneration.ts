@@ -38,7 +38,7 @@ export const useTaskGeneration = (): UseTaskGenerationReturn => {
       let onboardingAnswers = providedAnswers;
       
       if (!onboardingAnswers) {
-        const data = await AsyncStorage.getItem('onboarding_data');
+        const data = await AsyncStorage.getItem('onboardingAnswers');
         if (data) {
           const savedAnswers = JSON.parse(data);
           if (savedAnswers && Object.keys(savedAnswers).length > 0) {

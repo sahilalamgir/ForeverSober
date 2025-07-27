@@ -33,266 +33,152 @@ interface OnboardingQuestion {
 
 const ONBOARDING_QUESTIONS: OnboardingQuestion[] = [
   {
-    id: "motivation",
-    question: "What's your main motivation for quitting alcohol?",
-    description:
-      "Understanding your primary motivation helps us personalize your journey",
-    icon: "target",
+    id: "gender",
+    question: "What's your gender?",
+    description: "We ask about gender to tailor health insights",
+    icon: "account",
     selectedOption: "",
     options: [
-      { value: "health", text: "Better health", icon: "heart-pulse" },
-      { value: "family", text: "Family relationships", icon: "account-group" },
-      { value: "career", text: "Career goals", icon: "briefcase" },
-      { value: "growth", text: "Personal growth", icon: "trending-up" },
-      { value: "financial", text: "Financial reasons", icon: "currency-usd" },
+      { value: "Male", text: "Male", icon: "account" },
+      { value: "Female", text: "Female", icon: "account" },
+      { value: "Other", text: "Other", icon: "account" },
+      { value: "Prefer not to say", text: "Prefer not to say", icon: "account" },
     ],
   },
   {
-    id: "drinking_duration",
-    question: "How long have you been drinking regularly?",
-    description: "This helps us understand your drinking history",
-    icon: "calendar-clock",
+    id: "relationshipStatus",
+    question: "What's your relationship status?",
+    description: "Understanding your support system helps us personalize your journey",
+    icon: "heart",
     selectedOption: "",
     options: [
-      { value: "less_1", text: "Less than 1 year", icon: "calendar" },
-      { value: "1_3", text: "1-3 years", icon: "calendar-range" },
-      { value: "3_5", text: "3-5 years", icon: "calendar-clock" },
-      { value: "5_10", text: "5-10 years", icon: "calendar-multiple" },
-      { value: "10_plus", text: "More than 10 years", icon: "calendar-star" },
+      { value: "Married", text: "Married", icon: "heart" },
+      { value: "In a relationship", text: "In a relationship", icon: "heart" },
+      { value: "Single", text: "Single", icon: "heart" },
     ],
   },
   {
-    id: "drinking_frequency",
-    question: "How often do you currently drink?",
-    description:
-      "Understanding your current pattern helps us provide better support",
-    icon: "chart-line",
-    selectedOption: "",
-    options: [
-      { value: "daily", text: "Daily", icon: "chart-line" },
-      {
-        value: "several_week",
-        text: "Several times a week",
-        icon: "chart-bar",
-      },
-      { value: "weekly", text: "Weekly", icon: "calendar-week" },
-      {
-        value: "occasionally",
-        text: "Occasionally",
-        icon: "chart-timeline-variant",
-      },
-      { value: "rarely", text: "Rarely", icon: "chart-donut" },
-    ],
-  },
-  {
-    id: "triggers",
-    question: "What triggers your drinking most often?",
-    description: "Identifying triggers helps us provide targeted support",
-    icon: "lightning-bolt",
-    selectedOption: "",
-    options: [
-      { value: "stress", text: "Stress", icon: "lightning-bolt" },
-      { value: "social", text: "Social situations", icon: "account-multiple" },
-      { value: "boredom", text: "Boredom", icon: "clock-outline" },
-      { value: "emotions", text: "Emotions", icon: "emoticon-sad" },
-      { value: "habit", text: "Habit/routine", icon: "repeat" },
-    ],
-  },
-  {
-    id: "quit_attempts",
-    question: "Have you tried to quit before?",
-    description:
-      "Previous attempts provide valuable insights for your current journey",
-    icon: "refresh",
-    selectedOption: "",
-    options: [
-      {
-        value: "first_time",
-        text: "This is my first time",
-        icon: "numeric-1-circle",
-      },
-      { value: "once", text: "Once before", icon: "numeric-2-circle" },
-      { value: "few_times", text: "A few times", icon: "numeric-3-circle" },
-      { value: "many_times", text: "Many times", icon: "repeat" },
-      { value: "lost_count", text: "I've lost count", icon: "infinity" },
-    ],
-  },
-  {
-    id: "biggest_challenge",
-    question: "What's your biggest challenge when trying to quit?",
-    description:
-      "Understanding challenges helps us provide targeted strategies",
-    icon: "shield-alert",
-    selectedOption: "",
-    options: [
-      { value: "withdrawal", text: "Withdrawal symptoms", icon: "medical-bag" },
-      {
-        value: "social_pressure",
-        text: "Social pressure",
-        icon: "account-voice",
-      },
-      { value: "cravings", text: "Cravings", icon: "brain" },
-      { value: "lack_support", text: "Lack of support", icon: "hand-heart" },
-      { value: "breaking_habits", text: "Breaking habits", icon: "link-off" },
-    ],
-  },
-  {
-    id: "support_system",
-    question: "How would you rate your current support system?",
-    description: "Support level affects your recovery strategy",
-    icon: "heart-multiple",
-    selectedOption: "",
-    options: [
-      {
-        value: "very_supportive",
-        text: "Very supportive",
-        icon: "heart-multiple",
-      },
-      {
-        value: "somewhat_supportive",
-        text: "Somewhat supportive",
-        icon: "heart",
-      },
-      { value: "neutral", text: "Neutral", icon: "heart-outline" },
-      {
-        value: "not_supportive",
-        text: "Not very supportive",
-        icon: "heart-broken",
-      },
-      { value: "no_support", text: "No support", icon: "heart-off" },
-    ],
-  },
-  {
-    id: "difficult_time",
-    question: "What time of day do you struggle most?",
-    description: "Timing patterns help us schedule appropriate support",
-    icon: "clock-time-four",
-    selectedOption: "",
-    options: [
-      { value: "morning", text: "Morning", icon: "weather-sunny" },
-      { value: "afternoon", text: "Afternoon", icon: "weather-partly-cloudy" },
-      { value: "evening", text: "Evening", icon: "weather-sunset" },
-      { value: "night", text: "Night", icon: "weather-night" },
-      { value: "varies", text: "It varies", icon: "clock-time-four" },
-    ],
-  },
-  {
-    id: "stress_coping",
-    question: "How do you typically cope with stress?",
-    description:
-      "Understanding current coping mechanisms helps us suggest better alternatives",
-    icon: "meditation",
-    selectedOption: "",
-    options: [
-      { value: "exercise", text: "Exercise", icon: "run" },
-      { value: "meditation", text: "Meditation", icon: "meditation" },
-      { value: "talking", text: "Talking to others", icon: "message" },
-      {
-        value: "drinking",
-        text: "Drinking (what I want to change)",
-        icon: "glass-cocktail-off",
-      },
-      {
-        value: "no_methods",
-        text: "I don't have healthy coping methods",
-        icon: "help-circle",
-      },
-    ],
-  },
-  {
-    id: "living_situation",
-    question: "What's your living situation?",
-    description:
-      "Living environment affects recovery strategies and support needs",
+    id: "preferences",
+    question: "What's your living environment?",
+    description: "Your environment affects your recovery journey",
     icon: "home",
     selectedOption: "",
     options: [
-      { value: "alone", text: "Live alone", icon: "home" },
-      { value: "family", text: "With family", icon: "home-group" },
-      { value: "roommates", text: "With roommates", icon: "home-account" },
-      { value: "partner", text: "With partner", icon: "home-heart" },
-      { value: "other", text: "Other", icon: "home-variant" },
+      { value: "Country", text: "Country", icon: "home" },
+      { value: "Suburbs", text: "Suburbs", icon: "home" },
+      { value: "City", text: "City", icon: "home" },
     ],
   },
   {
-    id: "tracking_preference",
-    question: "What type of tracking appeals to you most?",
-    description: "Preferred tracking methods help us customize your experience",
-    icon: "chart-line",
+    id: "motivations",
+    question: "What's your main motivation for quitting alcohol?",
+    description: "Understanding your motivation helps us provide better support",
+    icon: "target",
     selectedOption: "",
     options: [
-      {
-        value: "daily_checkins",
-        text: "Daily check-ins",
-        icon: "calendar-check",
-      },
-      { value: "mood_tracking", text: "Mood tracking", icon: "emoticon-happy" },
-      { value: "milestones", text: "Progress milestones", icon: "trophy" },
-      { value: "health", text: "Health improvements", icon: "heart-pulse" },
-      { value: "all", text: "All of the above", icon: "star" },
+      { value: "Better health and sleep", text: "Better health and sleep", icon: "heart-pulse" },
+      { value: "Improve relationships", text: "Improve relationships", icon: "account-group" },
+      { value: "Achieve career goals", text: "Achieve career goals", icon: "briefcase" },
+      { value: "Save money", text: "Save money", icon: "currency-usd" },
+      { value: "Lose weight", text: "Lose weight", icon: "scale" },
     ],
   },
   {
-    id: "learning_style",
-    question: "How do you learn best?",
-    description:
-      "Learning preferences help us deliver content in your preferred format",
-    icon: "brain",
+    id: "challenges",
+    question: "What's your biggest challenge when trying to quit?",
+    description: "Understanding challenges helps us provide targeted strategies",
+    icon: "shield-alert",
     selectedOption: "",
     options: [
-      { value: "reading", text: "Reading articles", icon: "book-open" },
-      { value: "videos", text: "Watching videos", icon: "play-circle" },
-      { value: "interactive", text: "Interactive exercises", icon: "puzzle" },
-      { value: "community", text: "Community discussions", icon: "forum" },
-      {
-        value: "guidance",
-        text: "One-on-one guidance",
-        icon: "account-supervisor",
-      },
+      { value: "Withdrawal symptoms", text: "Withdrawal symptoms", icon: "medical-bag" },
+      { value: "Social pressure", text: "Social pressure", icon: "account-voice" },
+      { value: "Cravings", text: "Cravings", icon: "brain" },
+      { value: "Lack of support", text: "Lack of support", icon: "hand-heart" },
+      { value: "Breaking habits", text: "Breaking habits", icon: "link-off" },
     ],
   },
   {
-    id: "biggest_fear",
+    id: "coping",
+    question: "How do you typically cope with stress?",
+    description: "Understanding current coping mechanisms helps us suggest better alternatives",
+    icon: "meditation",
+    selectedOption: "",
+    options: [
+      { value: "Exercise", text: "Exercise", icon: "run" },
+      { value: "Meditation", text: "Meditation", icon: "meditation" },
+      { value: "Talking to others", text: "Talking to others", icon: "message" },
+      { value: "Drinking (what I want to change)", text: "Drinking (what I want to change)", icon: "glass-cocktail-off" },
+      { value: "I don't have healthy coping methods", text: "I don't have healthy coping methods", icon: "help-circle" },
+    ],
+  },
+  {
+    id: "concerns",
     question: "What's your biggest fear about quitting?",
     description: "Understanding fears helps us address concerns proactively",
     icon: "alert-circle",
     selectedOption: "",
     options: [
-      { value: "isolation", text: "Social isolation", icon: "account-remove" },
-      {
-        value: "not_coping",
-        text: "Not being able to cope",
-        icon: "emoticon-cry",
-      },
-      { value: "relapsing", text: "Relapsing", icon: "refresh" },
-      {
-        value: "missing_fun",
-        text: "Missing out on fun",
-        icon: "party-popper",
-      },
-      { value: "facing_problems", text: "Facing my problems", icon: "mirror" },
+      { value: "Social isolation", text: "Social isolation", icon: "account-remove" },
+      { value: "Not being able to cope", text: "Not being able to cope", icon: "emoticon-cry" },
+      { value: "Relapsing", text: "Relapsing", icon: "refresh" },
+      { value: "Missing out on fun", text: "Missing out on fun", icon: "party-popper" },
+      { value: "Facing my problems", text: "Facing my problems", icon: "mirror" },
     ],
   },
   {
-    id: "commitment_level",
-    question: "How committed are you to this journey?",
-    description: "Commitment level helps us tailor the intensity of support",
-    icon: "fire",
+    id: "experience",
+    question: "How long have you been drinking regularly?",
+    description: "This helps us understand your drinking history",
+    icon: "calendar-clock",
     selectedOption: "",
     options: [
-      { value: "100_committed", text: "100% committed", icon: "fire" },
-      { value: "very_committed", text: "Very committed", icon: "thumb-up" },
-      {
-        value: "moderately_committed",
-        text: "Moderately committed",
-        icon: "hand-okay",
-      },
-      {
-        value: "somewhat_committed",
-        text: "Somewhat committed",
-        icon: "emoticon-neutral",
-      },
-      { value: "exploring", text: "Just exploring options", icon: "compass" },
+      { value: "Less than a year", text: "Less than a year", icon: "calendar" },
+      { value: "1-3 years", text: "1-3 years", icon: "calendar-range" },
+      { value: "3-5 years", text: "3-5 years", icon: "calendar-clock" },
+      { value: "5-10 years", text: "5-10 years", icon: "calendar-multiple" },
+      { value: "More than 10 years", text: "More than 10 years", icon: "calendar-star" },
+    ],
+  },
+  {
+    id: "drinkingFrequency",
+    question: "How often do you typically drink?",
+    description: "Understanding your current pattern helps us provide better support",
+    icon: "chart-line",
+    selectedOption: "",
+    options: [
+      { value: "Daily", text: "Daily", icon: "chart-line" },
+      { value: "Several times a week", text: "Several times a week", icon: "chart-bar" },
+      { value: "Once a week", text: "Once a week", icon: "calendar-week" },
+      { value: "A few times a month", text: "A few times a month", icon: "chart-timeline-variant" },
+      { value: "Occasionally", text: "Occasionally", icon: "chart-donut" },
+    ],
+  },
+  {
+    id: "drinkingTriggers",
+    question: "What usually triggers your drinking?",
+    description: "Identifying triggers helps us provide targeted support",
+    icon: "lightning-bolt",
+    selectedOption: "",
+    options: [
+      { value: "Stress or anxiety", text: "Stress or anxiety", icon: "lightning-bolt" },
+      { value: "Social situations", text: "Social situations", icon: "account-multiple" },
+      { value: "Boredom", text: "Boredom", icon: "clock-outline" },
+      { value: "Depression or sadness", text: "Depression or sadness", icon: "emoticon-sad" },
+      { value: "After work or weekends", text: "After work or weekends", icon: "calendar" },
+    ],
+  },
+  {
+    id: "previousAttempts",
+    question: "Have you tried to quit drinking before?",
+    description: "Previous attempts provide valuable insights for your current journey",
+    icon: "refresh",
+    selectedOption: "",
+    options: [
+      { value: "Never tried to quit", text: "Never tried to quit", icon: "numeric-1-circle" },
+      { value: "Tried once, didn't work", text: "Tried once, didn't work", icon: "numeric-2-circle" },
+      { value: "Tried a few times", text: "Tried a few times", icon: "numeric-3-circle" },
+      { value: "Many attempts", text: "Many attempts", icon: "repeat" },
+      { value: "Successfully quit for a while", text: "Successfully quit for a while", icon: "trophy" },
     ],
   },
 ];
@@ -309,12 +195,12 @@ export default function InterestsScreen() {
 
   const loadOnboardingAnswers = async () => {
     try {
-      const savedOnboardingAnswers = await AsyncStorage.getItem(
+      const savedOnboardingData = await AsyncStorage.getItem(
         "onboardingAnswers"
       );
 
-      if (savedOnboardingAnswers) {
-        const parsed = JSON.parse(savedOnboardingAnswers);
+      if (savedOnboardingData) {
+        const parsed = JSON.parse(savedOnboardingData);
         setOnboardingQuestions((prev) =>
           prev.map((question) => ({
             ...question,
@@ -323,7 +209,7 @@ export default function InterestsScreen() {
         );
       }
     } catch (error) {
-      console.error("Error loading onboarding answers:", error);
+      console.error("Error loading onboarding data:", error);
     }
   };
 
@@ -331,17 +217,26 @@ export default function InterestsScreen() {
     try {
       setIsSaving(true);
 
-      const onboardingAnswersData = onboardingQuestions.reduce(
+      // Get existing data first
+      const existingDataString = await AsyncStorage.getItem("onboardingAnswers");
+      const existingData = existingDataString ? JSON.parse(existingDataString) : {};
+
+      // Update with new answers
+      const newAnswers = onboardingQuestions.reduce(
         (acc, question) => {
-          acc[question.id] = question.selectedOption;
+          if (question.selectedOption) {
+            acc[question.id] = question.selectedOption;
+          }
           return acc;
         },
         {} as Record<string, string>
       );
 
+      const updatedData = { ...existingData, ...newAnswers };
+
       await AsyncStorage.setItem(
         "onboardingAnswers",
-        JSON.stringify(onboardingAnswersData)
+        JSON.stringify(updatedData)
       );
 
       await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -352,7 +247,7 @@ export default function InterestsScreen() {
         [{ text: "Great!", onPress: () => router.push("/profile") }]
       );
     } catch (error) {
-      console.error("Error saving onboarding answers:", error);
+      console.error("Error saving onboarding data:", error);
       Alert.alert("Error", "Failed to save your responses. Please try again.");
     } finally {
       setIsSaving(false);
