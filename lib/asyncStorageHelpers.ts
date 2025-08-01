@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const ONBOARDING_DATA_KEY = 'onboarding_data';
+const ONBOARDING_DATA_KEY = 'onboardingAnswers';
 
 export const saveOnboardingField = async (field: string, value: any): Promise<void> => {
   try {

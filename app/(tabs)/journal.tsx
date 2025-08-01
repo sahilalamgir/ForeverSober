@@ -22,10 +22,12 @@ import JournalHeader from "@/components/journal/JournalHeader";
 import MoodSelector from "@/components/journal/MoodSelector";
 import CravingSelector from "@/components/journal/CravingSelector";
 import JournalEntry from "@/components/journal/JournalEntry";
+import DrinksInput from "@/components/journal/DrinksInput";
 import GratitudeSection from "@/components/journal/GratitudeSection";
 import ProgressSection from "@/components/journal/ProgressSection";
 import SaveButton from "@/components/journal/SaveButton";
 import EmergencyModal from "@/components/journal/EmergencyModal";
+import EmotionalUXModal from "@/components/journal/EmotionalUXModal";
 import PastEntriesView from "@/components/journal/PastEntriesView";
 
 const { height, width } = Dimensions.get("window");
@@ -35,6 +37,7 @@ interface JournalEntry {
   date: string;
   mood: number;
   cravingLevel: number;
+  drinksToday: number;
   dayRating: number;
   mainEntry: string;
   gratitude: string[];
@@ -58,12 +61,14 @@ export default function JournalScreen() {
   const { user } = useAuth();
   const { showAlert } = useAlert();
   const [mood, setMood] = useState<number>(3);
-  const [cravingLevel, setCravingLevel] = useState<number>(0);
+  const [cravingLevel, setCravingLevel] = useState<number>(3);
+  const [drinksToday, setDrinksToday] = useState<number>(0);
   const [journalText, setJournalText] = useState<string>("");
   const [gratitudeItems, setGratitudeItems] = useState<string[]>(["", "", ""]);
   const [progressNotes, setProgressNotes] = useState<string>("");
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [showEmergency, setShowEmergency] = useState(false);
+  const [showEmotionalUX, setShowEmotionalUX] = useState(false);
   const [pastEntries, setPastEntries] = useState<JournalEntry[]>([]);
   const [currentDate, setCurrentDate] = useState(new Date());
   const [viewMode, setViewMode] = useState<"today" | "history">("today");
@@ -105,6 +110,7 @@ export default function JournalScreen() {
         const parsedEntry = JSON.parse(entry);
         setMood(parsedEntry.mood);
         setCravingLevel(parsedEntry.cravingLevel);
+        setDrinksToday(parsedEntry.drinksToday || 0);
         setJournalText(parsedEntry.mainEntry);
         setGratitudeItems(parsedEntry.gratitude);
         setProgressNotes(parsedEntry.thoughts);
@@ -112,6 +118,7 @@ export default function JournalScreen() {
         // Reset to defaults for new entry
         setMood(3);
         setCravingLevel(0);
+        setDrinksToday(0);
         setJournalText("");
         setGratitudeItems(["", "", ""]);
         setProgressNotes("");
@@ -192,6 +199,7 @@ export default function JournalScreen() {
         const entry = JSON.parse(todayEntry);
         setMood(entry.mood);
         setCravingLevel(entry.cravingLevel);
+        setDrinksToday(entry.drinksToday || 0);
         setJournalText(entry.mainEntry);
         setGratitudeItems(entry.gratitude);
         setProgressNotes(entry.thoughts);
@@ -227,6 +235,7 @@ export default function JournalScreen() {
         date: currentDate.toDateString(),
         mood,
         cravingLevel,
+        drinksToday,
         dayRating: 0,
         mainEntry: journalText,
         gratitude: gratitudeItems,
@@ -260,12 +269,8 @@ export default function JournalScreen() {
       setPastEntries(updatedEntries);
       calculateStats();
 
-      showAlert({
-        title: "Saved",
-        message: "Your journal entry has been saved successfully!",
-        type: "success",
-        buttons: [{ text: "OK", style: "default" }],
-      });
+      // Show emotional UX modal instead of alert
+      setShowEmotionalUX(true);
     } catch (error) {
       console.error("Error saving entry:", error);
       showAlert({
@@ -420,6 +425,16 @@ export default function JournalScreen() {
               />
             )}
 
+            {(isToday || hasEntryForDate) && (
+              <DrinksInput
+                drinksToday={drinksToday}
+                isToday={isToday}
+                fadeAnim={fadeAnim}
+                slideAnim={fadeAnim}
+                onDrinksChange={setDrinksToday}
+              />
+            )}
+
             <JournalEntry
               mainEntry={journalText}
               isToday={isToday}
@@ -461,6 +476,15 @@ export default function JournalScreen() {
       <EmergencyModal
         visible={showEmergency}
         onClose={() => setShowEmergency(false)}
+      />
+
+      {/* Emotional UX Modal */}
+      <EmotionalUXModal
+        visible={showEmotionalUX}
+        mood={mood}
+        cravingLevel={cravingLevel}
+        drinksToday={drinksToday}
+        onClose={() => setShowEmotionalUX(false)}
       />
     </ThemedView>
   );

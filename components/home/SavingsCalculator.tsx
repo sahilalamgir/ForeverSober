@@ -86,30 +86,48 @@ export const SavingsCalculator: React.FC = () => {
 
   const loadSavingsSettings = async () => {
     try {
-      const storedCost = await AsyncStorage.getItem("costPerDrink");
-      const storedDrinks = await AsyncStorage.getItem("drinksPerDay");
-
-      if (storedCost) {
-        const cost = parseFloat(storedCost);
-        setCostPerDrink(cost);
-        setTempCostPerDrink(cost);
-      }
-      if (storedDrinks) {
-        const drinks = parseInt(storedDrinks);
-        setDrinksPerDay(drinks);
-        setTempDrinksPerDay(drinks);
+      // Load from onboarding data
+      const onboardingData = await AsyncStorage.getItem("onboardingAnswers");
+      
+      if (onboardingData) {
+        const parsed = JSON.parse(onboardingData);
+        
+        if (parsed.costPerDrink) {
+          const cost = parseFloat(parsed.costPerDrink);
+          setCostPerDrink(cost);
+          setTempCostPerDrink(cost);
+        }
+        
+        if (parsed.drinksPerWeek) {
+          const drinksPerWeek = parseFloat(parsed.drinksPerWeek);
+          const drinksPerDay = drinksPerWeek / 7; // Convert weekly to daily for display
+          setDrinksPerDay(drinksPerDay);
+          setTempDrinksPerDay(drinksPerDay);
+        }
       }
     } catch (error) {
       console.error("Error loading savings settings:", error);
     }
   };
 
-  const saveSavingsSettings = async (cost: number, drinks: number) => {
+  const saveSavingsSettings = async (cost: number, drinksPerDay: number) => {
     try {
-      await AsyncStorage.setItem("costPerDrink", cost.toString());
-      await AsyncStorage.setItem("drinksPerDay", drinks.toString());
+      // Convert daily back to weekly for storage
+      const drinksPerWeek = drinksPerDay * 7;
+      
+      // Get existing onboarding data
+      const existingData = await AsyncStorage.getItem("onboardingAnswers");
+      const parsed = existingData ? JSON.parse(existingData) : {};
+      
+      // Update with new values
+      parsed.costPerDrink = cost.toString();
+      parsed.drinksPerWeek = drinksPerWeek.toString();
+      
+      // Save back to onboarding data
+      await AsyncStorage.setItem("onboardingAnswers", JSON.stringify(parsed));
+      
       setCostPerDrink(cost);
-      setDrinksPerDay(drinks);
+      setDrinksPerDay(drinksPerDay);
     } catch (error) {
       console.error("Error saving settings:", error);
     }
@@ -155,12 +173,7 @@ export const SavingsCalculator: React.FC = () => {
     return { days, hours, minutes, totalSaved };
   };
 
-  const { days, hours, minutes, totalSaved } = calculateSavings();
-
-  const shimmerOpacity = shimmerAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0.7, 1],
-  });
+  const { days, totalSaved } = calculateSavings();
 
   return (
     <>
@@ -283,7 +296,7 @@ export const SavingsCalculator: React.FC = () => {
                       style={[styles.settingInput, { paddingLeft: 16 }]}
                       value={tempDrinksPerDay.toString()}
                       onChangeText={(text) => {
-                        const num = parseInt(text) || 0;
+                        const num = parseFloat(text) || 0;
                         setTempDrinksPerDay(num);
                       }}
                       keyboardType="numeric"

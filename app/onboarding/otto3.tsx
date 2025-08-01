@@ -51,7 +51,7 @@ export default function Otto3Screen() {
     } catch (error) {
       // Haptics not available, continue
     }
-    router.push("/onboarding/question1");
+    router.push("/onboarding/otto4");
   };
 
   const handleBack = async () => {
@@ -113,7 +113,9 @@ export default function Otto3Screen() {
               ]}
             >
               <View style={styles.speechBubble}>
-                <Text style={styles.speechText}>Let's see, shall we?</Text>
+                <Text style={styles.speechText}>
+                  90% of people never even make it this far.
+                </Text>
               </View>
               <View style={styles.speechTail} />
             </Animated.View>
@@ -121,7 +123,7 @@ export default function Otto3Screen() {
             {/* Otto Image */}
             <View style={styles.ottoContainer}>
               <Image
-                source={require('../../assets/images/otto-happy.png')}
+                source={require('../../assets/images/otto-neutral.png')}
                 style={styles.otto}
                 resizeMode="contain"
               />
@@ -147,7 +149,7 @@ export default function Otto3Screen() {
                 colors={['#0071F7', '#0071F7']}
                 style={styles.buttonGradient}
               >
-                <Text style={styles.buttonText}>Yes!</Text>
+                <Text style={styles.buttonText}>I'm ready!</Text>
               </LinearGradient>
             </TouchableOpacity>
           </Animated.View>
@@ -195,8 +197,10 @@ const styles = StyleSheet.create({
     borderColor: '#0071F7',
     borderRadius: 20,
     paddingHorizontal: 30,
-    paddingVertical: 20,
+    paddingVertical: 25,
     marginBottom: 10,
+    minHeight: 80,
+    justifyContent: 'center',
   },
   speechText: {
     fontSize: 18,
@@ -204,6 +208,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#FFFFFF',
     textAlign: 'center',
+    lineHeight: 24,
   },
   speechTail: {
     width: 0,

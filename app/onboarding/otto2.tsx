@@ -114,7 +114,7 @@ export default function Otto2Screen() {
             >
               <View style={styles.speechBubble}>
                 <Text style={styles.speechText}>
-                  How ready are you to{'\n'}build your sober strength?
+                  By downloading this app, you already took your first step toward change.
                 </Text>
               </View>
               <View style={styles.speechTail} />
@@ -149,7 +149,7 @@ export default function Otto2Screen() {
                 colors={['#0071F7', '#0071F7']}
                 style={styles.buttonGradient}
               >
-                <Text style={styles.buttonText}>I'm ready!</Text>
+                <Text style={styles.buttonText}>Nice!</Text>
               </LinearGradient>
             </TouchableOpacity>
           </Animated.View>

@@ -42,7 +42,7 @@ export default function EditOnboardingScreen() {
 
   const loadOnboardingData = async () => {
     try {
-      const data = await AsyncStorage.getItem('onboarding_data');
+      const data = await AsyncStorage.getItem('onboardingAnswers');
       const parsedData = data ? JSON.parse(data) : {};
       setOnboardingData(parsedData);
       
@@ -119,20 +119,31 @@ export default function EditOnboardingScreen() {
           options: ["Social isolation", "Not being able to cope", "Relapsing", "Missing out on fun", "Facing my problems"]
         },
         
-        // Personalization Input: Drinks per week
+        // Question 9: Drinking Duration
         { 
-          key: 'drinksPerWeek', 
-          label: 'Drinks per Week', 
-          value: parsedData.drinksPerWeek || '', 
-          type: 'text'
+          key: 'experience', 
+          label: "How long have you been drinking regularly?", 
+          value: parsedData.experience || '', 
+          type: 'select',
+          options: ["Less than a year", "1-3 years", "3-5 years", "5-10 years", "More than 10 years"]
         },
         
-        // Personalization Input: Cost per drink
+        // Question 10: Drinking Frequency
         { 
-          key: 'costPerDrink', 
-          label: 'Cost per Drink ($)', 
-          value: parsedData.costPerDrink || '', 
-          type: 'text'
+          key: 'drinkingFrequency', 
+          label: "How often do you typically drink?", 
+          value: parsedData.drinkingFrequency || '', 
+          type: 'select',
+          options: ["Daily", "Several times a week", "Once a week", "A few times a month", "Occasionally"]
+        },
+        
+        // Question 11: Drinking Triggers
+        { 
+          key: 'drinkingTriggers', 
+          label: "What usually triggers your drinking?", 
+          value: parsedData.drinkingTriggers || '', 
+          type: 'select',
+          options: ["Stress or anxiety", "Social situations", "Boredom", "Depression or sadness", "After work or weekends"]
         },
         
         // Question 12: Previous Quit Attempts (single select)
@@ -183,18 +194,6 @@ export default function EditOnboardingScreen() {
               errors.push('Age must be a valid number between 18 and 120');
             }
             break;
-          case 'drinksPerWeek':
-            const drinks = parseInt(field.value);
-            if (isNaN(drinks) || drinks < 0) {
-              errors.push('Drinks per week must be a valid positive number');
-            }
-            break;
-          case 'costPerDrink':
-            const cost = parseFloat(field.value);
-            if (isNaN(cost) || cost < 0) {
-              errors.push('Cost per drink must be a valid positive number');
-            }
-            break;
         }
       }
     });
@@ -232,42 +231,9 @@ export default function EditOnboardingScreen() {
       });
       
       // Save to AsyncStorage directly
-      await AsyncStorage.setItem('onboarding_data', JSON.stringify(updatedData));
+      await AsyncStorage.setItem('onboardingAnswers', JSON.stringify(updatedData));
       
-      // Also save specific fields to AsyncStorage for backward compatibility
-      try {
-        // Save drinks data directly to AsyncStorage (used by savings calculations)
-        if (updatedData.drinksPerWeek) {
-          await AsyncStorage.setItem('drinksPerWeek', updatedData.drinksPerWeek);
-        }
-        if (updatedData.costPerDrink) {
-          await AsyncStorage.setItem('costPerDrink', updatedData.costPerDrink);
-        }
-        
-        // Save comprehensive onboarding answers for AI task generation
-        const onboardingAnswers: { [key: string]: string } = {};
-        
-        // Map the structured data to the format expected by task generation
-        if (updatedData.gender) onboardingAnswers.gender = updatedData.gender;
-        if (updatedData.age) onboardingAnswers.age = updatedData.age;
-        if (updatedData.relationshipStatus) onboardingAnswers.relationship_status = updatedData.relationshipStatus;
-        if (updatedData.preferences) onboardingAnswers.living_situation = updatedData.preferences;
-        if (updatedData.motivations) onboardingAnswers.motivation = updatedData.motivations;
-        if (updatedData.challenges) onboardingAnswers.biggest_challenge = updatedData.challenges;
-        if (updatedData.coping) onboardingAnswers.stress_coping = updatedData.coping;
-        if (updatedData.concerns) onboardingAnswers.biggest_fear = updatedData.concerns;
-        if (updatedData.previousAttempts) onboardingAnswers.quit_attempts = updatedData.previousAttempts;
-        if (updatedData.drinksPerWeek) onboardingAnswers.drinks_per_week = updatedData.drinksPerWeek;
-        if (updatedData.costPerDrink) onboardingAnswers.cost_per_drink = updatedData.costPerDrink;
-        
-        // Save the comprehensive onboarding answers
-        await AsyncStorage.setItem('onboardingAnswers', JSON.stringify(onboardingAnswers));
-        
-        console.log('Saved onboarding data to AsyncStorage');
-      } catch (asyncStorageError) {
-        console.warn('Failed to save some data to AsyncStorage:', asyncStorageError);
-        // Don't throw here as main data save was successful
-      }
+      console.log('Saved onboarding data to AsyncStorage');
       
       // Data saved successfully
       setIsSaving(false);
@@ -350,7 +316,7 @@ export default function EditOnboardingScreen() {
                       onChangeText={(text) => handleFieldChange(index, text)}
                       placeholder={`Enter ${field.label.toLowerCase()}`}
                       placeholderTextColor="rgba(255, 255, 255, 0.4)"
-                      keyboardType={field.key === 'age' || field.key === 'drinksPerWeek' || field.key === 'costPerDrink' ? 'numeric' : 'default'}
+                      keyboardType={field.key === 'age' ? 'numeric' : 'default'}
                     />
                   </View>
                 )}

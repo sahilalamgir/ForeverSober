@@ -563,7 +563,7 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: 20,
     paddingTop: 8,
-    paddingBottom: 120,
+    paddingBottom: 20,
   },
   content: {
     gap: 20,
@@ -602,7 +602,6 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontWeight: "700",
     letterSpacing: -0.8,
-    textTransform: "uppercase",
   },
   mainTimer: {
     alignItems: "center",
@@ -763,6 +762,7 @@ const styles = StyleSheet.create({
   },
   actionButtonGradient: {
     padding: 20,
+    alignItems: "center",
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.1)",
     borderRadius: 16,
