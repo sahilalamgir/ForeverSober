@@ -15,16 +15,16 @@ const { height } = Dimensions.get('window');
 const TEST_USER_EMAIL = 'unreachableslabs.testuser@gmail.com';
 
 export default function FinalScreen() {
-  const { setIsOnboarded } = useOnboarding();
-  const { showPaywall, isSubscribed, checkSubscription } = useSuperwall();
+  const { checkSubscriptionStatus, setHasActiveSubscriptionDirectly } = useOnboarding();
+  const { showPaywall } = useSuperwall();
   const { user } = useAuth();
   const router = useRouter();
-  const [isLoading, setIsLoading] = useState(false);
+  const [checkingSubscription, setCheckingSubscription] = useState(false);
+  const [processingPayment, setProcessingPayment] = useState(false);
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(30)).current;
   
   const isTestUser = user?.email === TEST_USER_EMAIL;
-  const effectiveSubscriptionStatus = isTestUser || isSubscribed;
 
   useEffect(() => {
     // Entrance animation
@@ -41,84 +41,97 @@ export default function FinalScreen() {
       }),
     ]).start();
   }, []);
-  
-  useEffect(() => {
-    // Redirect if user is already subscribed
-    if (user && effectiveSubscriptionStatus) {
-      console.log('User is already subscribed, redirecting to main app');
-      console.log('- isTestUser:', isTestUser);
-      console.log('- isSubscribed (Superwall):', isSubscribed);
-      // Small delay to prevent white screen flash
-      setTimeout(() => {
-        router.replace('/');
-      }, 100);
-    }
-  }, [user, effectiveSubscriptionStatus, isTestUser, isSubscribed]);
 
-  const handleComplete = async () => {
-    if (isLoading) return;
+  // Check if user already has an active subscription when component mounts
+  useEffect(() => {
+    const checkExistingSubscription = async () => {
+      if (__DEV__) {
+        console.log('🔍 [Final] Checking if user already has subscription...');
+      }
+      
+      setCheckingSubscription(true);
+      
+      try {
+        // Check current subscription status
+        const hasSubscription = await checkSubscriptionStatus();
+        
+        if (hasSubscription) {
+          if (__DEV__) {
+            console.log('✅ [Final] User already has active subscription, proceeding to main app');
+          }
+          
+          // User already has subscription, navigate to main app
+          setTimeout(() => {
+            router.replace('/(tabs)');
+          }, 1000);
+        }
+      } catch (error) {
+        console.error('Error checking subscription status:', error);
+      } finally {
+        setCheckingSubscription(false);
+      }
+    };
     
+    // Only check if user is logged in
+    if (user) {
+      checkExistingSubscription();
+    } else {
+      setCheckingSubscription(false);
+    }
+  }, [user]);
+
+  const handleGetStarted = async () => {
     try {
-      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
       
       // For test user, bypass paywall flow entirely
       if (isTestUser) {
-        setIsLoading(true);
         console.log('Test user detected - redirecting to main app');
         setTimeout(() => {
-          router.replace('/');
+          router.replace('/(tabs)');
         }, 100);
         return;
       }
       
-      console.log('Showing SOBRD_paywall paywall...');
-      const paywallResult = await showPaywall('SOBRD_paywall');
-      console.log('Paywall result:', paywallResult);
-      
-      // If user purchased, wait for Superwall to update and redirect
-      if (paywallResult === 'purchased') {
-        setIsLoading(true);
-        console.log('User purchased subscription - waiting for Superwall update...');
-        
-        // Give Superwall a moment to update its internal state
-        setTimeout(async () => {
-          const updatedSubscriptionStatus = await checkSubscription();
-          console.log('Updated subscription status:', updatedSubscriptionStatus);
-          
-          if (updatedSubscriptionStatus) {
-            console.log('Subscription confirmed - redirecting to main app');
-            router.replace('/');
-          } else {
-            console.log('Subscription not confirmed - staying on page');
-            setIsLoading(false);
-          }
-        }, 500); // Brief delay to allow Superwall to update
-        return;
+      if (__DEV__) {
+        console.log('🎯 [Final] Get Started pressed, presenting paywall...');
       }
+
+      // Show loading state while waiting for paywall result
+      setProcessingPayment(true);
+
+      // Present the paywall
+      const result = await showPaywall('SOBRD_paywall');
       
-      // If paywall was dismissed
-      if (paywallResult === 'dismissed') {
-        console.log('User dismissed paywall, staying on final page');
+      // Hide loading state
+      setProcessingPayment(false);
+      
+      if (result === 'purchased') {
+        if (__DEV__) {
+          console.log('✅ [Final] Purchase successful, navigating immediately...');
+        }
+        
+        // Navigate immediately
+        router.replace('/(tabs)');
+      } else if (result === 'restored') {
+        if (__DEV__) {
+          console.log('✅ [Final] Purchases restored, navigating immediately...');
+        }
+        
+        // Navigate immediately
+        router.replace('/(tabs)');
       } else {
-        console.log('Unexpected paywall result:', paywallResult);
-        Alert.alert(
-          'Something went wrong',
-          'Please try again.',
-          [{ text: 'OK', onPress: () => console.log('User acknowledged unexpected result') }]
-        );
+        if (__DEV__) {
+          console.log('❌ [Final] Purchase cancelled or failed');
+        }
       }
     } catch (error) {
-      console.error('Error in handleComplete:', error);
-      setIsLoading(false);
-      
-      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      Alert.alert(
-        'Error',
-        'Something went wrong. Please try again.',
-        [{ text: 'OK', onPress: () => console.log('User acknowledged error') }]
-      );
+      console.error('Error presenting paywall:', error);
+      setProcessingPayment(false);
+      // On error, keep them on this screen
     }
   };
+
 
   return (
     <View style={styles.container}>
@@ -193,20 +206,21 @@ export default function FinalScreen() {
             ]}
           >
             <TouchableOpacity
-              style={[styles.getStartedButton, isLoading && styles.buttonDisabled]}
-              onPress={handleComplete}
+              style={[styles.getStartedButton, (processingPayment || checkingSubscription) && styles.buttonDisabled]}
+              onPress={handleGetStarted}
               activeOpacity={0.8}
-              disabled={isLoading}
+              disabled={processingPayment || checkingSubscription}
             >
               <LinearGradient
-                colors={isLoading ? ['#6B7280', '#4B5563'] : ['#0071F7', '#0071F7']}
+                colors={(processingPayment || checkingSubscription) ? ['#6B7280', '#4B5563'] : ['#0071F7', '#0071F7']}
                 style={styles.buttonGradient}
               >
                 <Text style={styles.buttonText}>
-                  {isLoading ? 'Setting up...' : 'Get Started'}
+                  {checkingSubscription ? 'Checking...' : processingPayment ? 'Processing...' : 'Get Started'}
                 </Text>
               </LinearGradient>
             </TouchableOpacity>
+
             
             <Text style={styles.disclaimer}>
               Start your recovery journey with ForeverSober
@@ -338,5 +352,23 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#64748B',
     textAlign: 'center',
+  },
+  testButton: {
+    width: '100%',
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: '#374151',
+    borderWidth: 1,
+    borderColor: '#6B7280',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 8,
+  },
+  testButtonText: {
+    fontSize: 14,
+    fontFamily: 'Hind_700Bold',
+    fontWeight: 'bold',
+    color: '#D1D5DB',
+    letterSpacing: 0.5,
   },
 });

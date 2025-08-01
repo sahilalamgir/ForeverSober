@@ -7,7 +7,7 @@ import {
   Image,
   Text,
   TouchableOpacity,
-  TextInput,
+  ScrollView,
   Keyboard,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -23,8 +23,11 @@ const { height } = Dimensions.get("window");
 export default function Question2Screen() {
   const router = useRouter();
   const fadeAnim = useRef(new Animated.Value(0)).current;
-  const [age, setAge] = useState<string>("");
-  const [keyboardVisible, setKeyboardVisible] = useState(false);
+  const [selectedAge, setSelectedAge] = useState<number>(25); // Default to 25
+  const scrollViewRef = useRef<ScrollView>(null);
+  
+  const ages = Array.from({ length: 133 }, (_, i) => i + 18); // Ages 18-150
+  const ITEM_HEIGHT = 50;
 
   useEffect(() => {
     // Entrance animation
@@ -34,22 +37,42 @@ export default function Question2Screen() {
       useNativeDriver: true,
     }).start();
 
-    // Keyboard listeners
-    const keyboardDidShowListener = Keyboard.addListener('keyboardDidShow', () => {
-      setKeyboardVisible(true);
-    });
-    const keyboardDidHideListener = Keyboard.addListener('keyboardDidHide', () => {
-      setKeyboardVisible(false);
-    });
-
-    return () => {
-      keyboardDidShowListener.remove();
-      keyboardDidHideListener.remove();
-    };
+    // Initial scroll to center the default age
+    setTimeout(() => {
+      const initialIndex = ages.indexOf(selectedAge);
+      if (initialIndex !== -1 && scrollViewRef.current) {
+        scrollViewRef.current.scrollTo({
+          y: initialIndex * ITEM_HEIGHT,
+          animated: false,
+        });
+      }
+    }, 100);
   }, []);
 
+  const handleScroll = (event: any) => {
+    const scrollY = event.nativeEvent.contentOffset.y;
+    const index = Math.round(scrollY / ITEM_HEIGHT);
+    const clampedIndex = Math.max(0, Math.min(index, ages.length - 1));
+    setSelectedAge(ages[clampedIndex]);
+  };
+
+  const handleScrollEnd = (event: any) => {
+    const scrollY = event.nativeEvent.contentOffset.y;
+    const index = Math.round(scrollY / ITEM_HEIGHT);
+    const clampedIndex = Math.max(0, Math.min(index, ages.length - 1));
+    
+    // Snap to the nearest item
+    if (scrollViewRef.current) {
+      scrollViewRef.current.scrollTo({
+        y: clampedIndex * ITEM_HEIGHT,
+        animated: true,
+      });
+    }
+    setSelectedAge(ages[clampedIndex]);
+  };
+
   const handleNext = async () => {
-    if (!age.trim() || isNaN(Number(age))) return;
+    if (!selectedAge) return;
     
     try {
       await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -58,7 +81,7 @@ export default function Question2Screen() {
     }
     
     // Save age to storage
-    await saveOnboardingField('age', age);
+    await saveOnboardingField('age', selectedAge.toString());
     router.push("/onboarding/question3");
   };
 
@@ -71,7 +94,7 @@ export default function Question2Screen() {
     router.back();
   };
 
-  const isValidAge = age.trim() !== "" && !isNaN(Number(age)) && Number(age) > 0;
+  const isValidAge = selectedAge !== null;
 
   return (
     <View style={styles.container}>
@@ -136,74 +159,69 @@ export default function Question2Screen() {
               </View>
             </View>
 
-            {/* Age Input */}
-            <View style={styles.inputContainer}>
-              <TextInput
-                style={styles.ageInput}
-                value={age}
-                onChangeText={setAge}
-                placeholder="Enter your age"
-                placeholderTextColor="#9CA3AF"
-                keyboardType="numeric"
-                maxLength={3}
-                autoFocus={true}
-              />
-              
-              {/* Next Button - Show below input when keyboard is visible */}
-              {keyboardVisible && (
-                <Animated.View
-                  style={[
-                    styles.keyboardButtonSection,
-                    { opacity: fadeAnim },
-                  ]}
+            {/* Age Picker */}
+            <View style={styles.pickerContainer}>
+              <Text style={styles.pickerLabel}>Your age: {selectedAge}</Text>
+              <View style={styles.wheelContainer}>
+                <ScrollView
+                  ref={scrollViewRef}
+                  style={styles.ageScrollView}
+                  contentContainerStyle={styles.ageScrollContent}
+                  showsVerticalScrollIndicator={false}
+                  onScroll={handleScroll}
+                  onMomentumScrollEnd={handleScrollEnd}
+                  scrollEventThrottle={16}
+                  snapToInterval={ITEM_HEIGHT}
+                  decelerationRate="fast"
                 >
-                  <TouchableOpacity
-                    style={[
-                      styles.nextButton,
-                      isValidAge ? styles.nextButtonActive : styles.nextButtonInactive,
-                    ]}
-                    onPress={handleNext}
-                    activeOpacity={0.8}
-                    disabled={!isValidAge}
-                  >
-                    <LinearGradient
-                      colors={isValidAge ? ['#0071F7', '#0071F7'] : ['#4A5568', '#4A5568']}
-                      style={styles.buttonGradient}
+                  {ages.map((age, index) => (
+                    <View
+                      key={age}
+                      style={[
+                        styles.ageOption,
+                        selectedAge === age && styles.ageOptionSelected,
+                      ]}
                     >
-                      <Text style={styles.buttonText}>Next</Text>
-                    </LinearGradient>
-                  </TouchableOpacity>
-                </Animated.View>
-              )}
+                      <Text
+                        style={[
+                          styles.ageOptionText,
+                          selectedAge === age && styles.ageOptionTextSelected,
+                        ]}
+                      >
+                        {age}
+                      </Text>
+                    </View>
+                  ))}
+                </ScrollView>
+                <View style={styles.centerIndicator} />
+              </View>
             </View>
           </Animated.View>
 
-          {/* Next Button - Show at bottom when keyboard is hidden */}
-          {!keyboardVisible && (
-            <Animated.View
+          {/* Next Button */}
+          <Animated.View
+            style={[
+              styles.buttonSection,
+              { opacity: fadeAnim },
+            ]}
+          >
+            <TouchableOpacity
               style={[
-                styles.buttonSection,
-                { opacity: fadeAnim },
+                styles.nextButton,
+                isValidAge ? styles.nextButtonActive : styles.nextButtonInactive,
               ]}
+              onPress={handleNext}
+              activeOpacity={0.8}
+              disabled={!isValidAge}
             >
-              <TouchableOpacity
-                style={[
-                  styles.nextButton,
-                  isValidAge ? styles.nextButtonActive : styles.nextButtonInactive,
-                ]}
-                onPress={handleNext}
-                activeOpacity={0.8}
-                disabled={!isValidAge}
+              <LinearGradient
+                colors={isValidAge ? ['#0071F7', '#0071F7'] : ['#4A5568', '#4A5568']}
+                style={styles.buttonGradient}
               >
-                <LinearGradient
-                  colors={isValidAge ? ['#0071F7', '#0071F7'] : ['#4A5568', '#4A5568']}
-                  style={styles.buttonGradient}
-                >
-                  <Text style={styles.buttonText}>Next</Text>
-                </LinearGradient>
-              </TouchableOpacity>
-            </Animated.View>
-          )}
+                <Text style={styles.buttonText}>Next</Text>
+              </LinearGradient>
+            </TouchableOpacity>
+          </Animated.View>
         </View>
       </SafeAreaView>
     </View>
@@ -307,27 +325,68 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     lineHeight: 22,
   },
-  inputContainer: {
+  pickerContainer: {
     marginTop: 20,
   },
-  ageInput: {
+  pickerLabel: {
+    fontSize: 18,
+    fontFamily: 'Hind_700Bold',
+    fontWeight: 'bold',
+    color: '#0071F7',
+    marginBottom: 16,
+    textAlign: 'center',
+  },
+  wheelContainer: {
+    position: 'relative',
+    height: 200,
     borderWidth: 2,
     borderColor: '#0071F7',
     borderRadius: 16,
-    paddingVertical: 20,
+    backgroundColor: 'rgba(0, 113, 247, 0.05)',
+    overflow: 'hidden',
+  },
+  ageScrollView: {
+    flex: 1,
+  },
+  ageScrollContent: {
+    paddingVertical: 75, // Center the items
+  },
+  ageOption: {
+    height: 50,
+    justifyContent: 'center',
+    alignItems: 'center',
     paddingHorizontal: 24,
+  },
+  ageOptionSelected: {
     backgroundColor: 'transparent',
-    fontSize: 16,
+  },
+  ageOptionText: {
+    fontSize: 20,
     fontFamily: 'Hind_700Bold',
     fontWeight: 'bold',
     color: '#FFFFFF',
-    textAlign: 'center',
+    opacity: 0.3,
+  },
+  ageOptionTextSelected: {
+    fontSize: 24,
+    opacity: 1,
+    color: '#0071F7',
+  },
+  centerIndicator: {
+    position: 'absolute',
+    top: '50%',
+    left: 0,
+    right: 0,
+    height: 50,
+    marginTop: -25,
+    borderTopWidth: 2,
+    borderBottomWidth: 2,
+    borderColor: '#0071F7',
+    backgroundColor: 'rgba(0, 113, 247, 0.1)',
+    pointerEvents: 'none',
   },
   buttonSection: {
     paddingTop: 20,
-  },
-  keyboardButtonSection: {
-    marginTop: 20,
   },
   nextButton: {
     height: 56,
