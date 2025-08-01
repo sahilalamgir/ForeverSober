@@ -7,7 +7,7 @@ import {
   Image,
   Text,
   TouchableOpacity,
-  TextInput,
+  ScrollView,
   Keyboard,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -24,9 +24,16 @@ const { height } = Dimensions.get("window");
 export default function PersonalizationInputScreen() {
   const router = useRouter();
   const fadeAnim = useRef(new Animated.Value(0)).current;
-  const [drinksPerWeek, setDrinksPerWeek] = useState<string>("");
-  const [costPerDrink, setCostPerDrink] = useState<string>("");
-  const [keyboardVisible, setKeyboardVisible] = useState(false);
+  const [selectedDrinksPerWeek, setSelectedDrinksPerWeek] = useState<number>(7); // Default to 7
+  const [selectedCostPerDrink, setSelectedCostPerDrink] = useState<number>(10); // Default to $10
+  const drinksScrollViewRef = useRef<ScrollView>(null);
+  const costScrollViewRef = useRef<ScrollView>(null);
+  
+  // Generate options for drinks per week (0-100)
+  const drinksOptions = Array.from({ length: 101 }, (_, i) => i);
+  // Generate options for cost per drink ($1-$50)
+  const costOptions = Array.from({ length: 50 }, (_, i) => i + 1);
+  const ITEM_HEIGHT = 40;
 
   useEffect(() => {
     // Entrance animation
@@ -36,23 +43,71 @@ export default function PersonalizationInputScreen() {
       useNativeDriver: true,
     }).start();
 
-    // Keyboard listeners
-    const keyboardDidShowListener = Keyboard.addListener('keyboardDidShow', () => {
-      setKeyboardVisible(true);
-    });
-    const keyboardDidHideListener = Keyboard.addListener('keyboardDidHide', () => {
-      setKeyboardVisible(false);
-    });
-
-    return () => {
-      keyboardDidShowListener.remove();
-      keyboardDidHideListener.remove();
-    };
+    // Initial scroll to center the default values
+    setTimeout(() => {
+      const drinksIndex = drinksOptions.indexOf(selectedDrinksPerWeek);
+      const costIndex = costOptions.indexOf(selectedCostPerDrink);
+      
+      if (drinksIndex !== -1 && drinksScrollViewRef.current) {
+        drinksScrollViewRef.current.scrollTo({
+          y: drinksIndex * ITEM_HEIGHT,
+          animated: false,
+        });
+      }
+      
+      if (costIndex !== -1 && costScrollViewRef.current) {
+        costScrollViewRef.current.scrollTo({
+          y: costIndex * ITEM_HEIGHT,
+          animated: false,
+        });
+      }
+    }, 100);
   }, []);
 
+  const handleDrinksScroll = (event: any) => {
+    const scrollY = event.nativeEvent.contentOffset.y;
+    const index = Math.round(scrollY / ITEM_HEIGHT);
+    const clampedIndex = Math.max(0, Math.min(index, drinksOptions.length - 1));
+    setSelectedDrinksPerWeek(drinksOptions[clampedIndex]);
+  };
+
+  const handleDrinksScrollEnd = (event: any) => {
+    const scrollY = event.nativeEvent.contentOffset.y;
+    const index = Math.round(scrollY / ITEM_HEIGHT);
+    const clampedIndex = Math.max(0, Math.min(index, drinksOptions.length - 1));
+    
+    if (drinksScrollViewRef.current) {
+      drinksScrollViewRef.current.scrollTo({
+        y: clampedIndex * ITEM_HEIGHT,
+        animated: true,
+      });
+    }
+    setSelectedDrinksPerWeek(drinksOptions[clampedIndex]);
+  };
+
+  const handleCostScroll = (event: any) => {
+    const scrollY = event.nativeEvent.contentOffset.y;
+    const index = Math.round(scrollY / ITEM_HEIGHT);
+    const clampedIndex = Math.max(0, Math.min(index, costOptions.length - 1));
+    setSelectedCostPerDrink(costOptions[clampedIndex]);
+  };
+
+  const handleCostScrollEnd = (event: any) => {
+    const scrollY = event.nativeEvent.contentOffset.y;
+    const index = Math.round(scrollY / ITEM_HEIGHT);
+    const clampedIndex = Math.max(0, Math.min(index, costOptions.length - 1));
+    
+    if (costScrollViewRef.current) {
+      costScrollViewRef.current.scrollTo({
+        y: clampedIndex * ITEM_HEIGHT,
+        animated: true,
+      });
+    }
+    setSelectedCostPerDrink(costOptions[clampedIndex]);
+  };
+
   const handleNext = async () => {
-    if (!drinksPerWeek.trim() || !costPerDrink.trim() || 
-        isNaN(Number(drinksPerWeek)) || isNaN(Number(costPerDrink))) return;
+    if (!selectedDrinksPerWeek || !selectedCostPerDrink) return;
     
     try {
       await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -62,16 +117,16 @@ export default function PersonalizationInputScreen() {
     
     // Save drinks data to storage for later use in savings calculation
     try {
-      await AsyncStorage.setItem('drinksPerWeek', drinksPerWeek);
-      await AsyncStorage.setItem('costPerDrink', costPerDrink);
+      await AsyncStorage.setItem('drinksPerWeek', selectedDrinksPerWeek.toString());
+      await AsyncStorage.setItem('costPerDrink', selectedCostPerDrink.toString());
     } catch (error) {
       console.error('Error saving user inputs:', error);
     }
     
     // Save drinks data to onboarding storage
     await saveOnboardingData({
-      drinksPerWeek,
-      costPerDrink
+      drinksPerWeek: selectedDrinksPerWeek.toString(),
+      costPerDrink: selectedCostPerDrink.toString()
     });
     
     router.push("/onboarding/question9");
@@ -86,9 +141,7 @@ export default function PersonalizationInputScreen() {
     router.back();
   };
 
-  const isValidInput = drinksPerWeek.trim() !== "" && costPerDrink.trim() !== "" && 
-                      !isNaN(Number(drinksPerWeek)) && !isNaN(Number(costPerDrink)) && 
-                      Number(drinksPerWeek) > 0 && Number(costPerDrink) > 0;
+  const isValidInput = selectedDrinksPerWeek >= 0 && selectedCostPerDrink > 0;
 
   return (
     <View style={styles.container}>
@@ -153,64 +206,93 @@ export default function PersonalizationInputScreen() {
               </View>
             </View>
 
-            {/* Input Fields - Always horizontal layout */}
-            <View style={styles.inputContainerHorizontal}>
-              <TextInput
-                style={styles.inputHorizontal}
-                value={drinksPerWeek}
-                onChangeText={setDrinksPerWeek}
-                placeholder="Drinks/week"
-                placeholderTextColor="#9CA3AF"
-                keyboardType="numeric"
-                maxLength={3}
-              />
-              <TextInput
-                style={styles.inputHorizontal}
-                value={costPerDrink}
-                onChangeText={setCostPerDrink}
-                placeholder="$Cost/drink"
-                placeholderTextColor="#9CA3AF"
-                keyboardType="numeric"
-                maxLength={6}
-              />
-            </View>
-
-            {/* Next Button - Show below inputs when keyboard is visible */}
-            {keyboardVisible && (
-              <Animated.View
-                style={[
-                  styles.keyboardButtonSection,
-                  { opacity: fadeAnim },
-                ]}
-              >
-                <TouchableOpacity
-                  style={[
-                    styles.nextButton,
-                    isValidInput ? styles.nextButtonActive : styles.nextButtonInactive,
-                  ]}
-                  onPress={handleNext}
-                  activeOpacity={0.8}
-                  disabled={!isValidInput}
-                >
-                  <LinearGradient
-                    colors={isValidInput ? ['#0071F7', '#0071F7'] : ['#4A5568', '#4A5568']}
-                    style={styles.buttonGradient}
+            {/* Picker Fields - Horizontal layout */}
+            <View style={styles.pickersContainer}>
+              {/* Drinks per week picker */}
+              <View style={styles.pickerSection}>
+                <Text style={styles.pickerLabel}>Drinks/week: {selectedDrinksPerWeek}</Text>
+                <View style={styles.wheelContainer}>
+                  <ScrollView
+                    ref={drinksScrollViewRef}
+                    style={styles.scrollView}
+                    contentContainerStyle={styles.scrollContent}
+                    showsVerticalScrollIndicator={false}
+                    onScroll={handleDrinksScroll}
+                    onMomentumScrollEnd={handleDrinksScrollEnd}
+                    scrollEventThrottle={16}
+                    snapToInterval={ITEM_HEIGHT}
+                    decelerationRate="fast"
                   >
-                    <Text style={styles.buttonText}>Next</Text>
-                  </LinearGradient>
-                </TouchableOpacity>
-              </Animated.View>
-            )}
+                    {drinksOptions.map((drinks) => (
+                      <View
+                        key={drinks}
+                        style={[
+                          styles.option,
+                          selectedDrinksPerWeek === drinks && styles.optionSelected,
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.optionText,
+                            selectedDrinksPerWeek === drinks && styles.optionTextSelected,
+                          ]}
+                        >
+                          {drinks}
+                        </Text>
+                      </View>
+                    ))}
+                  </ScrollView>
+                  <View style={styles.centerIndicator} />
+                </View>
+              </View>
+
+              {/* Cost per drink picker */}
+              <View style={styles.pickerSection}>
+                <Text style={styles.pickerLabel}>${selectedCostPerDrink}/drink</Text>
+                <View style={styles.wheelContainer}>
+                  <ScrollView
+                    ref={costScrollViewRef}
+                    style={styles.scrollView}
+                    contentContainerStyle={styles.scrollContent}
+                    showsVerticalScrollIndicator={false}
+                    onScroll={handleCostScroll}
+                    onMomentumScrollEnd={handleCostScrollEnd}
+                    scrollEventThrottle={16}
+                    snapToInterval={ITEM_HEIGHT}
+                    decelerationRate="fast"
+                  >
+                    {costOptions.map((cost) => (
+                      <View
+                        key={cost}
+                        style={[
+                          styles.option,
+                          selectedCostPerDrink === cost && styles.optionSelected,
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.optionText,
+                            selectedCostPerDrink === cost && styles.optionTextSelected,
+                          ]}
+                        >
+                          ${cost}
+                        </Text>
+                      </View>
+                    ))}
+                  </ScrollView>
+                  <View style={styles.centerIndicator} />
+                </View>
+              </View>
+            </View>
           </Animated.View>
 
-          {/* Next Button - Show at bottom when keyboard is hidden */}
-          {!keyboardVisible && (
-            <Animated.View
-              style={[
-                styles.buttonSection,
-                { opacity: fadeAnim },
-              ]}
-            >
+          {/* Next Button */}
+          <Animated.View
+            style={[
+              styles.buttonSection,
+              { opacity: fadeAnim },
+            ]}
+          >
             <TouchableOpacity
               style={[
                 styles.nextButton,
@@ -227,8 +309,7 @@ export default function PersonalizationInputScreen() {
                 <Text style={styles.buttonText}>Next</Text>
               </LinearGradient>
             </TouchableOpacity>
-            </Animated.View>
-          )}
+          </Animated.View>
         </View>
       </SafeAreaView>
     </View>
@@ -334,47 +415,71 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     lineHeight: 22,
   },
-  inputContainer: {
-    gap: 16,
-    marginTop: 30,
-    marginBottom: 40,
-  },
-  inputContainerHorizontal: {
+  pickersContainer: {
     flexDirection: 'row',
     gap: 12,
     marginTop: 30,
     marginBottom: 20,
   },
-  input: {
+  pickerSection: {
+    flex: 1,
+  },
+  pickerLabel: {
+    fontSize: 14,
+    fontFamily: 'Hind_700Bold',
+    fontWeight: 'bold',
+    color: '#0071F7',
+    marginBottom: 12,
+    textAlign: 'center',
+  },
+  wheelContainer: {
+    position: 'relative',
+    height: 160,
     borderWidth: 2,
     borderColor: '#0071F7',
     borderRadius: 16,
-    paddingVertical: 16,
-    paddingHorizontal: 24,
+    backgroundColor: 'rgba(0, 113, 247, 0.05)',
+    overflow: 'hidden',
+  },
+  scrollView: {
+    flex: 1,
+  },
+  scrollContent: {
+    paddingVertical: 60, // Center the items
+  },
+  option: {
+    height: 40,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+  },
+  optionSelected: {
     backgroundColor: 'transparent',
+  },
+  optionText: {
     fontSize: 16,
     fontFamily: 'Hind_700Bold',
     fontWeight: 'bold',
     color: '#FFFFFF',
-    textAlign: 'center',
+    opacity: 0.3,
   },
-  inputHorizontal: {
-    flex: 1,
-    borderWidth: 2,
+  optionTextSelected: {
+    fontSize: 18,
+    opacity: 1,
+    color: '#0071F7',
+  },
+  centerIndicator: {
+    position: 'absolute',
+    top: '50%',
+    left: 0,
+    right: 0,
+    height: 40,
+    marginTop: -20,
+    borderTopWidth: 2,
+    borderBottomWidth: 2,
     borderColor: '#0071F7',
-    borderRadius: 16,
-    paddingVertical: 16,
-    paddingHorizontal: 16,
-    backgroundColor: 'transparent',
-    fontSize: 14,
-    fontFamily: 'Hind_700Bold',
-    fontWeight: 'bold',
-    color: '#FFFFFF',
-    textAlign: 'center',
-  },
-  keyboardButtonSection: {
-    marginTop: 20,
-    width: '100%',
+    backgroundColor: 'rgba(0, 113, 247, 0.1)',
+    pointerEvents: 'none',
   },
   buttonSection: {
     paddingTop: 20,

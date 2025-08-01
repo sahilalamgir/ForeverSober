@@ -5,7 +5,7 @@ import { createSuperwallConfig } from '@/config/superwall';
 class SuperwallService {
   private static instance: SuperwallService;
   private initialized = false;
-  private paywallCallbacks: Map<string, (result: 'purchased' | 'dismissed') => void> = new Map();
+  private paywallCallbacks: Map<string, (result: 'purchased' | 'dismissed' | 'restored') => void> = new Map();
 
   private constructor() {}
 
@@ -79,12 +79,12 @@ class SuperwallService {
     }
   }
 
-  async presentPaywallWithResult(triggerId: string): Promise<'purchased' | 'dismissed'> {
+  async presentPaywallWithResult(triggerId: string): Promise<'purchased' | 'dismissed' | 'restored'> {
     try {
       console.log('[Superwall] Presenting paywall for trigger:', triggerId);
       
       // Create a promise that resolves when we get the result via events
-      const resultPromise = new Promise<'purchased' | 'dismissed'>((resolve) => {
+      const resultPromise = new Promise<'purchased' | 'dismissed' | 'restored'>((resolve) => {
         // Store the callback for this trigger
         this.paywallCallbacks.set(triggerId, resolve);
         
@@ -93,14 +93,17 @@ class SuperwallService {
           if (this.paywallCallbacks.has(triggerId)) {
             this.paywallCallbacks.delete(triggerId);
             console.log('[Superwall] Timeout - checking subscription status as fallback');
-            // Fallback to subscription status check
+            // Check subscription status to determine if purchase succeeded
             this.getSubscriptionStatus().then(status => {
-              resolve(status === SubscriptionStatus.ACTIVE ? 'purchased' : 'dismissed');
+              const result = status === SubscriptionStatus.ACTIVE ? 'purchased' : 'dismissed';
+              console.log('[Superwall] Timeout fallback result:', result);
+              resolve(result);
             }).catch(() => {
+              console.log('[Superwall] Subscription check failed, assuming dismissed');
               resolve('dismissed');
             });
           }
-        }, 30000); // 30 second timeout
+        }, 5000); // 5 second timeout
       });
       
       // Present the paywall

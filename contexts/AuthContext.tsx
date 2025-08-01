@@ -77,7 +77,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         'notificationSettings', 
         'recoverySettings',
         'userInterests',
-        'hasCompletedOnboarding'
+        'hasCompletedOnboarding',
+        'onboardingContextSubscription'
       ]
       
       await AsyncStorage.multiRemove(generalKeysToRemove)
@@ -140,7 +141,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         'notificationSettings', 
         'recoverySettings',
         'userInterests',
-        'hasCompletedOnboarding'
+        'hasCompletedOnboarding',
+        'onboardingContextSubscription'
       ]
       
       await AsyncStorage.multiRemove(generalKeysToRemove)

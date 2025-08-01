@@ -10,11 +10,12 @@ const TEST_USER_EMAIL = 'unreachableslabs.testuser@gmail.com';
 export function useSuperwall() {
   const [isSubscribed, setIsSubscribed] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const [paywallResult, setPaywallResult] = useState<'purchased' | 'dismissed' | null>(null);
+  const [paywallResult, setPaywallResult] = useState<'purchased' | 'dismissed' | 'restored' | null>(null);
   const { user } = useAuth();
 
   // Check if current user is the test user
   const isTestUser = user?.email === TEST_USER_EMAIL;
+
 
   useEffect(() => {
     if (Platform.OS === 'web') {
@@ -55,7 +56,8 @@ export function useSuperwall() {
     }
   };
 
-  const showPaywall = async (triggerId: string): Promise<'purchased' | 'dismissed'> => {
+
+  const showPaywall = async (triggerId: string): Promise<'purchased' | 'dismissed' | 'restored'> => {
     if (isLoading || Platform.OS === 'web') return 'dismissed';
     
     // For test user, simulate dismissing paywall but still allow access
