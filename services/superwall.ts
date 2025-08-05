@@ -5,7 +5,7 @@ import { createSuperwallConfig } from '@/config/superwall';
 class SuperwallService {
   private static instance: SuperwallService;
   private initialized = false;
-  private paywallCallbacks: Map<string, (result: 'purchased' | 'dismissed' | 'restored') => void> = new Map();
+  private currentUserId: string | null = null;
 
   private constructor() {}
 
@@ -35,43 +35,83 @@ class SuperwallService {
       Superwall.configure(apiKey, options);
       
       this.initialized = true;
-      console.log('[Superwall] Initialized successfully');
+      if (__DEV__) {
+        console.log('[Superwall] Initialized successfully');
+      }
     } catch (error) {
       console.error('[Superwall] Initialization failed:', error);
     }
   }
 
+  /**
+   * Identifies a user with Superwall using their unique ID
+   * This should be called when a user logs in or when their identity is available
+   */
   async identifyUser(userId: string): Promise<void> {
-    if (!this.initialized) {
-      console.warn('[Superwall] Cannot identify user - not initialized');
-      return;
-    }
-
     try {
-      console.log('[Superwall] Identifying user:', userId);
+      if (!this.initialized) {
+        this.initialize();
+        // Wait for initialization to complete
+        await new Promise(resolve => setTimeout(resolve, 500));
+      }
+
+      if (__DEV__) {
+        console.log('[Superwall] Identifying user with ID:', userId);
+      }
+
       await Superwall.shared.identify(userId);
+      this.currentUserId = userId;
+
+      if (__DEV__) {
+        console.log('[Superwall] User identified successfully');
+      }
     } catch (error) {
       console.error('[Superwall] Failed to identify user:', error);
+      throw error;
     }
   }
 
+  /**
+   * Resets the Superwall user identity and clears all associated data
+   * This should be called when a user logs out
+   */
   async resetUser(): Promise<void> {
-    if (!this.initialized) {
-      console.warn('[Superwall] Cannot reset user - not initialized');
-      return;
-    }
-
     try {
-      console.log('[Superwall] Resetting user identity');
+      if (!this.initialized) {
+        if (__DEV__) {
+          console.log('[Superwall] Service not initialized, skipping reset');
+        }
+        return;
+      }
+
+      if (__DEV__) {
+        console.log('[Superwall] Resetting user data for user:', this.currentUserId);
+      }
+
       await Superwall.shared.reset();
+      this.currentUserId = null;
+
+      if (__DEV__) {
+        console.log('[Superwall] User data reset successfully');
+      }
     } catch (error) {
-      console.error('[Superwall] Failed to reset user:', error);
+      console.error('[Superwall] Failed to reset user data:', error);
+      throw error;
     }
+  }
+
+  /**
+   * Gets the currently identified user ID
+   */
+  getCurrentUserId(): string | null {
+    return this.currentUserId;
   }
 
   async presentPaywall(triggerId: string): Promise<void> {
     try {
-      console.log('[Superwall] Presenting paywall for trigger:', triggerId);
+      if (__DEV__) {
+        console.log('[Superwall] Presenting paywall for trigger:', triggerId);
+      }
       await Superwall.shared.register(triggerId);
     } catch (error) {
       console.error('[Superwall] Failed to present paywall:', error);
@@ -79,45 +119,45 @@ class SuperwallService {
     }
   }
 
-  async presentPaywallWithResult(triggerId: string): Promise<'purchased' | 'dismissed' | 'restored'> {
+  async presentPaywallWithResult(triggerId: string): Promise<'purchased' | 'dismissed'> {
     try {
-      console.log('[Superwall] Presenting paywall for trigger:', triggerId);
+      if (__DEV__) {
+        console.log('[Superwall] Presenting paywall for trigger:', triggerId);
+        console.log('[Superwall] Initialized status:', this.initialized);
+      }
+
+      if (!this.initialized) {
+        console.error('[Superwall] Service not initialized, calling initialize...');
+        this.initialize();
+        // Wait a bit for initialization
+        await new Promise(resolve => setTimeout(resolve, 1000));
+      }
       
-      // Create a promise that resolves when we get the result via events
-      const resultPromise = new Promise<'purchased' | 'dismissed' | 'restored'>((resolve) => {
-        // Store the callback for this trigger
-        this.paywallCallbacks.set(triggerId, resolve);
-        
-        // Set a timeout in case events don't fire
-        setTimeout(() => {
-          if (this.paywallCallbacks.has(triggerId)) {
-            this.paywallCallbacks.delete(triggerId);
-            console.log('[Superwall] Timeout - checking subscription status as fallback');
-            // Check subscription status to determine if purchase succeeded
-            this.getSubscriptionStatus().then(status => {
-              const result = status === SubscriptionStatus.ACTIVE ? 'purchased' : 'dismissed';
-              console.log('[Superwall] Timeout fallback result:', result);
-              resolve(result);
-            }).catch(() => {
-              console.log('[Superwall] Subscription check failed, assuming dismissed');
-              resolve('dismissed');
-            });
-          }
-        }, 5000); // 5 second timeout
-      });
+      // Actually present the paywall
+      if (__DEV__) {
+        console.log('[Superwall] Calling Superwall.shared.register with trigger:', triggerId);
+      }
       
-      // Present the paywall
       await Superwall.shared.register(triggerId);
       
-      // Wait for the result via events or timeout
-      const result = await resultPromise;
+      if (__DEV__) {
+        console.log('[Superwall] Paywall register call completed');
+      }
+
+      // Check subscription status after paywall interaction
+      
+      const subscriptionStatus = await this.getSubscriptionStatus();
+      const result = subscriptionStatus === SubscriptionStatus.ACTIVE ? 'purchased' : 'dismissed';
+      
+      if (__DEV__) {
+        console.log('[Superwall] Final subscription status:', subscriptionStatus);
+        console.log('[Superwall] Returning result:', result);
+      }
       
       return result;
       
     } catch (error) {
       console.error('[Superwall] Failed to present paywall:', error);
-      // Clean up callback on error
-      this.paywallCallbacks.delete(triggerId);
       return 'dismissed';
     }
   }
@@ -125,11 +165,11 @@ class SuperwallService {
   async getSubscriptionStatus(): Promise<SubscriptionStatus> {
     try {
       const status = await Superwall.shared.getSubscriptionStatus();
-      console.log('[Superwall] Current subscription status:', status);
+      console.log('[Superwall] Subscription status:', status);
       return status;
     } catch (error) {
       console.error('[Superwall] Failed to get subscription status:', error);
-      return SubscriptionStatus.UNKNOWN;
+      throw error;
     }
   }
 }
