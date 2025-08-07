@@ -167,7 +167,7 @@ export default function SavingsStatsScreen() {
                   ]}
                 >
                   <Text style={styles.speechText}>
-                    Here's what's waiting for you{'\n'}after one year with our help.
+                    Here's what's waiting for you after one year with our help.
                   </Text>
                 </Animated.View>
               </View>
@@ -333,14 +333,14 @@ const styles = StyleSheet.create({
   },
   statItem: {
     alignItems: 'center',
-    marginBottom: 50,
+    marginBottom: 40,
   },
   statNumber: {
-    fontSize: 48,
+    fontSize: 42,
     fontFamily: 'Hind_700Bold',
     fontWeight: 'bold',
     color: '#FFFFFF',
-    marginBottom: 8,
+    marginBottom: 0,
   },
   statLabel: {
     fontSize: 14,

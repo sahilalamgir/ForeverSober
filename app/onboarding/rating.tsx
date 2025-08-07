@@ -342,7 +342,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   speechSubtext: {
-    fontSize: 14,
+    fontSize: 16,
     fontFamily: 'Hind_700Bold',
     fontWeight: 'bold',
     color: '#FFFFFF',

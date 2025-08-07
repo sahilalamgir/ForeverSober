@@ -236,12 +236,11 @@ const styles = StyleSheet.create({
   },
   questionSection: {
     flex: 1,
-    justifyContent: 'space-between',
   },
   ottoQuestionContainer: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    marginBottom: 30,
+    marginBottom: 40,
   },
   ottoContainer: {
     marginRight: 16,
@@ -291,7 +290,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: '#0071F7',
     borderRadius: 16,
-    paddingVertical: 16,
+    paddingVertical: 12,
     paddingHorizontal: 24,
     backgroundColor: 'transparent',
   },

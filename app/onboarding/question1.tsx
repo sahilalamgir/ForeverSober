@@ -118,7 +118,7 @@ export default function Question1Screen() {
               <View style={styles.questionTextContainer}>
                 <View style={styles.speechBubble}>
                   <Text style={styles.questionText}>
-                    We ask about gender to tailor{'\n'}health insights.{'\n\n'}What's your gender?
+                    We ask about gender to tailor health insights.{'\n\n'}What's your gender?
                   </Text>
                 </View>
               </View>
@@ -283,7 +283,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: '#0071F7',
     borderRadius: 16,
-    paddingVertical: 20,
+    paddingVertical: 12,
     paddingHorizontal: 24,
     backgroundColor: 'transparent',
   },
