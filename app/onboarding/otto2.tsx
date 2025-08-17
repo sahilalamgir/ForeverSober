@@ -38,8 +38,7 @@ export default function Otto2Screen() {
       }),
       Animated.timing(bubbleAnim, {
         toValue: 1,
-        duration: 1200,
-        delay: 500,
+        duration: 1000,
         useNativeDriver: true,
       }),
     ]).start();
@@ -189,7 +188,7 @@ const styles = StyleSheet.create({
   },
   speechBubbleContainer: {
     alignItems: 'center',
-    marginBottom: 40,
+    marginBottom: 15,
   },
   speechBubble: {
     backgroundColor: 'transparent',
