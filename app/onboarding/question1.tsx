@@ -34,19 +34,6 @@ export default function Question1Screen() {
     }).start();
   }, []);
 
-  const handleNext = async () => {
-    if (!selectedGender) return;
-    
-    try {
-      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch (error) {
-      // Haptics not available, continue
-    }
-    
-    // Save gender to storage
-    await saveOnboardingField('gender', selectedGender);
-    router.push("/onboarding/question2");
-  };
 
   const handleBack = async () => {
     try {
@@ -57,8 +44,23 @@ export default function Question1Screen() {
     router.back();
   };
 
-  const handleOptionSelect = (option: string) => {
+  const handleOptionSelect = async (option: string) => {
     setSelectedGender(option);
+    
+    // Auto-navigate after selection
+    try {
+      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    } catch (error) {
+      // Haptics not available, continue
+    }
+    
+    // Save gender to storage
+    await saveOnboardingField('gender', option);
+    
+    // Small delay for visual feedback
+    setTimeout(() => {
+      router.push("/onboarding/question2");
+    }, 100);
   };
 
   return (
@@ -149,30 +151,6 @@ export default function Question1Screen() {
             </View>
           </Animated.View>
 
-          {/* Next Button */}
-          <Animated.View
-            style={[
-              styles.buttonSection,
-              { opacity: fadeAnim },
-            ]}
-          >
-            <TouchableOpacity
-              style={[
-                styles.nextButton,
-                selectedGender ? styles.nextButtonActive : styles.nextButtonInactive,
-              ]}
-              onPress={handleNext}
-              activeOpacity={0.8}
-              disabled={!selectedGender}
-            >
-              <LinearGradient
-                colors={selectedGender ? ['#0071F7', '#0071F7'] : ['#4A5568', '#4A5568']}
-                style={styles.buttonGradient}
-              >
-                <Text style={styles.buttonText}>Next</Text>
-              </LinearGradient>
-            </TouchableOpacity>
-          </Animated.View>
         </View>
       </SafeAreaView>
     </View>

@@ -40,18 +40,6 @@ export default function Question11Screen() {
     }).start();
   }, []);
 
-  const handleNext = async () => {
-    if (!selectedTrigger) return;
-    
-    try {
-      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch (error) {
-      // Haptics not available, continue
-    }
-    // Save trigger to storage
-    await saveOnboardingField('drinkingTriggers', selectedTrigger);
-    router.push("/onboarding/question12");
-  };
 
   const handleBack = async () => {
     try {
@@ -62,8 +50,23 @@ export default function Question11Screen() {
     router.back();
   };
 
-  const handleOptionSelect = (option: string) => {
+  const handleOptionSelect = async (option: string) => {
     setSelectedTrigger(option);
+    
+    // Auto-navigate after selection
+    try {
+      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    } catch (error) {
+      // Haptics not available, continue
+    }
+    
+    // Save trigger to storage
+    await saveOnboardingField('drinkingTriggers', option);
+    
+    // Small delay for visual feedback
+    setTimeout(() => {
+      router.push("/onboarding/question12");
+    }, 100);
   };
 
   return (
@@ -154,30 +157,6 @@ export default function Question11Screen() {
             </View>
           </Animated.View>
 
-          {/* Next Button */}
-          <Animated.View
-            style={[
-              styles.buttonSection,
-              { opacity: fadeAnim },
-            ]}
-          >
-            <TouchableOpacity
-              style={[
-                styles.nextButton,
-                selectedTrigger ? styles.nextButtonActive : styles.nextButtonInactive,
-              ]}
-              onPress={handleNext}
-              activeOpacity={0.8}
-              disabled={!selectedTrigger}
-            >
-              <LinearGradient
-                colors={selectedTrigger ? ['#0071F7', '#0071F7'] : ['#4A5568', '#4A5568']}
-                style={styles.buttonGradient}
-              >
-                <Text style={styles.buttonText}>Next</Text>
-              </LinearGradient>
-            </TouchableOpacity>
-          </Animated.View>
         </View>
       </SafeAreaView>
     </View>

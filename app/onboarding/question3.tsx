@@ -34,19 +34,6 @@ export default function Question3Screen() {
     }).start();
   }, []);
 
-  const handleNext = async () => {
-    if (!selectedRelationship) return;
-    
-    try {
-      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch (error) {
-      // Haptics not available, continue
-    }
-    
-    // Save relationship status to storage
-    await saveOnboardingField('relationshipStatus', selectedRelationship);
-    router.push("/onboarding/question4");
-  };
 
   const handleBack = async () => {
     try {
@@ -57,8 +44,23 @@ export default function Question3Screen() {
     router.back();
   };
 
-  const handleOptionSelect = (option: string) => {
+  const handleOptionSelect = async (option: string) => {
     setSelectedRelationship(option);
+    
+    // Auto-navigate after selection
+    try {
+      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    } catch (error) {
+      // Haptics not available, continue
+    }
+    
+    // Save relationship status to storage
+    await saveOnboardingField('relationshipStatus', option);
+    
+    // Small delay for visual feedback
+    setTimeout(() => {
+      router.push("/onboarding/question4");
+    }, 100);
   };
 
   return (
@@ -149,30 +151,6 @@ export default function Question3Screen() {
             </View>
           </Animated.View>
 
-          {/* Next Button */}
-          <Animated.View
-            style={[
-              styles.buttonSection,
-              { opacity: fadeAnim },
-            ]}
-          >
-            <TouchableOpacity
-              style={[
-                styles.nextButton,
-                selectedRelationship ? styles.nextButtonActive : styles.nextButtonInactive,
-              ]}
-              onPress={handleNext}
-              activeOpacity={0.8}
-              disabled={!selectedRelationship}
-            >
-              <LinearGradient
-                colors={selectedRelationship ? ['#0071F7', '#0071F7'] : ['#4A5568', '#4A5568']}
-                style={styles.buttonGradient}
-              >
-                <Text style={styles.buttonText}>Next</Text>
-              </LinearGradient>
-            </TouchableOpacity>
-          </Animated.View>
         </View>
       </SafeAreaView>
     </View>

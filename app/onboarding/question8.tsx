@@ -40,18 +40,6 @@ export default function Question8Screen() {
     }).start();
   }, []);
 
-  const handleNext = async () => {
-    if (!selectedFear) return;
-    
-    try {
-      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch (error) {
-      // Haptics not available, continue
-    }
-    // Save fear to storage
-    await saveOnboardingField('concerns', selectedFear);
-    router.push("/onboarding/personalization-intro");
-  };
 
   const handleBack = async () => {
     try {
@@ -62,8 +50,23 @@ export default function Question8Screen() {
     router.back();
   };
 
-  const handleOptionSelect = (option: string) => {
+  const handleOptionSelect = async (option: string) => {
     setSelectedFear(option);
+    
+    // Auto-navigate after selection
+    try {
+      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    } catch (error) {
+      // Haptics not available, continue
+    }
+    
+    // Save fear to storage
+    await saveOnboardingField('concerns', option);
+    
+    // Small delay for visual feedback
+    setTimeout(() => {
+      router.push("/onboarding/personalization-intro");
+    }, 100);
   };
 
   return (
@@ -154,30 +157,6 @@ export default function Question8Screen() {
             </View>
           </Animated.View>
 
-          {/* Next Button */}
-          <Animated.View
-            style={[
-              styles.buttonSection,
-              { opacity: fadeAnim },
-            ]}
-          >
-            <TouchableOpacity
-              style={[
-                styles.nextButton,
-                selectedFear ? styles.nextButtonActive : styles.nextButtonInactive,
-              ]}
-              onPress={handleNext}
-              activeOpacity={0.8}
-              disabled={!selectedFear}
-            >
-              <LinearGradient
-                colors={selectedFear ? ['#0071F7', '#0071F7'] : ['#4A5568', '#4A5568']}
-                style={styles.buttonGradient}
-              >
-                <Text style={styles.buttonText}>Next</Text>
-              </LinearGradient>
-            </TouchableOpacity>
-          </Animated.View>
         </View>
       </SafeAreaView>
     </View>

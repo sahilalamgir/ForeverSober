@@ -40,18 +40,6 @@ export default function Question6Screen() {
     }).start();
   }, []);
 
-  const handleNext = async () => {
-    if (!selectedChallenge) return;
-    
-    try {
-      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch (error) {
-      // Haptics not available, continue
-    }
-    // Save challenge to storage
-    await saveOnboardingField('challenges', selectedChallenge);
-    router.push("/onboarding/question7");
-  };
 
   const handleBack = async () => {
     try {
@@ -62,8 +50,23 @@ export default function Question6Screen() {
     router.back();
   };
 
-  const handleOptionSelect = (option: string) => {
+  const handleOptionSelect = async (option: string) => {
     setSelectedChallenge(option);
+    
+    // Auto-navigate after selection
+    try {
+      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    } catch (error) {
+      // Haptics not available, continue
+    }
+    
+    // Save challenge to storage
+    await saveOnboardingField('challenges', option);
+    
+    // Small delay for visual feedback
+    setTimeout(() => {
+      router.push("/onboarding/question7");
+    }, 100);
   };
 
   return (
@@ -154,30 +157,6 @@ export default function Question6Screen() {
             </View>
           </Animated.View>
 
-          {/* Next Button */}
-          <Animated.View
-            style={[
-              styles.buttonSection,
-              { opacity: fadeAnim },
-            ]}
-          >
-            <TouchableOpacity
-              style={[
-                styles.nextButton,
-                selectedChallenge ? styles.nextButtonActive : styles.nextButtonInactive,
-              ]}
-              onPress={handleNext}
-              activeOpacity={0.8}
-              disabled={!selectedChallenge}
-            >
-              <LinearGradient
-                colors={selectedChallenge ? ['#0071F7', '#0071F7'] : ['#4A5568', '#4A5568']}
-                style={styles.buttonGradient}
-              >
-                <Text style={styles.buttonText}>Next</Text>
-              </LinearGradient>
-            </TouchableOpacity>
-          </Animated.View>
         </View>
       </SafeAreaView>
     </View>

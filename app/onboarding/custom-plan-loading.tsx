@@ -23,7 +23,6 @@ export default function CustomPlanLoadingScreen() {
   const slideAnim = useRef(new Animated.Value(30)).current;
   const bubbleAnim = useRef(new Animated.Value(0)).current;
   const loadingAnim = useRef(new Animated.Value(0)).current;
-  const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
     // Entrance animation
@@ -53,21 +52,14 @@ export default function CustomPlanLoadingScreen() {
         duration: 10000, // 10 seconds
         useNativeDriver: false,
       }).start(() => {
-        setIsLoaded(true);
+        // Auto-navigate after loading completes
+        setTimeout(() => {
+          router.push("/onboarding/plan-confirmation");
+        }, 500);
       });
     }, 1500);
   }, []);
 
-  const handleNext = async () => {
-    if (!isLoaded) return;
-    
-    try {
-      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch (error) {
-      // Haptics not available, continue
-    }
-    router.push("/onboarding/plan-confirmation");
-  };
 
   const handleBack = async () => {
     try {
@@ -184,33 +176,6 @@ export default function CustomPlanLoadingScreen() {
             </View>
           </Animated.View>
 
-          {/* Button Section */}
-          <Animated.View
-            style={[
-              styles.buttonSection,
-              {
-                opacity: fadeAnim,
-                transform: [{ translateY: slideAnim }],
-              },
-            ]}
-          >
-            <TouchableOpacity
-              style={[
-                styles.nextButton,
-                isLoaded ? styles.nextButtonActive : styles.nextButtonInactive,
-              ]}
-              onPress={handleNext}
-              activeOpacity={0.8}
-              disabled={!isLoaded}
-            >
-              <LinearGradient
-                colors={isLoaded ? ['#0071F7', '#0071F7'] : ['#4A5568', '#4A5568']}
-                style={styles.buttonGradient}
-              >
-                <Text style={styles.buttonText}>Next</Text>
-              </LinearGradient>
-            </TouchableOpacity>
-          </Animated.View>
         </View>
       </SafeAreaView>
     </View>
