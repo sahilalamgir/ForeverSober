@@ -51,7 +51,7 @@ export default function Otto2Screen() {
     } catch (error) {
       // Haptics not available, continue
     }
-    router.push("/onboarding/otto3");
+    router.push("/onboarding/question1");
   };
 
   const handleBack = async () => {
@@ -114,7 +114,7 @@ export default function Otto2Screen() {
             >
               <View style={styles.speechBubble}>
                 <Text style={styles.speechText}>
-                  By downloading this app, you already took your first step toward change.
+                  I just have a few questions for you and we can get started!
                 </Text>
               </View>
               <View style={styles.speechTail} />
@@ -149,7 +149,7 @@ export default function Otto2Screen() {
                 colors={['#0071F7', '#0071F7']}
                 style={styles.buttonGradient}
               >
-                <Text style={styles.buttonText}>Nice!</Text>
+                <Text style={styles.buttonText}>Let's do this!</Text>
               </LinearGradient>
             </TouchableOpacity>
           </Animated.View>
