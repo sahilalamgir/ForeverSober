@@ -38,8 +38,7 @@ export default function PlanConfirmationScreen() {
       }),
       Animated.timing(bubbleAnim, {
         toValue: 1,
-        duration: 1200,
-        delay: 500,
+        duration: 1000,
         useNativeDriver: true,
       }),
     ]).start();
