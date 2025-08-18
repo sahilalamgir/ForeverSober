@@ -7,6 +7,7 @@ import {
   Image,
   Text,
   TouchableOpacity,
+  Alert,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -14,6 +15,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
+import * as StoreReview from "expo-store-review";
 
 const { height } = Dimensions.get("window");
 
@@ -57,8 +59,46 @@ export default function CustomPlanLoadingScreen() {
         }, 500);
       });
     }, 1500);
+
+    // Show rating popup after 2 seconds
+    const ratingTimer = setTimeout(() => {
+      showRatingPopup();
+    }, 2000);
+
+    return () => clearTimeout(ratingTimer);
   }, []);
 
+
+  const showRatingPopup = async () => {
+    try {
+      // Check if in-app review is available
+      const isAvailable = await StoreReview.isAvailableAsync();
+      
+      if (isAvailable) {
+        // Request the native in-app review
+        await StoreReview.requestReview();
+      } else {
+        // Fallback: Show alert directing to store
+        Alert.alert(
+          "Rate ForeverSober",
+          "Would you like to rate ForeverSober in the App Store?",
+          [
+            { text: "Not Now", style: "cancel" },
+            { 
+              text: "Rate App", 
+              onPress: () => {
+                // This would open the App Store for rating
+                // The exact URL would need to be configured for your app
+                console.log("Opening App Store for rating");
+              }
+            },
+          ]
+        );
+      }
+    } catch (error) {
+      console.error("Error requesting review:", error);
+    }
+  };
 
   const handleBack = async () => {
     try {

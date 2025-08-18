@@ -7,7 +7,6 @@ import {
   Image,
   Text,
   TouchableOpacity,
-  Alert,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -15,18 +14,18 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
-import * as StoreReview from "expo-store-review";
 import { useOnboarding } from "@/contexts/OnboardingContext";
 
 const { height } = Dimensions.get("window");
 
-export default function RatingScreen() {
+export default function AppFeaturesScreen() {
   const router = useRouter();
   const { setIsOnboarded } = useOnboarding();
   const [canContinue, setCanContinue] = useState(false);
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(30)).current;
   const bubbleAnim = useRef(new Animated.Value(0)).current;
+  const featuresAnim = useRef(new Animated.Value(0)).current;
   const progressAnim = useRef(new Animated.Value(0.875)).current; // Start at 7/8
 
   useEffect(() => {
@@ -49,8 +48,14 @@ export default function RatingScreen() {
       }),
     ]).start();
 
-    // Show rating popup immediately
-    showRatingPopup();
+    // Animate features list after entrance
+    setTimeout(() => {
+      Animated.timing(featuresAnim, {
+        toValue: 1,
+        duration: 800,
+        useNativeDriver: true,
+      }).start();
+    }, 500);
     
     // Enable continue button after 1 second
     const enableContinueTimer = setTimeout(() => {
@@ -58,38 +63,7 @@ export default function RatingScreen() {
     }, 1000);
 
     return () => clearTimeout(enableContinueTimer);
-  }, [bubbleAnim, fadeAnim, slideAnim]);
-
-  const showRatingPopup = async () => {
-    try {
-      // Check if in-app review is available
-      const isAvailable = await StoreReview.isAvailableAsync();
-      
-      if (isAvailable) {
-        // Request the native in-app review
-        await StoreReview.requestReview();
-      } else {
-        // Fallback: Show alert directing to store
-        Alert.alert(
-          "Rate SOBR",
-          "Would you like to rate SOBR in the App Store?",
-          [
-            { text: "Not Now", style: "cancel" },
-            { 
-              text: "Rate App", 
-              onPress: () => {
-                // This would open the App Store for rating
-                // The exact URL would need to be configured for your app
-                console.log("Opening App Store for rating");
-              }
-            },
-          ]
-        );
-      }
-    } catch (error) {
-      console.error("Error requesting review:", error);
-    }
-  };
+  }, [bubbleAnim, fadeAnim, slideAnim, featuresAnim]);
 
   const handleContinue = async () => {
     if (!canContinue) return;
@@ -208,26 +182,61 @@ export default function RatingScreen() {
                   ]}
                 >
                   <Text style={styles.speechText}>
-                    ForeverSober is dedicated to assisting individuals just like you.
-                  </Text>
-                  <Text style={styles.speechSubtext}>
-                    Rating us would help us help more individuals experiencing this problem.
+                    Here's how we will help you quit drinking.
                   </Text>
                 </Animated.View>
               </View>
             </View>
           </Animated.View>
 
-          {/* Button Section */}
+          {/* Features List Section */}
           <Animated.View
             style={[
-              styles.buttonSection,
+              styles.featuresSection,
               {
-                opacity: fadeAnim,
+                opacity: featuresAnim,
                 transform: [{ translateY: slideAnim }],
               },
             ]}
           >
+            <View style={styles.feature}>
+              <Ionicons name="timer-outline" size={20} color="#0071F7" />
+              <Text style={styles.featureText}>Sobriety Timer - Track your progress</Text>
+            </View>
+            <View style={styles.feature}>
+              <Ionicons name="checkmark-circle-outline" size={20} color="#0071F7" />
+              <Text style={styles.featureText}>Daily Tasks - Personalized activities</Text>
+            </View>
+            <View style={styles.feature}>
+              <Ionicons name="book-outline" size={20} color="#0071F7" />
+              <Text style={styles.featureText}>Daily Journal - Track mood & cravings</Text>
+            </View>
+            <View style={styles.feature}>
+              <Ionicons name="school-outline" size={20} color="#0071F7" />
+              <Text style={styles.featureText}>Learning Modules - Recovery education</Text>
+            </View>
+            <View style={styles.feature}>
+              <Ionicons name="heart-outline" size={20} color="#0071F7" />
+              <Text style={styles.featureText}>Motivation Hub - Inspiring content</Text>
+            </View>
+            <View style={styles.feature}>
+              <Ionicons name="alert-circle-outline" size={20} color="#0071F7" />
+              <Text style={styles.featureText}>Panic Button - Emergency support</Text>
+            </View>
+          </Animated.View>
+
+        </View>
+
+        {/* Button Section - Fixed at Bottom */}
+        <Animated.View
+          style={[
+            styles.buttonSection,
+            {
+              opacity: fadeAnim,
+              transform: [{ translateY: slideAnim }],
+            },
+          ]}
+        >
             <TouchableOpacity
               style={[styles.continueButton, !canContinue && styles.buttonDisabled]}
               onPress={handleContinue}
@@ -243,8 +252,7 @@ export default function RatingScreen() {
                 </Text>
               </LinearGradient>
             </TouchableOpacity>
-          </Animated.View>
-        </View>
+        </Animated.View>
       </SafeAreaView>
     </View>
   );
@@ -293,7 +301,7 @@ const styles = StyleSheet.create({
     borderRadius: 2,
   },
   topSection: {
-    marginBottom: 60,
+    marginBottom: 30,
   },
   ottoQuestionContainer: {
     flexDirection: 'row',
@@ -348,9 +356,27 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     opacity: 0.8,
   },
+  featuresSection: {
+    flex: 1,
+    paddingVertical: 20,
+  },
+  feature: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 16,
+    paddingLeft: 20,
+  },
+  featureText: {
+    fontSize: 16,
+    fontFamily: 'Hind_700Bold',
+    fontWeight: 'bold',
+    color: '#FFFFFF',
+    marginLeft: 12,
+  },
   buttonSection: {
     width: '100%',
     alignItems: 'center',
+    paddingBottom: 20,
   },
   continueButton: {
     width: '100%',
