@@ -26,7 +26,7 @@ export default function AppFeaturesScreen() {
   const slideAnim = useRef(new Animated.Value(30)).current;
   const bubbleAnim = useRef(new Animated.Value(0)).current;
   const featuresAnim = useRef(new Animated.Value(0)).current;
-  const progressAnim = useRef(new Animated.Value(0.875)).current; // Start at 7/8
+  const progressAnim = useRef(new Animated.Value(0)).current; // Start at 0 for animation
 
   useEffect(() => {
     // Entrance animation
@@ -128,13 +128,19 @@ export default function AppFeaturesScreen() {
           <View style={styles.progressSection}>
             <Text style={styles.sectionTitle}>Custom Plan</Text>
             <View style={styles.progressBar}>
+              <View style={[styles.progressSegment, styles.filledSegment]} />
+              <View style={styles.progressDivider} />
+              <View style={[styles.progressSegment, styles.filledSegment]} />
+              <View style={styles.progressDivider} />
+              <View style={[styles.progressSegment, styles.filledSegment]} />
+              <View style={styles.progressDivider} />
               <Animated.View 
                 style={[
-                  styles.progressFill,
+                  styles.progressSegment,
                   {
-                    width: progressAnim.interpolate({
+                    backgroundColor: progressAnim.interpolate({
                       inputRange: [0, 1],
-                      outputRange: ['0%', '100%'],
+                      outputRange: ['rgba(255, 255, 255, 0.2)', '#0071F7'],
                     }),
                   }
                 ]} 
@@ -204,6 +210,10 @@ export default function AppFeaturesScreen() {
               <Text style={styles.featureText}>Sobriety Timer - Track your progress</Text>
             </View>
             <View style={styles.feature}>
+              <Ionicons name="cash-outline" size={20} color="#0071F7" />
+              <Text style={styles.featureText}>Money Saved Calculator - See your savings</Text>
+            </View>
+            <View style={styles.feature}>
               <Ionicons name="checkmark-circle-outline" size={20} color="#0071F7" />
               <Text style={styles.featureText}>Daily Tasks - Personalized activities</Text>
             </View>
@@ -225,18 +235,16 @@ export default function AppFeaturesScreen() {
             </View>
           </Animated.View>
 
-        </View>
-
-        {/* Button Section - Fixed at Bottom */}
-        <Animated.View
-          style={[
-            styles.buttonSection,
-            {
-              opacity: fadeAnim,
-              transform: [{ translateY: slideAnim }],
-            },
-          ]}
-        >
+          {/* Button Section */}
+          <Animated.View
+            style={[
+              styles.buttonSection,
+              {
+                opacity: fadeAnim,
+                transform: [{ translateY: slideAnim }],
+              },
+            ]}
+          >
             <TouchableOpacity
               style={[styles.continueButton, !canContinue && styles.buttonDisabled]}
               onPress={handleContinue}
@@ -252,7 +260,8 @@ export default function AppFeaturesScreen() {
                 </Text>
               </LinearGradient>
             </TouchableOpacity>
-        </Animated.View>
+          </Animated.View>
+        </View>
       </SafeAreaView>
     </View>
   );
@@ -290,15 +299,23 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   progressBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    height: 4,
+  },
+  progressSegment: {
+    flex: 1,
     height: 4,
     backgroundColor: 'rgba(255, 255, 255, 0.2)',
     borderRadius: 2,
-    overflow: 'hidden',
   },
-  progressFill: {
-    height: '100%',
+  filledSegment: {
     backgroundColor: '#0071F7',
-    borderRadius: 2,
+  },
+  progressDivider: {
+    width: 8,
+    height: 4,
+    backgroundColor: 'transparent',
   },
   topSection: {
     marginBottom: 30,
@@ -346,7 +363,6 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#FFFFFF',
     lineHeight: 22,
-    marginBottom: 12,
   },
   speechSubtext: {
     fontSize: 16,
@@ -357,8 +373,7 @@ const styles = StyleSheet.create({
     opacity: 0.8,
   },
   featuresSection: {
-    flex: 1,
-    paddingVertical: 20,
+    marginBottom: 40,
   },
   feature: {
     flexDirection: 'row',
@@ -376,7 +391,6 @@ const styles = StyleSheet.create({
   buttonSection: {
     width: '100%',
     alignItems: 'center',
-    paddingBottom: 20,
   },
   continueButton: {
     width: '100%',
