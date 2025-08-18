@@ -380,13 +380,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 16,
     paddingLeft: 20,
+    paddingRight: 20,
   },
   featureText: {
+    flex: 1,
     fontSize: 16,
     fontFamily: 'Hind_700Bold',
     fontWeight: 'bold',
     color: '#FFFFFF',
     marginLeft: 12,
+    flexWrap: 'wrap',
   },
   buttonSection: {
     width: '100%',
