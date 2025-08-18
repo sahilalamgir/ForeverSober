@@ -139,7 +139,7 @@ export default function PlanConfirmationScreen() {
                   Based on your answers, ForeverSober is the right fit for you.
                 </Text>
                 <Text style={styles.speechTextNormal}>
-                  {'\n'}We built this app for people exactly like you.{'\n\n'}Deciding to change your relationship with alcohol isn't easy, but it's one of the most powerful choices you'll ever make.
+                  {'\n'}You're taking control of your life in a way that requires real strength and courage.{'\n\n'}This journey isn't easy, but it's one of the most powerful choices you'll ever make.
                 </Text>
               </View>
             </Animated.View>
