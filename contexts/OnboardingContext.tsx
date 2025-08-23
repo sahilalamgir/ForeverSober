@@ -5,7 +5,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useSuperwall } from '@/hooks/useSuperwall';
 
 // Apple reviewer test account (same as in useSuperwall)
-const REVIEWER_EMAIL = 'unreachableslabs.testuser@gmail.com';
+const REVIEWER_EMAIL = 'unreachablelabs@gmail.com';
 
 type OnboardingContextType = {
   isOnboarded: boolean;

@@ -141,9 +141,7 @@ export const OttoModal = ({
             <ThemedText style={styles.modalTitle}>{title}</ThemedText>
 
             {/* Message */}
-            <View style={styles.messageContainer}>
-              <ThemedText style={styles.message}>{message}</ThemedText>
-            </View>
+            <ThemedText style={styles.message}>{message}</ThemedText>
 
             {/* Action Buttons */}
             {showCancelButton ? (
@@ -229,7 +227,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     width: "100%",
     maxWidth: 380,
-    padding: 32,
+    padding: 28,
     alignItems: "center",
     shadowColor: "#3B82F6",
     shadowOffset: { width: 0, height: 20 },
@@ -241,7 +239,7 @@ const styles = StyleSheet.create({
   },
   imageContainer: {
     alignItems: "center",
-    marginBottom: 24,
+    marginBottom: 20,
     position: "relative",
   },
   imageGlow: {
@@ -262,26 +260,31 @@ const styles = StyleSheet.create({
     fontFamily: "Geologica",
     color: "#FFFFFF",
     fontWeight: "800",
-    marginBottom: 16,
+    marginBottom: 20,
     textAlign: "center",
     letterSpacing: 0.5,
   },
   messageContainer: {
-    backgroundColor: "rgba(59, 130, 246, 0.1)",
-    borderRadius: 18,
-    padding: 20,
-    marginBottom: 28,
+    backgroundColor: "rgba(59, 130, 246, 0.15)",
+    borderRadius: 16,
+    padding: 18,
+    marginBottom: 32,
     borderWidth: 1,
-    borderColor: "rgba(59, 130, 246, 0.3)",
+    borderColor: "rgba(59, 130, 246, 0.25)",
+    width: "100%",
+    alignItems: "center",
   },
   message: {
     fontSize: 16,
     fontFamily: "RethinkSans",
-    color: "#FFFFFF",
+    color: "#E2E8F0",
     fontWeight: "500",
     textAlign: "center",
     lineHeight: 24,
     letterSpacing: 0.3,
+    marginBottom: 32,
+    paddingHorizontal: 8,
+    opacity: 0.9,
   },
   buttonContainer: {
     flexDirection: "row",

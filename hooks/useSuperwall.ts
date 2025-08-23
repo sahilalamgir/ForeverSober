@@ -12,7 +12,7 @@ export function useSuperwall() {
   const { user } = useAuth();
 
   // Apple reviewer test account
-  const REVIEWER_EMAIL = 'unreachableslabs.testuser@gmail.com';
+  const REVIEWER_EMAIL = 'unreachablelabs@gmail.com';
 
   /**
    * Checks if current user is the Apple reviewer test account

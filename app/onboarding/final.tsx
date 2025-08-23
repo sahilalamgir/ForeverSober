@@ -9,10 +9,13 @@ import { useState, useEffect, useRef } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { useSuperwall } from '@/hooks/useSuperwall';
 import { useAuth } from '@/contexts/AuthContext';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import WelcomeScreen from '@/components/WelcomeScreen';
 
 const { height } = Dimensions.get('window');
 
 const TEST_USER_EMAIL = 'unreachableslabs.testuser@gmail.com';
+const WELCOME_SCREEN_SHOWN_KEY = 'welcomeScreenShown';
 
 export default function FinalScreen() {
   const { checkSubscriptionStatus, setHasActiveSubscriptionDirectly } = useOnboarding();
@@ -21,6 +24,7 @@ export default function FinalScreen() {
   const router = useRouter();
   const [checkingSubscription, setCheckingSubscription] = useState(false);
   const [processingPayment, setProcessingPayment] = useState(false);
+  const [showWelcome, setShowWelcome] = useState(false);
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(30)).current;
   
@@ -108,17 +112,26 @@ export default function FinalScreen() {
       
       if (result === 'purchased') {
         if (__DEV__) {
-          console.log('✅ [Final] Purchase successful, navigating immediately...');
+          console.log('✅ [Final] Purchase successful, checking if first time...');
         }
         
-        // Navigate immediately
-        router.replace('/(tabs)');
+        // Check if this is the user's first subscription
+        const hasShownWelcome = await AsyncStorage.getItem(`${WELCOME_SCREEN_SHOWN_KEY}_${user?.id}`);
+        
+        if (!hasShownWelcome) {
+          // First time subscriber - show welcome screen
+          await AsyncStorage.setItem(`${WELCOME_SCREEN_SHOWN_KEY}_${user?.id}`, 'true');
+          setShowWelcome(true);
+        } else {
+          // Returning subscriber - go directly to main app
+          router.replace('/(tabs)');
+        }
       } else if (result === 'restored') {
         if (__DEV__) {
           console.log('✅ [Final] Purchases restored, navigating immediately...');
         }
         
-        // Navigate immediately
+        // For restored purchases, always go directly to main app
         router.replace('/(tabs)');
       } else {
         if (__DEV__) {
@@ -132,6 +145,21 @@ export default function FinalScreen() {
     }
   };
 
+  const handleWelcomeContinue = () => {
+    setShowWelcome(false);
+    router.replace('/(tabs)');
+  };
+
+  // Show welcome screen if user just made their first purchase
+  if (showWelcome) {
+    const userName = user?.email?.split('@')[0] || user?.user_metadata?.name || 'Champion';
+    return (
+      <WelcomeScreen 
+        userName={userName}
+        onContinue={handleWelcomeContinue}
+      />
+    );
+  }
 
   return (
     <View style={styles.container}>
