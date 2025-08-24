@@ -63,7 +63,7 @@ export default function CustomPlanLoadingScreen() {
     // Show rating popup after 2 seconds
     const ratingTimer = setTimeout(() => {
       showRatingPopup();
-    }, 2000);
+    }, 3000);
 
     return () => clearTimeout(ratingTimer);
   }, []);

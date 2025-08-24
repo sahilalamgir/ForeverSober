@@ -123,7 +123,7 @@ export default function WelcomeScreen({ userName = "User", onContinue }: Welcome
                 colors={['#0071F7', '#0071F7']}
                 style={styles.buttonGradient}
               >
-                <Text style={styles.buttonText}>Let's do it</Text>
+                <Text style={styles.buttonText}>Let's do it!</Text>
               </LinearGradient>
             </TouchableOpacity>
           </Animated.View>
@@ -203,7 +203,7 @@ const styles = StyleSheet.create({
   messageText: {
     fontSize: 16,
     fontFamily: 'Hind_700Bold',
-    fontWeight: 'bold',
+    fontWeight: 'normal',
     color: '#FFFFFF',
     textAlign: 'center',
     lineHeight: 24,
