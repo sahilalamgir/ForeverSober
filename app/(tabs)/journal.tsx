@@ -117,7 +117,7 @@ export default function JournalScreen() {
       } else {
         // Reset to defaults for new entry
         setMood(3);
-        setCravingLevel(0);
+        setCravingLevel(3);
         setDrinksToday(0);
         setJournalText("");
         setGratitudeItems(["", "", ""]);
