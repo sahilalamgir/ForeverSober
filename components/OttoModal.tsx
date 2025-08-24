@@ -227,6 +227,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     width: "100%",
     maxWidth: 380,
+    maxHeight: "85%",
     padding: 28,
     alignItems: "center",
     shadowColor: "#3B82F6",
@@ -239,7 +240,7 @@ const styles = StyleSheet.create({
   },
   imageContainer: {
     alignItems: "center",
-    marginBottom: 20,
+    marginBottom: 16,
     position: "relative",
   },
   imageGlow: {
@@ -252,8 +253,9 @@ const styles = StyleSheet.create({
     left: -10,
   },
   ottoImage: {
-    width: 120,
-    height: 120,
+    width: 100,
+    height: 100,
+    resizeMode: "contain",
   },
   modalTitle: {
     fontSize: 24,

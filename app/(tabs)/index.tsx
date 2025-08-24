@@ -12,7 +12,7 @@ import { Animated } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Haptics from "expo-haptics";
 import { MotivationModal } from "@/components/MotivationModal";
-import { useAlert } from "@/components/AlertProvider";
+import { OttoModal } from "@/components/OttoModal";
 
 // Import existing components
 import { WelcomeHeader } from "@/components/home/WelcomeHeader";
@@ -22,12 +22,12 @@ const { width } = Dimensions.get("window");
 
 export default function HomeScreen() {
   const { user } = useAuth();
-  const { showAlert, hideAlert } = useAlert();
   const [sobrietyStartTime, setSobrietyStartTime] = useState<Date | null>(null);
   const [currentTime, setCurrentTime] = useState(new Date());
   const [costPerDrink, setCostPerDrink] = useState(12);
   const [drinksPerDay, setDrinksPerDay] = useState(3);
   const [showMotivationModal, setShowMotivationModal] = useState(false);
+  const [showResetModal, setShowResetModal] = useState(false);
   const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [tempCostPerDrink, setTempCostPerDrink] = useState(12);
   const [tempDrinksPerDay, setTempDrinksPerDay] = useState(3);
@@ -98,55 +98,36 @@ export default function HomeScreen() {
 
   const resetSobrietyTimer = async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    setShowResetModal(true);
+  };
 
-    showAlert({
-      title: "🔄 Reset Your Journey",
-      message: "This will reset your sobriety timer to start fresh. Your commitment to recovery continues, and every new beginning is a chance to succeed.",
-      type: "confirm",
-      buttons: [
-        {
-          text: "Cancel",
-          style: "cancel",
-        },
-        {
-          text: "Reset Timer",
-          style: "destructive",
-          onPress: async () => {
-            try {
-              const now = new Date();
-              setSobrietyStartTime(now);
-              await AsyncStorage.setItem("sobrietyStartTime", now.toISOString());
+  const handleResetConfirm = async () => {
+    try {
+      const now = new Date();
+      setSobrietyStartTime(now);
+      await AsyncStorage.setItem("sobrietyStartTime", now.toISOString());
 
-              // Button animation
-              Animated.sequence([
-                Animated.timing(resetButtonScale, {
-                  toValue: 0.92,
-                  duration: 150,
-                  useNativeDriver: true,
-                }),
-                Animated.spring(resetButtonScale, {
-                  toValue: 1,
-                  friction: 4,
-                  tension: 100,
-                  useNativeDriver: true,
-                }),
-              ]).start();
+      // Button animation
+      Animated.sequence([
+        Animated.timing(resetButtonScale, {
+          toValue: 0.92,
+          duration: 150,
+          useNativeDriver: true,
+        }),
+        Animated.spring(resetButtonScale, {
+          toValue: 1,
+          friction: 4,
+          tension: 100,
+          useNativeDriver: true,
+        }),
+      ]).start();
 
-              Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-              hideAlert?.();
-            } catch (error) {
-              console.error("Error resetting timer:", error);
-              showAlert({
-                title: "Error",
-                message: "Failed to reset timer. Please try again.",
-                type: "error",
-                buttons: [{ text: "OK", style: "default" }],
-              });
-            }
-          },
-        },
-      ],
-    });
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      setShowResetModal(false);
+    } catch (error) {
+      console.error("Error resetting timer:", error);
+      Alert.alert("Error", "Failed to reset timer. Please try again.");
+    }
   };
 
   const handleMotivationPress = () => {
@@ -369,6 +350,19 @@ export default function HomeScreen() {
       <MotivationModal
         visible={showMotivationModal}
         onClose={() => setShowMotivationModal(false)}
+      />
+
+      {/* Reset Timer Modal */}
+      <OttoModal
+        visible={showResetModal}
+        onClose={() => setShowResetModal(false)}
+        imageSource={require("@/assets/images/otto-reset.png")}
+        title="Reset Timer"
+        message="Timer restarted. This isn't failure—it's data. Let's transform insights into momentum."
+        buttonText="Reset"
+        buttonIcon="refresh"
+        showCancelButton={true}
+        onButtonPress={handleResetConfirm}
       />
 
       {/* Settings Modal */}

@@ -962,7 +962,8 @@ export const PanicButtonModal = ({
         onClose={() => setShowRecoveryModal(false)}
         imageSource={require("@/assets/images/otto-panic.png")}
         title="Crisis Passed!"
-        message="Crisis sailed past ⛵ Remember this calm—you can call on it anytime."
+        message="Crisis sailed past ⛵
+Remember this calm—you can call on it anytime."
         buttonText="Thank You"
         buttonIcon="heart"
       />
