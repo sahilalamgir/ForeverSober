@@ -4,8 +4,10 @@ import {
   StyleSheet,
   Animated,
   Text,
+  View,
 } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
 import { PanicButtonModal } from "@/components/PanicButton";
 
@@ -78,15 +80,26 @@ export const InlinePanicButton = () => {
           onPress={handlePanicPress}
           activeOpacity={0.8}
         >
-          <MaterialCommunityIcons
-            name="alert-circle"
-            size={24}
-            color="#EF4444"
-            style={styles.icon}
-          />
-          <Text style={styles.panicButtonText}>
-            Panic Button
-          </Text>
+          <LinearGradient
+            colors={[
+              "rgba(239, 68, 68, 0.35)",
+              "rgba(239, 68, 68, 0.30)",
+              "rgba(239, 68, 68, 0.25)",
+            ]}
+            style={styles.panicButtonGradient}
+          >
+            <View style={styles.panicIconContainer}>
+              <MaterialCommunityIcons
+                name="alert-circle"
+                size={24}
+                color="#EF4444"
+                style={styles.icon}
+              />
+            </View>
+            <Text style={styles.panicButtonText}>
+              Panic Button
+            </Text>
+          </LinearGradient>
         </TouchableOpacity>
       </Animated.View>
 
@@ -101,34 +114,47 @@ export const InlinePanicButton = () => {
 
 const styles = StyleSheet.create({
   panicButtonContainer: {
-    marginTop: 8,
-    marginBottom: 16,
+    marginVertical: 8,
   },
   panicButton: {
-    borderWidth: 2,
-    borderColor: '#EF4444',
-    borderRadius: 16,
-    paddingVertical: 20,
+    borderRadius: 20,
+    overflow: "hidden",
+  },
+  panicButtonGradient: {
+    paddingVertical: 14,
     paddingHorizontal: 24,
-    backgroundColor: 'rgba(239, 68, 68, 0.15)',
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
     gap: 12,
+    borderWidth: 1,
+    borderColor: "rgba(239, 68, 68, 0.4)",
+    borderRadius: 20,
     shadowColor: '#EF4444',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.15,
+    shadowRadius: 12,
     elevation: 8,
   },
   icon: {
     // No additional shadow needed to match app style
   },
+  panicIconContainer: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: "rgba(239, 68, 68, 0.08)",
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "rgba(239, 68, 68, 0.12)",
+  },
   panicButtonText: {
     fontSize: 16,
-    fontFamily: 'Hind_700Bold',
-    fontWeight: 'bold',
-    color: '#EF4444',
+    fontFamily: 'Geologica',
+    fontWeight: '700',
+    color: '#FFFFFF',
     textAlign: 'center',
+    letterSpacing: -0.3,
   },
 });

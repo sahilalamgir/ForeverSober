@@ -209,8 +209,6 @@ export default function HomeScreen() {
         style={StyleSheet.absoluteFill}
       />
 
-      {/* Subtle floating particles */}
-      <FloatingParticles />
 
       <SafeAreaView style={styles.safeArea} edges={["top", "left", "right", "bottom"]}>
         {/* Header */}
@@ -230,115 +228,109 @@ export default function HomeScreen() {
               },
             ]}
           >
-            {/* Hero Stats Section */}
-            <View style={styles.heroSection}>
+            {/* Celebration Badge */}
+            <View style={styles.celebrationBadge}>
+              <LinearGradient
+                colors={["rgba(16, 185, 129, 0.2)", "rgba(34, 197, 94, 0.15)", "rgba(16, 185, 129, 0.1)"]}
+                style={styles.badgeGradient}
+              >
+                <MaterialCommunityIcons name="trophy" size={20} color="#10B981" />
+                <ThemedText style={styles.badgeText}>
+                  {days === 0 ? "Starting Your Journey" : 
+                   days === 1 ? "First Day Strong!" :
+                   days < 7 ? "Building Momentum" :
+                   days < 30 ? "Week Champion" :
+                   days < 90 ? "Month Warrior" :
+                   days < 365 ? "Quarter Legend" : "Year Hero"}
+                </ThemedText>
+              </LinearGradient>
+            </View>
+
+            {/* Main Timer Card */}
+            <View style={styles.timerCard}>
               <LinearGradient
                 colors={[
-                  "rgba(255, 255, 255, 0.08)",
-                  "rgba(59, 130, 246, 0.12)",
-                  "rgba(255, 255, 255, 0.04)",
+                  "rgba(59, 130, 246, 0.15)",
+                  "rgba(99, 102, 241, 0.12)",
+                  "rgba(59, 130, 246, 0.08)",
                 ]}
-                style={styles.heroCard}
+                style={styles.timerCardGradient}
               >
-                {/* Main Timer Display */}
-                <View style={styles.timerSection}>
-                  <View style={styles.timerHeader}>
-                    <MaterialCommunityIcons name="heart-pulse" size={24} color="#3B82F6" />
-                    <ThemedText style={styles.timerTitle}>Sober Journey</ThemedText>
-                  </View>
-                  
-                  <View style={styles.mainTimer}>
-                    <View style={styles.daysContainer}>
-                      <ThemedText style={styles.daysNumber}>{days}</ThemedText>
-                      <ThemedText style={styles.daysLabel}>Days Clean</ThemedText>
-                    </View>
-                    
-                    <View style={styles.timeDetails}>
-                      <View style={styles.timeUnit}>
-                        <ThemedText style={styles.timeNumber}>{hours.toString().padStart(2, "0")}</ThemedText>
-                        <ThemedText style={styles.timeLabel}>HRS</ThemedText>
-                      </View>
-                      <ThemedText style={styles.timeSeparator}>:</ThemedText>
-                      <View style={styles.timeUnit}>
-                        <ThemedText style={styles.timeNumber}>{minutes.toString().padStart(2, "0")}</ThemedText>
-                        <ThemedText style={styles.timeLabel}>MIN</ThemedText>
-                      </View>
-                      <ThemedText style={styles.timeSeparator}>:</ThemedText>
-                      <View style={styles.timeUnit}>
-                        <ThemedText style={styles.timeNumber}>{seconds.toString().padStart(2, "0")}</ThemedText>
-                        <ThemedText style={styles.timeLabel}>SEC</ThemedText>
-                      </View>
-                    </View>
-                  </View>
+                <View style={styles.timerHeader}>
+                  <MaterialCommunityIcons name="heart-pulse" size={28} color="#3B82F6" />
+                  <ThemedText style={styles.timerTitle}>Sober Journey</ThemedText>
                 </View>
-
-                {/* Divider */}
-                <View style={styles.divider} />
-
-                {/* Savings Display */}
-                <View style={styles.savingsSection}>
-                  <View style={styles.savingsHeader}>
-                    <MaterialCommunityIcons name="piggy-bank" size={20} color="#10B981" />
-                    <ThemedText style={styles.savingsTitle}>Money Saved</ThemedText>
-                    <TouchableOpacity
-                      style={styles.savingsSettingsButton}
-                      onPress={handleSettingsPress}
-                    >
-                      <MaterialCommunityIcons name="cog" size={16} color="#10B981" />
-                    </TouchableOpacity>
+                
+                {/* Central Days Display */}
+                <View style={styles.centralTimer}>
+                  <View style={styles.daysDisplay}>
+                    <ThemedText style={styles.daysNumber}>{days}</ThemedText>
+                    <ThemedText style={styles.daysLabel}>DAYS CLEAN</ThemedText>
                   </View>
                   
-                  <View style={styles.savingsAmount}>
-                    <ThemedText style={styles.savingsCurrency}>$</ThemedText>
-                    <ThemedText style={styles.savingsNumber}>{totalSaved.toFixed(0)}</ThemedText>
+                  {/* Time Units */}
+                  <View style={styles.timeUnits}>
+                    <View style={styles.timeUnit}>
+                      <ThemedText style={styles.timeValue}>{hours.toString().padStart(2, "0")}</ThemedText>
+                      <ThemedText style={styles.unitLabel}>HOURS</ThemedText>
+                    </View>
+                    <View style={styles.timeDivider} />
+                    <View style={styles.timeUnit}>
+                      <ThemedText style={styles.timeValue}>{minutes.toString().padStart(2, "0")}</ThemedText>
+                      <ThemedText style={styles.unitLabel}>MINUTES</ThemedText>
+                    </View>
+                    <View style={styles.timeDivider} />
+                    <View style={styles.timeUnit}>
+                      <ThemedText style={styles.timeValue}>{seconds.toString().padStart(2, "0")}</ThemedText>
+                      <ThemedText style={styles.unitLabel}>SECONDS</ThemedText>
+                    </View>
                   </View>
-                  <ThemedText style={styles.savingsSubtext}>
-                    from avoiding {Math.floor(calculateSavings() / costPerDrink)} drinks
-                  </ThemedText>
                 </View>
               </LinearGradient>
             </View>
 
-            {/* Quick Stats Grid */}
-            <View style={styles.statsGrid}>
-              <StatCard
-                icon="calendar-check"
-                title={`${Math.floor((currentTime.getTime() - (sobrietyStartTime?.getTime() || 0)) / (1000 * 60 * 60))}`}
-                subtitle="Hours Sober"
-                color="#8B5CF6"
-              />
-              <StatCard
-                icon="glass-cocktail-off"
-                title={`${Math.floor(calculateSavings() / costPerDrink)}`}
-                subtitle="Drinks Avoided"
-                color="#F59E0B"
-              />
-            </View>
-
-            {/* Action Buttons */}
-            <View style={styles.actionsGrid}>
-              <Animated.View style={{ transform: [{ scale: resetButtonScale }], flex: 1 }}>
-                <ActionButton
-                  icon="refresh"
-                  title="Reset Timer"
-                  subtitle="Start over"
-                  color="#EF4444"
-                  onPress={resetSobrietyTimer}
-                />
-              </Animated.View>
+            {/* Quick Actions Grid (moved to top) */}
+            <View style={styles.achievementsGrid}>
               <Animated.View style={{ transform: [{ scale: motivationButtonScale }], flex: 1 }}>
-                <ActionButton
+                <AchievementActionCard
                   icon="heart"
-                  title="Get Motivated"
-                  subtitle="Daily inspiration"
+                  title="Motivation"
                   color="#EC4899"
                   onPress={handleMotivationPress}
                 />
               </Animated.View>
+              <Animated.View style={{ transform: [{ scale: resetButtonScale }], flex: 1 }}>
+                <AchievementActionCard
+                  icon="refresh"
+                  title="Reset Timer"
+                  color="#EF4444"
+                  onPress={resetSobrietyTimer}
+                />
+              </Animated.View>
             </View>
 
-            {/* Emergency Section */}
-            <InlinePanicButton />
+            {/* Achievements Grid */}
+            <View style={styles.achievementsGrid}>
+              <AchievementCard
+                icon="piggy-bank"
+                value={`$${totalSaved.toFixed(0)}`}
+                label="Money Saved"
+                color="#10B981"
+                onPress={handleSettingsPress}
+                hasSettings
+              />
+              <AchievementCard
+                icon="glass-cocktail-off"
+                value={`${Math.floor(calculateSavings() / costPerDrink)}`}
+                label="Drinks Avoided"
+                color="#F59E0B"
+              />
+            </View>
+
+            {/* Emergency Action */}
+            <View style={styles.emergencySection}>
+              <InlinePanicButton />
+            </View>
 
             {/* Bottom Spacer */}
             <View style={styles.bottomSpacer} />
@@ -486,58 +478,72 @@ export default function HomeScreen() {
   );
 }
 
-// Component for individual stat cards
-function StatCard({ icon, title, subtitle, color }: {
+// Achievement Card Component
+function AchievementCard({ icon, value, label, color, onPress, hasSettings }: {
   icon: string;
-  title: string;
-  subtitle: string;
+  value: string;
+  label: string;
   color: string;
+  onPress?: () => void;
+  hasSettings?: boolean;
 }) {
   return (
-    <View style={styles.statCard}>
+    <TouchableOpacity 
+      style={styles.achievementCard} 
+      onPress={onPress}
+      activeOpacity={onPress ? 0.7 : 1}
+      disabled={!onPress}
+    >
       <LinearGradient
         colors={[
           `${color}20`,
           `${color}10`,
-          `${color}05`,
+          `${color}08`,
         ]}
-        style={styles.statCardGradient}
+        style={styles.achievementGradient}
       >
-        <View style={[styles.statIcon, { backgroundColor: `${color}20` }]}>
-          <MaterialCommunityIcons name={icon as any} size={20} color={color} />
+        <View style={hasSettings ? styles.achievementHeader : styles.achievementHeaderCentered}>
+          <View style={[styles.achievementIcon, { backgroundColor: `${color}25` }]}>
+            <MaterialCommunityIcons name={icon as any} size={24} color={color} />
+          </View>
+          {hasSettings && (
+            <TouchableOpacity style={styles.settingsIcon} onPress={onPress}>
+              <MaterialCommunityIcons name="cog" size={16} color={color} />
+            </TouchableOpacity>
+          )}
         </View>
-        <ThemedText style={styles.statTitle}>{title}</ThemedText>
-        <ThemedText style={styles.statSubtitle}>{subtitle}</ThemedText>
+        <ThemedText style={[styles.achievementValue, { color }]}>{value}</ThemedText>
+        <ThemedText style={styles.achievementLabel}>{label}</ThemedText>
       </LinearGradient>
-    </View>
+    </TouchableOpacity>
   );
 }
 
-// Component for action buttons
-function ActionButton({ icon, title, subtitle, color, onPress }: {
+// Achievement Action Card Component (for action buttons in achievement grid format)
+function AchievementActionCard({ icon, title, color, onPress }: {
   icon: string;
   title: string;
-  subtitle: string;
   color: string;
   onPress: () => void;
 }) {
   return (
-    <TouchableOpacity style={styles.actionButton} onPress={onPress} activeOpacity={0.7}>
+    <TouchableOpacity 
+      style={styles.achievementCard} 
+      onPress={onPress}
+      activeOpacity={0.7}
+    >
       <LinearGradient
         colors={[
-          `${color}15`,
+          `${color}20`,
+          `${color}10`,
           `${color}08`,
-          `${color}03`,
         ]}
-        style={styles.actionButtonGradient}
+        style={styles.achievementActionGradient}
       >
-        <View style={[styles.actionIcon, { backgroundColor: `${color}20` }]}>
-          <MaterialCommunityIcons name={icon as any} size={18} color={color} />
+        <View style={[styles.achievementActionIcon, { backgroundColor: `${color}25` }]}>
+          <MaterialCommunityIcons name={icon as any} size={20} color={color} />
         </View>
-        <View style={styles.actionText}>
-          <ThemedText style={styles.actionTitle}>{title}</ThemedText>
-          <ThemedText style={styles.actionSubtitle}>{subtitle}</ThemedText>
-        </View>
+        <ThemedText style={styles.achievementActionTitle}>{title}</ThemedText>
       </LinearGradient>
     </TouchableOpacity>
   );
@@ -560,261 +566,235 @@ const styles = StyleSheet.create({
     paddingBottom: 20,
   },
   content: {
-    gap: 20,
+    gap: 24,
   },
 
-  // Hero Section
-  heroSection: {
+  // Celebration Badge
+  celebrationBadge: {
+    marginBottom: 12,
+  },
+  badgeGradient: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 12,
+    paddingHorizontal: 20,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: "rgba(16, 185, 129, 0.25)",
+    gap: 8,
+  },
+  badgeText: {
+    fontSize: 14,
+    fontFamily: "Geologica",
+    color: "#10B981",
+    fontWeight: "700",
+    letterSpacing: -0.3,
+  },
+
+  // Main Timer Card
+  timerCard: {
     marginBottom: 8,
   },
-  heroCard: {
-    borderRadius: 24,
-    padding: 28,
+  timerCardGradient: {
+    borderRadius: 28,
+    padding: 32,
     borderWidth: 1,
-    borderColor: "rgba(59, 130, 246, 0.15)",
+    borderColor: "rgba(59, 130, 246, 0.2)",
     shadowColor: "#3B82F6",
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.15,
-    shadowRadius: 20,
-    elevation: 12,
-  },
-
-  // Timer Section
-  timerSection: {
-    marginBottom: 20,
+    shadowOffset: { width: 0, height: 12 },
+    shadowOpacity: 0.2,
+    shadowRadius: 24,
+    elevation: 16,
   },
   timerHeader: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 24,
+    marginBottom: 28,
     gap: 12,
   },
   timerTitle: {
-    fontSize: 20,
-    fontFamily: "Geologica",
-    color: "#FFFFFF",
-    fontWeight: "700",
-    letterSpacing: -0.8,
-  },
-  mainTimer: {
-    alignItems: "center",
-    gap: 20,
-  },
-  daysContainer: {
-    alignItems: "center",
-    marginBottom: 16,
-  },
-  daysNumber: {
-    fontSize: 64,
-    fontFamily: "Geologica",
-    color: "#3B82F6",
-    fontWeight: "900",
-    lineHeight: 68,
-    textShadowColor: "rgba(59, 130, 246, 0.4)",
-    textShadowOffset: { width: 0, height: 3 },
-    textShadowRadius: 6,
-    letterSpacing: -2,
-  },
-  daysLabel: {
-    fontSize: 14,
-    fontFamily: "Geologica",
-    color: "#60A5FA",
-    fontWeight: "700",
-    letterSpacing: 3,
-    textTransform: "uppercase",
-    marginTop: 6,
-  },
-  timeDetails: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 16,
-  },
-  timeUnit: {
-    alignItems: "center",
-    minWidth: 50,
-  },
-  timeNumber: {
-    fontSize: 28,
-    fontFamily: "Geologica",
-    color: "#60A5FA",
-    fontWeight: "600",
-    lineHeight: 32,
-  },
-  timeLabel: {
-    fontSize: 10,
-    fontFamily: "RethinkSans",
-    color: "#6B7280",
-    fontWeight: "600",
-    letterSpacing: 1,
-    marginTop: 2,
-  },
-  timeSeparator: {
-    fontSize: 24,
-    fontFamily: "Geologica",
-    color: "rgba(96, 165, 250, 0.4)",
-    fontWeight: "300",
-    marginBottom: 8,
-  },
-
-  // Divider
-  divider: {
-    height: 1,
-    backgroundColor: "rgba(59, 130, 246, 0.15)",
-    marginVertical: 20,
-    borderRadius: 0.5,
-  },
-
-  // Savings Section
-  savingsSection: {
-    alignItems: "center",
-  },
-  savingsHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    marginBottom: 16,
-  },
-  savingsTitle: {
-    fontSize: 16,
-    fontFamily: "RethinkSans",
-    color: "#FFFFFF",
-    fontWeight: "600",
-    opacity: 0.9,
-  },
-  savingsAmount: {
-    flexDirection: "row",
-    alignItems: "baseline",
-    gap: 4,
-  },
-  savingsCurrency: {
-    fontSize: 20,
-    fontFamily: "Geologica",
-    color: "#10B981",
-    fontWeight: "600",
-    opacity: 0.8,
-  },
-  savingsNumber: {
-    fontSize: 36,
-    fontFamily: "Geologica",
-    color: "#10B981",
-    fontWeight: "700",
-    lineHeight: 40,
-  },
-
-  // Stats Grid
-  statsGrid: {
-    flexDirection: "row",
-    gap: 16,
-  },
-  statCard: {
-    flex: 1,
-    borderRadius: 16,
-    overflow: "hidden",
-  },
-  statCardGradient: {
-    padding: 20,
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.1)",
-    borderRadius: 16,
-  },
-  statIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.1)",
-  },
-  statTitle: {
     fontSize: 22,
     fontFamily: "Geologica",
     color: "#FFFFFF",
-    fontWeight: "700",
-    marginBottom: 4,
+    fontWeight: "800",
+    letterSpacing: -0.8,
   },
-  statSubtitle: {
-    fontSize: 12,
+
+  // Central Timer Display
+  centralTimer: {
+    alignItems: "center",
+    gap: 24,
+  },
+  daysDisplay: {
+    alignItems: "center",
+    marginBottom: 8,
+  },
+  daysNumber: {
+    fontSize: 76,
+    fontFamily: "Geologica",
+    color: "#3B82F6",
+    fontWeight: "900",
+    lineHeight: 80,
+    textShadowColor: "rgba(59, 130, 246, 0.5)",
+    textShadowOffset: { width: 0, height: 4 },
+    textShadowRadius: 8,
+    letterSpacing: -3,
+  },
+  daysLabel: {
+    fontSize: 16,
+    fontFamily: "Geologica",
+    color: "#60A5FA",
+    fontWeight: "700",
+    letterSpacing: 4,
+    textTransform: "uppercase",
+    marginTop: 8,
+  },
+  
+  // Time Units Row
+  timeUnits: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 20,
+  },
+  timeUnit: {
+    alignItems: "center",
+    minWidth: 60,
+  },
+  timeValue: {
+    fontSize: 24,
+    fontFamily: "Geologica",
+    color: "#93C5FD",
+    fontWeight: "700",
+    lineHeight: 28,
+  },
+  unitLabel: {
+    fontSize: 10,
+    fontFamily: "RethinkSans",
+    color: "#64748B",
+    fontWeight: "600",
+    letterSpacing: 1.5,
+    marginTop: 4,
+  },
+  timeDivider: {
+    width: 2,
+    height: 32,
+    backgroundColor: "rgba(59, 130, 246, 0.15)",
+    borderRadius: 1,
+  },
+
+  // Achievements Grid
+  achievementsGrid: {
+    flexDirection: "row",
+    gap: 16,
+  },
+  achievementCard: {
+    flex: 1,
+    borderRadius: 20,
+    overflow: "hidden",
+  },
+  achievementGradient: {
+    padding: 20,
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.08)",
+    borderRadius: 20,
+    shadowColor: "#000000",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.1,
+    shadowRadius: 12,
+    elevation: 8,
+  },
+  achievementHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 16,
+  },
+  achievementHeaderCentered: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 16,
+  },
+  achievementIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.1)",
+  },
+  settingsIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "rgba(255, 255, 255, 0.05)",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.08)",
+  },
+  achievementValue: {
+    fontSize: 28,
+    fontFamily: "Geologica",
+    fontWeight: "800",
+    marginBottom: 6,
+    textAlign: "center",
+    lineHeight: 32,
+    paddingTop: 2,
+  },
+  achievementLabel: {
+    fontSize: 13,
     fontFamily: "RethinkSans",
     color: "#9CA3AF",
     fontWeight: "500",
     textAlign: "center",
+    letterSpacing: -0.2,
   },
-
-  // Actions Grid
-  actionsGrid: {
-    flexDirection: "row",
-    gap: 16,
-  },
-  actionButton: {
-    flex: 1,
-    borderRadius: 16,
-    overflow: "hidden",
-  },
-  actionButtonGradient: {
-    padding: 20,
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.1)",
-    borderRadius: 16,
-  },
-  actionIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.1)",
-  },
-  actionText: {
-    alignItems: "center",
-  },
-  actionTitle: {
+  achievementActionTitle: {
     fontSize: 14,
     fontFamily: "Geologica",
     color: "#FFFFFF",
-    fontWeight: "600",
-    marginBottom: 2,
+    fontWeight: "700",
+    letterSpacing: -0.3,
+    flex: 1,
   },
-  actionSubtitle: {
-    fontSize: 11,
-    fontFamily: "RethinkSans",
-    color: "#9CA3AF",
-    fontWeight: "400",
-    textAlign: "center",
+  achievementActionGradient: {
+    padding: 18,
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.08)",
+    borderRadius: 20,
+    shadowColor: "#000000",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.1,
+    shadowRadius: 12,
+    elevation: 8,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
   },
+  achievementActionIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.1)",
+  },
+
+  // Emergency Section
+  emergencySection: {
+    marginVertical: 8,
+  },
+
 
   // Bottom Spacer
   bottomSpacer: {
     height: 40,
-  },
-
-  // Savings Settings Button
-  savingsSettingsButton: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: "rgba(16, 185, 129, 0.15)",
-    justifyContent: "center",
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: "rgba(16, 185, 129, 0.25)",
-    marginLeft: 8,
-  },
-
-  // Savings Subtext
-  savingsSubtext: {
-    fontSize: 12,
-    fontFamily: "RethinkSans",
-    color: "#6B7280",
-    textAlign: "center",
-    marginTop: 8,
-    fontWeight: "500",
   },
 
   // Modal Styles
