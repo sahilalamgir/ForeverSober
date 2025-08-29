@@ -1180,12 +1180,12 @@ const styles = StyleSheet.create({
   },
   appThemeModalContent: {
     backgroundColor: "rgba(15, 23, 42, 0.98)",
-    padding: 20, // Reduced from 32
+    padding: 20,
     borderRadius: 24,
     width: "100%",
     maxWidth: 400,
-    maxHeight: "88%", // Reduced from 90% to ensure better fit
-    justifyContent: "flex-start", // Changed from "center" to avoid overflow
+    maxHeight: "88%",
+    justifyContent: "flex-start",
     alignItems: "center",
     borderWidth: 1,
     borderColor: "rgba(59, 130, 246, 0.3)",
@@ -1225,9 +1225,9 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   iconContainer: {
-    width: 60, // Reduced from 72
-    height: 60, // Reduced from 72
-    borderRadius: 30, // Adjusted for new size
+    width: 60,
+    height: 60,
+    borderRadius: 30,
     overflow: "hidden",
     marginBottom: 16,
     shadowColor: "#3B82F6",
@@ -1480,41 +1480,41 @@ const styles = StyleSheet.create({
   // Exercise Cards Styles
   exerciseCardsContainer: {
     width: "100%",
-    marginTop: 12, // Reduced from 16
-    gap: 12, // Reduced from 16
+    marginTop: 12,
+    gap: 12,
   },
   exerciseCardsGrid: {
     flexDirection: "row",
-    gap: 8,
+    gap: 12,
     justifyContent: "space-between",
   },
   exerciseCard: {
     flex: 1,
-    height: 80, // Reduced from 90
-    borderRadius: 16,
+    height: 100,
+    borderRadius: 20,
     overflow: "hidden",
     shadowColor: "#000000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    elevation: 6,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.25,
+    shadowRadius: 12,
+    elevation: 8,
   },
   exerciseCardGradient: {
     flex: 1,
-    paddingHorizontal: 6, // Reduced from 8
-    paddingVertical: 10, // Reduced from 12
+    paddingHorizontal: 12,
+    paddingVertical: 16,
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.15)",
-    borderRadius: 16,
+    borderRadius: 20,
     flexDirection: "column",
     alignItems: "center",
     justifyContent: "center",
-    gap: 4, // Reduced from 6
+    gap: 8,
   },
   exerciseCardIconContainer: {
-    width: 32, // Reduced from 36
-    height: 32, // Reduced from 36
-    borderRadius: 16, // Adjusted for new size
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     backgroundColor: "rgba(59, 130, 246, 0.2)",
     justifyContent: "center",
     alignItems: "center",
@@ -1522,21 +1522,21 @@ const styles = StyleSheet.create({
     borderColor: "rgba(59, 130, 246, 0.3)",
   },
   exerciseCardTitle: {
-    fontSize: 10, // Reduced from 11
+    fontSize: 12,
     fontFamily: "Geologica",
     color: "#FFFFFF",
     fontWeight: "700",
     letterSpacing: 0.3,
     textAlign: "center",
-    lineHeight: 12, // Reduced from 14
+    lineHeight: 14,
   },
   exerciseSectionTitle: {
-    fontSize: 18, // Reduced from 20
+    fontSize: 20,
     fontFamily: "Geologica",
     color: "#FFFFFF",
     fontWeight: "800",
     letterSpacing: 0.5,
-    marginBottom: 16, // Reduced from 20
+    marginBottom: 8,
     textAlign: "center",
     textShadowColor: "rgba(59, 130, 246, 0.3)",
     textShadowOffset: { width: 0, height: 2 },
@@ -1546,18 +1546,18 @@ const styles = StyleSheet.create({
   // Hero Section Styles
   heroSection: {
     alignItems: "center",
-    marginBottom: 16, // Reduced from 24
+    marginBottom: 16,
   },
   iconWrapper: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 12, // Reduced from 16
+    marginBottom: 12,
   },
   iconGlow: {
     position: "absolute",
-    width: 60, // Reduced from 72
-    height: 60, // Reduced from 72
-    borderRadius: 30, // Adjusted for new size
+    width: 60,
+    height: 60,
+    borderRadius: 30,
     backgroundColor: "rgba(255, 255, 255, 0.2)",
     opacity: 0.5,
     transform: [{ scale: 1.2 }],
@@ -1566,28 +1566,28 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   modernTitle: {
-    fontSize: 22, // Reduced from 26
+    fontSize: 22,
     fontFamily: "Geologica",
     color: "#FFFFFF",
     fontWeight: "800",
-    marginBottom: 6, // Reduced from 8
+    marginBottom: 6,
     textAlign: "center",
-    lineHeight: 28, // Reduced from 32
+    lineHeight: 28,
     letterSpacing: 0.5,
   },
   modernSubtitle: {
-    fontSize: 14, // Reduced from 16
+    fontSize: 14,
     fontFamily: "RethinkSans",
     color: "#9CA3AF",
     fontWeight: "500",
     textAlign: "center",
-    lineHeight: 20, // Reduced from 24
+    lineHeight: 20,
     letterSpacing: 0.3,
   },
 
   // Message Card Styles
   modernMessageContainer: {
-    marginBottom: 20, // Reduced from 28
+    marginBottom: 20,
     borderRadius: 20,
     overflow: "hidden",
     shadowColor: "#3B82F6",
@@ -1598,7 +1598,7 @@ const styles = StyleSheet.create({
   },
   modernMessageGradient: {
     borderRadius: 20,
-    padding: 20, // Reduced from 24
+    padding: 20,
     borderWidth: 1,
     borderColor: "rgba(59, 130, 246, 0.2)",
   },
@@ -1630,13 +1630,13 @@ const styles = StyleSheet.create({
   modernButtonContainer: {
     flexDirection: "row",
     gap: 12,
-    marginBottom: 20, // Reduced from 24
+    marginBottom: 20,
     width: "100%",
   },
   modernButton: {
     flex: 1,
-    height: 48, // Reduced from 56
-    borderRadius: 24, // Adjusted for new height
+    height: 48,
+    borderRadius: 24,
     overflow: "hidden",
     shadowColor: "#000000",
     shadowOffset: { width: 0, height: 6 },
