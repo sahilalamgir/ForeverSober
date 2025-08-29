@@ -111,22 +111,7 @@ export const MotivationModal = ({ visible, onClose }: MotivationModalProps) => {
       <View style={styles.modalOverlay}>
         <SafeAreaView style={styles.modalSafeArea} edges={["top", "bottom"]}>
           <View style={styles.modalContent}>
-            <ScrollView
-              contentContainerStyle={styles.scrollContainer}
-              showsVerticalScrollIndicator={false}
-            >
-              {/* Close button */}
-              <TouchableOpacity
-                style={styles.closeButtonTop}
-                onPress={handleClose}
-                activeOpacity={0.7}
-              >
-                <MaterialCommunityIcons
-                  name="close"
-                  size={24}
-                  color="#FFFFFF"
-                />
-              </TouchableOpacity>
+            <View style={styles.contentContainer}>
 
               {/* Header */}
               <View style={styles.modalHeader}>
@@ -230,7 +215,7 @@ export const MotivationModal = ({ visible, onClose }: MotivationModalProps) => {
                   want to become."
                 </ThemedText>
               </View>
-            </ScrollView>
+            </View>
           </View>
         </SafeAreaView>
       </View>
@@ -256,8 +241,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#1F2937",
     borderRadius: 24,
     width: "100%",
-    maxWidth: 400,
-    maxHeight: "85%",
+    maxWidth: 380,
     shadowColor: "#3B82F6",
     shadowOffset: { width: 0, height: 20 },
     shadowOpacity: 0.3,
@@ -266,23 +250,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(59, 130, 246, 0.3)",
   },
-  scrollContainer: {
-    padding: 28,
-    paddingBottom: 32,
-  },
-  closeButtonTop: {
-    position: 'absolute',
-    top: 16,
-    right: 16,
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 10,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.2)',
+  contentContainer: {
+    padding: 24,
   },
   modalHeader: {
     alignItems: "center",
